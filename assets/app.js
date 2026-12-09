@@ -27,6 +27,8 @@
     searchQuery: "",
     reportStatusFilter: "all",
     reportDistrictFilter: "all",
+    reportCategoryFilter: "all",
+    reportMapLayer: "map",
     selectedReportId: "rep-4",
     activityFilter: "all",
     activeProposalId: "prop-1",
@@ -191,19 +193,14 @@
 
   function heroBlock(title, subtitle, chipText, actionHtml) {
     return (
-      '<section class="hero-banner">' +
-      '<div class="hero-main">' +
-      '<div class="hero-icon-box">' + iconSvg("grid") + "</div>" +
-      '<div class="hero-text">' +
+      '<header class="page-head">' +
+      '<div class="page-head-copy">' +
+      '<span class="page-crumb">' + esc(chipText) + "</span>" +
       "<h1>" + esc(title) + "</h1>" +
       "<p>" + esc(subtitle) + "</p>" +
       "</div>" +
-      "</div>" +
-      '<div class="hero-actions">' +
-      '<span class="hero-status-chip">' + esc(chipText) + "</span>" +
-      (actionHtml || "") +
-      "</div>" +
-      "</section>"
+      (actionHtml ? '<div class="page-actions">' + actionHtml + "</div>" : "") +
+      "</header>"
     );
   }
 
@@ -295,7 +292,16 @@
     }
 
     html += '<section class="service-grid" aria-label="Daftar Layanan Digital">';
-    items.forEach(function (svc) {
+    items.forEach(function (svc, idx) {
+      var dotTone =
+        svc.trafficTone === "danger"
+          ? "tone-danger"
+          : svc.trafficTone === "warning"
+            ? "tone-warning"
+            : svc.trafficTone === "success"
+              ? "tone-success"
+              : "tone-info";
+      var svcCode = "SVC-0" + (idx + 1);
       html +=
         '<article class="service-card">' +
         '<div>' +
@@ -303,9 +309,9 @@
         '<div class="card-icon" style="background:' + esc(svc.iconBg) + ";color:" + esc(svc.iconColor) + ';">' +
         iconSvg(svc.icon) +
         "</div>" +
-        '<span class="rating-chip tabular">&#9733; ' + esc(svc.rating) + "</span>" +
+        '<span class="code-stamp">' + esc(svcCode) + "</span>" +
         "</div>" +
-        '<div class="card-body" style="margin-top:14px;">' +
+        '<div class="card-body" style="margin-top:12px;">' +
         '<div class="card-agency">' + esc(svc.agency) + "</div>" +
         '<h2 class="card-title">' + esc(svc.title) + "</h2>" +
         '<p class="card-desc">' + esc(svc.description) + "</p>" +
@@ -318,7 +324,7 @@
               '<div class="mini-status-item">' +
               '<div class="mini-status-top"><span class="mini-status-code">' +
               esc(st.code) +
-              '</span><span class="badge badge-info">' +
+              '</span><span class="status-dot-label tone-info">' +
               esc(st.state) +
               "</span></div>" +
               '<span class="mini-status-label">' +
@@ -331,15 +337,12 @@
         "</details>" +
         "</div>" +
         "</div>" +
-        '<div>' +
+        '<div class="card-footer">' +
         '<div class="card-meta-users">' +
-        '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>' +
-        '<span class="tabular">' + esc(svc.usersLabel) + "</span>" +
+        '<span class="status-dot-label ' + dotTone + '">' + esc(svc.traffic) + "</span>" +
+        '<span class="tabular" style="font-size:0.74rem;color:var(--ink-faint);">' + esc(svc.usersLabel) + "</span>" +
         "</div>" +
-        '<div class="card-footer" style="margin-top:10px;">' +
-        '<span class="' + badgeClass(svc.trafficTone) + '">' + esc(svc.traffic) + "</span>" +
-        '<button type="button" class="btn btn-primary" data-access-service="' + esc(svc.id) + '">Akses &#8599;</button>' +
-        "</div>" +
+        '<button type="button" class="btn btn-primary" data-access-service="' + esc(svc.id) + '">Buka Layanan</button>' +
         "</div>" +
         "</article>";
     });
@@ -404,6 +407,7 @@
   var activeTileLayer = null;
   var activeMarkerGroup = null;
   var activePickerMarker = null;
+  var reportMarkersById = {};
   var heatLut = null;
 
   function buildHeatLut() {
@@ -436,6 +440,7 @@
     activeTileLayer = null;
     activeMarkerGroup = null;
     activePickerMarker = null;
+    reportMarkersById = {};
   }
 
   function createTeardropHtml(color, iconName, isActive) {
@@ -645,6 +650,118 @@
       activeMap.on("click", function (ev) {
         updatePickerCoords(ev.latlng.lat, ev.latlng.lng, false);
       });
+    } else {
+      var detailRep = findReport(state.selectedReportId);
+      window.L.circle([lat, lng], {
+        radius: 320,
+        color: "#2563eb",
+        weight: 1.5,
+        fillColor: "#3b82f6",
+        fillOpacity: 0.12,
+      }).addTo(activeMap);
+      if (detailRep) {
+        activePickerMarker.bindPopup(
+          '<div style="font-family:Inter,sans-serif;min-width:190px;">' +
+            '<div style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;color:#1d4ed8;">' + esc(detailRep.code) + "</div>" +
+            '<div style="font-weight:700;font-size:12.5px;margin:2px 0;">' + esc(detailRep.title) + "</div>" +
+            '<div style="font-size:11px;color:#475569;">' + esc(detailRep.address) + ", " + esc(detailRep.district) + "</div>" +
+            "</div>"
+        );
+      }
+    }
+    setTimeout(function () {
+      if (activeMap) activeMap.invalidateSize();
+    }, 180);
+  }
+
+  function statusPinColor(status) {
+    if (status === "Selesai") return "#16a34a";
+    if (status === "Diproses") return "#eab308";
+    if (status === "Diteruskan") return "#2563eb";
+    if (status === "Terverifikasi") return "#0d9488";
+    return "#64748b";
+  }
+
+  function statusToneClass(tone) {
+    if (tone === "danger") return "tone-danger";
+    if (tone === "warning") return "tone-warning";
+    if (tone === "success") return "tone-success";
+    return "tone-info";
+  }
+
+  function renderReportMapBox(canvasId, layerMode, countText, legendHint) {
+    return (
+      '<section class="report-overview-map-card" aria-label="Peta Titik Laporan Semarang">' +
+      '<div class="report-overview-map-wrap">' +
+      '<div class="map-mode-toggle" role="group" aria-label="Mode tampilan peta Semarang">' +
+      '<button type="button" class="mode-btn" data-report-map-layer="map" aria-pressed="' + (layerMode === "map" ? "true" : "false") + '">Map</button>' +
+      '<button type="button" class="mode-btn" data-report-map-layer="satellite" aria-pressed="' + (layerMode === "satellite" ? "true" : "false") + '">Satellite</button>' +
+      "</div>" +
+      '<div id="' + esc(canvasId) + '" class="report-overview-leaflet" aria-label="Peta sebaran titik laporan Semarang"></div>' +
+      "</div>" +
+      '<div class="report-map-legend">' +
+      '<div class="report-legend-items">' +
+      '<span class="legend-dot-item"><i style="background:#0d9488;"></i>Terverifikasi</span>' +
+      '<span class="legend-dot-item"><i style="background:#eab308;"></i>Diproses</span>' +
+      '<span class="legend-dot-item"><i style="background:#2563eb;"></i>Diteruskan</span>' +
+      '<span class="legend-dot-item"><i style="background:#16a34a;"></i>Selesai</span>' +
+      '<span style="color:var(--ink-faint);">' + esc(legendHint || "Klik pin atau tombol Lihat di Peta untuk fokus koordinat.") + "</span>" +
+      "</div>" +
+      '<span class="code-stamp tabular">' + esc(countText) + "</span>" +
+      "</div>" +
+      "</section>"
+    );
+  }
+
+  function mountReportOverviewMap(canvasId, items, layerMode) {
+    var el = document.getElementById(canvasId);
+    if (!el || typeof window.L === "undefined") return;
+    cleanupLeafletMaps();
+
+    var center = [-7.015, 110.428];
+    activeMap = window.L.map(el, {
+      center: center,
+      zoom: 12,
+      minZoom: 11,
+      maxZoom: 18,
+    });
+    activeTileLayer = window.L.tileLayer(tileLayerUrl(layerMode || "map"), {
+      maxZoom: 19,
+      attribution: layerMode === "satellite" ? "Esri World Imagery" : "&copy; OpenStreetMap",
+    }).addTo(activeMap);
+    activeMarkerGroup = window.L.layerGroup().addTo(activeMap);
+
+    var bounds = [];
+    items.forEach(function (rep) {
+      if (typeof rep.lat !== "number" || typeof rep.lng !== "number") return;
+      bounds.push([rep.lat, rep.lng]);
+      var col = statusPinColor(rep.status);
+      var icon = window.L.divIcon({
+        className: "civora-dot-icon-wrap",
+        html: '<span class="status-dot-pin" style="background:' + esc(col) + ';"></span>',
+        iconSize: [16, 16],
+        iconAnchor: [8, 8],
+        popupAnchor: [0, -10],
+      });
+      var m = window.L.marker([rep.lat, rep.lng], { icon: icon }).addTo(activeMarkerGroup);
+      m.bindPopup(
+        '<div style="font-family:Inter,sans-serif;min-width:210px;">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px;">' +
+          '<span style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;background:#0f172a;color:#fff;padding:1px 6px;border-radius:2px;">' + esc(rep.code) + "</span>" +
+          '<span style="font-size:11px;font-weight:700;color:' + esc(col) + ';">' + esc(rep.status) + "</span>" +
+          "</div>" +
+          '<div style="font-weight:700;font-size:13px;color:#0f172a;line-height:1.35;margin-bottom:4px;">' + esc(rep.title) + "</div>" +
+          '<div style="font-size:11.5px;color:#475569;margin-bottom:8px;">' + esc(rep.address) + " &middot; " + esc(rep.district) + "</div>" +
+          '<button type="button" class="btn btn-primary" style="min-height:28px;padding:3px 10px;font-size:11.5px;" data-open-report="' + esc(rep.id) + '">Buka Detail</button>' +
+          "</div>"
+      );
+      reportMarkersById[rep.id] = m;
+    });
+
+    if (bounds.length === 1) {
+      activeMap.setView(bounds[0], 15);
+    } else if (bounds.length > 1) {
+      activeMap.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
     }
     setTimeout(function () {
       if (activeMap) activeMap.invalidateSize();
@@ -755,8 +872,9 @@
     return state.reports.filter(function (rep) {
       if (state.reportStatusFilter !== "all" && rep.status !== state.reportStatusFilter) return false;
       if (state.reportDistrictFilter !== "all" && rep.district !== state.reportDistrictFilter) return false;
+      if (state.reportCategoryFilter !== "all" && rep.category !== state.reportCategoryFilter) return false;
       if (q) {
-        var hay = (rep.code + " " + rep.title + " " + rep.address + " " + rep.district).toLowerCase();
+        var hay = (rep.code + " " + rep.title + " " + rep.address + " " + rep.district + " " + rep.category).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
@@ -765,21 +883,26 @@
 
   function renderReportCard(rep) {
     var selected = state.selectedReportId === rep.id;
+    var accent = statusPinColor(rep.status);
+    var coords = typeof rep.lat === "number" && typeof rep.lng === "number" ? rep.lat.toFixed(4) + ", " + rep.lng.toFixed(4) : "-";
     return (
-      '<article class="report-item' + (selected ? " is-selected" : "") + '" data-report-card="' + esc(rep.id) + '">' +
+      '<article class="report-item' + (selected ? " is-selected" : "") + '" style="--report-accent:' + esc(accent) + ';" data-report-card="' + esc(rep.id) + '">' +
+      '<div class="report-item-top">' +
       '<div class="report-badges">' +
-      '<span class="badge badge-neutral mono">' + esc(rep.code) + "</span>" +
-      '<span class="' + badgeClass(rep.statusTone) + '">' + esc(rep.status) + "</span>" +
-      '<span class="' + badgeClass(rep.urgencyTone) + '">Urgensi: ' + esc(rep.urgency) + "</span>" +
-      '<span class="badge badge-info">' + esc(rep.district) + "</span>" +
+      '<span class="code-stamp">' + esc(rep.code) + "</span>" +
+      '<span class="status-dot-label ' + statusToneClass(rep.statusTone) + '">' + esc(rep.status) + "</span>" +
+      '<span class="status-dot-label ' + statusToneClass(rep.urgencyTone) + '">Urgensi: ' + esc(rep.urgency) + "</span>" +
+      "</div>" +
+      '<span class="mono" style="font-size:0.72rem;color:var(--ink-faint);">' + esc(coords) + "</span>" +
       "</div>" +
       "<h3>" + esc(rep.title) + "</h3>" +
       "<p>" + esc(rep.description) + "</p>" +
       '<div class="report-foot">' +
-      "<span>" + esc(rep.address) + " · " + esc(rep.date) + "</span>" +
+      "<span>" + esc(rep.address) + ", " + esc(rep.district) + " &middot; " + esc(rep.date) + "</span>" +
       '<div class="row-actions">' +
-      '<button type="button" class="btn ' + (rep.voted ? "btn-primary" : "btn-outline") + '" data-vote-report="' + esc(rep.id) + '">Dukung (' + rep.supports + ")</button>" +
-      '<button type="button" class="btn btn-outline" data-open-report="' + esc(rep.id) + '">Report Details</button>' +
+      '<button type="button" class="inline-action-btn" data-focus-map-report="' + esc(rep.id) + '">Lihat di Peta</button>' +
+      '<button type="button" class="inline-action-btn" data-vote-report="' + esc(rep.id) + '">Dukung &middot; ' + rep.supports + "</button>" +
+      '<button type="button" class="btn btn-outline" data-open-report="' + esc(rep.id) + '">Detail</button>' +
       "</div>" +
       "</div>" +
       "</article>"
@@ -797,16 +920,16 @@
       return (
         heroBlock(
           "Portal Layanan Digital & Ikhtisar CIVORA",
-          "Akses layanan publik, pelaporan wilayah Semarang, dan kolaborasi warga dalam satu pintu terpadu.",
+          "Akses layanan publik Kota Semarang, pantau peta pelaporan warga, dan kelola kolaborasi dalam satu ruang kerja.",
           "Kota Semarang · Pilot Aktif",
-          '<button type="button" class="btn btn-primary" data-go="report/create">+ Create Report</button>'
+          ""
         ) +
         bannerBlock() +
-        '<section class="kpi-grid" aria-label="Ringkasan Aktivitas Wilayah Pilot">' +
-        '<div class="kpi-card"><div class="kpi-label">Layanan Publik Terhubung</div><div class="kpi-value tabular">' + state.services.length + '</div><div class="kpi-sub">Masyarakat &amp; Administrasi</div></div>' +
-        '<div class="kpi-card"><div class="kpi-label">Laporan Warga Terverifikasi</div><div class="kpi-value tabular">' + state.reports.length + '</div><div class="kpi-sub">' + resolvedCount + ' tuntas · 1 prioritas kritis</div></div>' +
-        '<div class="kpi-card"><div class="kpi-label">Dukungan Warga &amp; Voice</div><div class="kpi-value tabular">' + totalSupports + '</div><div class="kpi-sub">Partisipasi 4 kecamatan pilot</div></div>' +
-        '<div class="kpi-card"><div class="kpi-label">Komunitas &amp; Mitra Aktif</div><div class="kpi-value tabular">' + state.communities.length + '</div><div class="kpi-sub">Tembalang, Pedurungan, Tengah</div></div>' +
+        '<section class="summary-strip" aria-label="Ringkasan Aktivitas Wilayah Pilot">' +
+        '<div class="summary-cell"><div class="summary-label">Layanan Terhubung</div><div class="summary-val tabular">' + state.services.length + '</div><div class="summary-sub">Masyarakat &amp; Administrasi</div></div>' +
+        '<div class="summary-cell"><div class="summary-label">Laporan Warga</div><div class="summary-val tabular">' + state.reports.length + '</div><div class="summary-sub">' + resolvedCount + ' tuntas &middot; 1 kritis</div></div>' +
+        '<div class="summary-cell"><div class="summary-label">Dukungan Warga</div><div class="summary-val tabular">' + totalSupports + '</div><div class="summary-sub">4 kecamatan pilot</div></div>' +
+        '<div class="summary-cell"><div class="summary-label">Komunitas Mitra</div><div class="summary-val tabular">' + state.communities.length + '</div><div class="summary-sub">Tembalang, Pedurungan, Tengah</div></div>' +
         "</section>" +
         renderServicesPortalSection()
       );
@@ -908,29 +1031,33 @@
 
     "report/explore": function () {
       var list = filteredReports();
+      var categories = [];
+      state.reports.forEach(function (r) {
+        if (categories.indexOf(r.category) === -1) categories.push(r.category);
+      });
       return (
         heroBlock(
-          "Explore Reports",
-          "Daftar lengkap laporan warga Kota Semarang beserta tingkat urgensi, kecamatan, dan status penanganan.",
-          list.length + " Laporan Ditampilkan",
-          '<button type="button" class="btn btn-primary" data-go="report/create">+ Create Report</button>'
+          "Peta Laporan Warga Semarang",
+          "Dari lampu jalan mati di Jl. Pandanaran hingga sumbatan saluran Banyumanik, klik pin untuk melihat titik akurat dan tindak lanjut.",
+          "Kota Semarang · " + list.length + " Titik Aktif",
+          '<button type="button" class="btn btn-primary" data-go="report/create">Laporkan Masalah</button>'
         ) +
-        '<div class="section-toolbar">' +
-        '<div class="tab-group" role="tablist" aria-label="Filter status laporan">' +
-        ["all", "Terverifikasi", "Diproses", "Diteruskan", "Selesai"]
-          .map(function (st) {
-            return (
-              '<button type="button" class="tab-btn" role="tab" data-report-status="' +
-              st +
-              '" aria-selected="' +
-              (state.reportStatusFilter === st ? "true" : "false") +
-              '">' +
-              (st === "all" ? "Semua Status" : st) +
-              "</button>"
-            );
+        renderReportMapBox(
+          "report-explore-map",
+          state.reportMapLayer,
+          list.length + " titik tampil",
+          "Klik pin pada peta atau tombol Lihat di Peta untuk fokus ke koordinat laporan."
+        ) +
+        '<div class="report-filter-bar">' +
+        '<input id="report-explore-search" type="search" class="filter-input" value="' + esc(state.searchQuery) + '" placeholder="Cari jalan (Jl. Pandanaran, Tembalang...) atau kode CVR" aria-label="Cari jalan atau kode laporan" />' +
+        '<select id="report-category-select" class="filter-select" aria-label="Filter kategori laporan">' +
+        '<option value="all">Semua Kategori</option>' +
+        categories
+          .map(function (c) {
+            return '<option value="' + esc(c) + '"' + (state.reportCategoryFilter === c ? " selected" : "") + ">" + esc(c) + "</option>";
           })
           .join("") +
-        "</div>" +
+        "</select>" +
         '<select id="report-district-select" class="filter-select" aria-label="Filter kecamatan">' +
         '<option value="all">Semua Kecamatan</option>' +
         ["Semarang Tengah", "Tembalang", "Pedurungan", "Banyumanik"]
@@ -942,9 +1069,24 @@
           .join("") +
         "</select>" +
         "</div>" +
+        '<div class="underline-tabs" role="tablist" aria-label="Filter status laporan">' +
+        ["all", "Terverifikasi", "Diproses", "Diteruskan", "Selesai"]
+          .map(function (st) {
+            return (
+              '<button type="button" class="utab-btn" role="tab" data-report-status="' +
+              st +
+              '" aria-selected="' +
+              (state.reportStatusFilter === st ? "true" : "false") +
+              '">' +
+              (st === "all" ? "Semua" : st) +
+              "</button>"
+            );
+          })
+          .join("") +
+        "</div>" +
         (list.length === 0
-          ? '<div class="empty-box"><h2>Tidak ada laporan yang cocok</h2><p>Reset filter status atau kecamatan untuk menampilkan semua laporan Semarang.</p><button type="button" class="btn btn-primary" data-action="reset-report-filters">Reset Filter</button></div>'
-          : '<section class="report-list">' + list.map(renderReportCard).join("") + "</section>")
+          ? '<div class="empty-box"><h2>Tidak ada laporan yang cocok</h2><p>Reset filter status, kategori, atau kecamatan untuk menampilkan semua laporan Semarang.</p><button type="button" class="btn btn-primary" data-action="reset-report-filters">Reset Filter</button></div>'
+          : '<section class="report-cards-grid">' + list.map(renderReportCard).join("") + "</section>")
       );
     },
 
@@ -1054,13 +1196,19 @@
       return (
         heroBlock(
           "My Reports",
-          "Laporan yang pernah Anda kirimkan beserta catatan tindak lanjut resmi terbaru.",
-          mine.length + " Laporan Saya",
-          '<button type="button" class="btn btn-primary" data-go="report/create">+ Create Report</button>'
+          "Pantau seluruh titik laporan yang pernah Anda kirimkan pada peta Kota Semarang dan progres penanganannya.",
+          "Laporan Saya · " + mine.length + " Titik",
+          '<button type="button" class="btn btn-primary" data-go="report/create">Buat Laporan Baru</button>'
+        ) +
+        renderReportMapBox(
+          "report-mine-map",
+          state.reportMapLayer,
+          mine.length + " laporan saya",
+          "Setiap pin menampilkan titik koordinat laporan yang Anda kirimkan."
         ) +
         (mine.length === 0
           ? '<div class="empty-box"><h2>Belum ada laporan Anda</h2><p>Kirim laporan baru untuk memantau progresnya di sini.</p><button type="button" class="btn btn-primary" data-go="report/create">Create Report</button></div>'
-          : '<section class="report-list">' + mine.map(renderReportCard).join("") + "</section>")
+          : '<section class="report-cards-grid">' + mine.map(renderReportCard).join("") + "</section>")
       );
     },
 
@@ -1068,9 +1216,9 @@
       var rep = findReport(state.selectedReportId);
       return (
         heroBlock(
-          "Report Details · " + rep.code,
           rep.title,
-          rep.status + " · " + rep.district,
+          rep.address + ", " + rep.district + " · Koordinat " + rep.lat + ", " + rep.lng,
+          rep.code + " · " + rep.status,
           '<button type="button" class="btn ' +
             (rep.voted ? "btn-outline" : "btn-primary") +
             '" data-vote-report="' +
@@ -1082,10 +1230,10 @@
         bannerBlock() +
         '<div class="section-toolbar">' +
         '<div class="report-badges">' +
-        '<span class="badge badge-neutral mono">' + esc(rep.code) + "</span>" +
-        '<span class="' + badgeClass(rep.statusTone) + '">' + esc(rep.status) + "</span>" +
-        '<span class="' + badgeClass(rep.urgencyTone) + '">Urgensi: ' + esc(rep.urgency) + "</span>" +
-        '<span class="badge badge-info">' + esc(rep.actionability) + "</span>" +
+        '<span class="code-stamp">' + esc(rep.code) + "</span>" +
+        '<span class="status-dot-label ' + statusToneClass(rep.statusTone) + '">' + esc(rep.status) + "</span>" +
+        '<span class="status-dot-label ' + statusToneClass(rep.urgencyTone) + '">Urgensi: ' + esc(rep.urgency) + "</span>" +
+        '<span style="font-size:0.78rem;color:var(--ink-muted);">' + esc(rep.actionability) + "</span>" +
         "</div>" +
         '<select id="report-detail-switcher" class="filter-select" aria-label="Pilih laporan untuk dilihat detailnya">' +
         state.reports
@@ -1099,7 +1247,10 @@
         "</div>" +
         '<div class="map-split">' +
         '<section class="card-panel">' +
-        '<h2 style="margin:0;font-size:1.05rem;">Informasi &amp; Kronologi Penanganan</h2>' +
+        '<div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">' +
+        '<h2 style="margin:0;font-size:1.05rem;">Lokasi Tepat &amp; Kronologi Penanganan</h2>' +
+        '<button type="button" class="inline-action-btn" data-detail-recenter="1">Pusatkan Pin</button>' +
+        "</div>" +
         '<p style="margin:0;color:var(--ink-muted);font-size:0.88rem;">' + esc(rep.description) + "</p>" +
         '<div class="info-kv">' +
         '<div><strong>Lokasi</strong><div>' + esc(rep.address) + "</div></div>" +
@@ -1849,6 +2000,16 @@
     requestAnimationFrame(function () {
       if (state.route === "explore/map") {
         mountPublicMonitoringMap();
+      } else if (state.route === "report/explore") {
+        mountReportOverviewMap("report-explore-map", filteredReports(), state.reportMapLayer);
+      } else if (state.route === "report/mine") {
+        mountReportOverviewMap(
+          "report-mine-map",
+          state.reports.filter(function (r) {
+            return r.mine;
+          }),
+          state.reportMapLayer
+        );
       } else if (state.route === "report/create") {
         mountSingleLeafletMap("report-picker-map", state.pickerLat, state.pickerLng, state.pickerLayer, true);
       } else if (state.route === "report/details") {
@@ -2096,6 +2257,7 @@
       } else if (act === "reset-report-filters") {
         state.reportStatusFilter = "all";
         state.reportDistrictFilter = "all";
+        state.reportCategoryFilter = "all";
         state.searchQuery = "";
         if (globalSearchInput) globalSearchInput.value = "";
         renderCurrentView();
@@ -2112,6 +2274,55 @@
     if (selRep) {
       state.selectedReportId = selRep.getAttribute("data-select-report");
       renderCurrentView();
+      return;
+    }
+
+    var focusRep = target.closest("[data-focus-map-report]");
+    if (focusRep) {
+      var fid = focusRep.getAttribute("data-focus-map-report");
+      var frep = findReport(fid);
+      if (frep) {
+        state.selectedReportId = frep.id;
+        document.querySelectorAll("[data-report-card]").forEach(function (card) {
+          card.classList.toggle("is-selected", card.getAttribute("data-report-card") === frep.id);
+        });
+        if (activeMap) {
+          activeMap.flyTo([frep.lat, frep.lng], 15, { duration: 0.45 });
+          var fmarker = reportMarkersById[frep.id];
+          if (fmarker) fmarker.openPopup();
+          var mapContainer = activeMap.getContainer();
+          if (mapContainer && mapContainer.scrollIntoView) {
+            mapContainer.scrollIntoView({ behavior: "smooth", block: "nearest" });
+          }
+        }
+        announce("Memusatkan peta pada " + frep.code + " " + frep.title);
+      }
+      return;
+    }
+
+    var repMapLayerBtn = target.closest("[data-report-map-layer]");
+    if (repMapLayerBtn) {
+      state.reportMapLayer = repMapLayerBtn.getAttribute("data-report-map-layer");
+      document.querySelectorAll("[data-report-map-layer]").forEach(function (b) {
+        b.setAttribute("aria-pressed", b.getAttribute("data-report-map-layer") === state.reportMapLayer ? "true" : "false");
+      });
+      if (activeMap && activeTileLayer) {
+        activeMap.removeLayer(activeTileLayer);
+        activeTileLayer = window.L.tileLayer(tileLayerUrl(state.reportMapLayer), {
+          maxZoom: 19,
+          attribution: state.reportMapLayer === "satellite" ? "Esri World Imagery" : "&copy; OpenStreetMap",
+        }).addTo(activeMap);
+      }
+      return;
+    }
+
+    var recenterBtn = target.closest("[data-detail-recenter]");
+    if (recenterBtn) {
+      var drep = findReport(state.selectedReportId);
+      if (drep && activeMap) {
+        activeMap.flyTo([drep.lat, drep.lng], 16, { duration: 0.35 });
+        if (activePickerMarker) activePickerMarker.openPopup();
+      }
       return;
     }
 
@@ -2366,7 +2577,7 @@
 
   document.addEventListener("input", function (e) {
     var t = e.target;
-    if (t.id === "service-search-input" || t.id === "global-search-input") {
+    if (t.id === "service-search-input" || t.id === "report-explore-search" || t.id === "global-search-input") {
       state.searchQuery = t.value;
       if (globalSearchInput && t !== globalSearchInput) {
         globalSearchInput.value = t.value;
@@ -2416,6 +2627,11 @@
       state.uploadedFileName = fname;
       var stEl = document.getElementById("upload-file-status");
       if (stEl) stEl.textContent = fname ? "Terlampir: " + fname : "Belum ada file dipilih (JPG/PNG)";
+      return;
+    }
+    if (t.id === "report-category-select") {
+      state.reportCategoryFilter = t.value;
+      renderCurrentView();
       return;
     }
     if (t.id === "report-district-select") {
