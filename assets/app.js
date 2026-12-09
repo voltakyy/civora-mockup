@@ -389,29 +389,6 @@
       "</div>" +
       "</div>" +
       "</section>" +
-      '<section class="lp-section">' +
-      '<div class="lp-container">' +
-      '<div class="lp-section-head">' +
-      "<div><h2>Ruang Kerja Sesuai Peran Anda</h2><p>Setiap pemangku kepentingan di Kota Semarang mendapatkan navigasi modul dan kewenangan yang relevan dengan perannya.</p></div>" +
-      '<button type="button" class="btn btn-primary" data-go="login">Masuk ke Akun</button>' +
-      "</div>" +
-      '<div class="lp-rbac-grid">' +
-      D.roles
-        .map(function (r, idx) {
-          return (
-            '<article class="lp-role-card">' +
-            '<div><span class="' + badgeClass(r.badgeTone) + '">' + esc(r.title) + "</span>" +
-            "<h3>" + esc(r.name) + "</h3>" +
-            "<p>" + esc(r.summary) + "</p>" +
-            '<div class="field-hint" style="margin-top:8px;">' + esc(r.sub) + "</div></div>" +
-            '<button type="button" class="btn btn-outline" style="width:100%;" data-quick-role="' + idx + '" data-target-route="dashboard/overview">Masuk sebagai ' + esc(r.title) + "</button>" +
-            "</article>"
-          );
-        })
-        .join("") +
-      "</div>" +
-      "</div>" +
-      "</section>" +
       "</main>" +
       '<footer class="lp-footer">' +
       '<div class="lp-container">' +
