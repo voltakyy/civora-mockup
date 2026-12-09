@@ -220,6 +220,8 @@
     document.getElementById("topbar-role-name").textContent = displayName;
     document.getElementById("topbar-role-sub").textContent = r.title;
     document.getElementById("topbar-role-avatar").textContent = initials;
+    var quickCreateBtn = document.getElementById("quick-create-btn");
+    if (quickCreateBtn) quickCreateBtn.hidden = !can("createReport");
     document.body.classList.toggle("is-compact", Boolean(state.profile.preferences.compactDensity));
   }
 
@@ -250,6 +252,12 @@
   }
 
   var ROUTE_CAPABILITY = {
+    "report/create": "createReport",
+    "report/mine": "createReport",
+    "voice/create": "createReport",
+    "voice/voting": "voteProposal",
+    "community/mine": "joinVolunteer",
+    "action/my-activities": "joinVolunteer",
     "insights/regional": "viewRegionalInsights",
     "insights/analytics": "viewCityAnalytics",
     "admin/rbac": "manageRbac",
@@ -1320,7 +1328,7 @@
       '<span class="hecaton-status-pill ' + hecatonStatusPillClass(rep.status) + '">' + esc(rep.status) + "</span>" +
       '<div style="display:flex;align-items:center;gap:6px;">' +
       '<button type="button" class="inline-action-btn" data-focus-map-report="' + esc(rep.id) + '">Peta</button>' +
-      '<button type="button" class="inline-action-btn" data-open-report="' + esc(rep.id) + '">Detail</button>' +
+      '<button type="button" class="inline-action-btn" data-open-report="' + esc(rep.id) + '">' + (can("verifyReportStatus") ? "Disposisi" : "Detail") + "</button>" +
       "</div>" +
       "</div>" +
       "</article>"
@@ -1347,8 +1355,10 @@
       "<span>" + esc(formatLocation(rep.address, rep.district)) + " &middot; " + esc(rep.date) + "</span>" +
       '<div class="row-actions">' +
       '<button type="button" class="inline-action-btn" data-focus-map-report="' + esc(rep.id) + '">Lihat di Peta</button>' +
-      '<button type="button" class="inline-action-btn" data-vote-report="' + esc(rep.id) + '">Dukung &middot; ' + rep.supports + "</button>" +
-      '<button type="button" class="btn btn-outline" data-open-report="' + esc(rep.id) + '">Detail</button>' +
+      (can("voteProposal")
+        ? '<button type="button" class="inline-action-btn" data-vote-report="' + esc(rep.id) + '">Dukung &middot; ' + rep.supports + "</button>"
+        : "") +
+      '<button type="button" class="btn btn-outline" data-open-report="' + esc(rep.id) + '">' + (can("verifyReportStatus") ? "Disposisi" : "Detail") + "</button>" +
       "</div>" +
       "</div>" +
       "</article>"
@@ -1372,22 +1382,24 @@
         },
         komunitas: {
           title: "Ruang Kerja Kolaborasi Komunitas",
-          sub: "Koordinasikan kampanye wilayah, relawan lapangan, serta pantau tren kecamatan binaan Anda.",
-          action: can("viewRegionalInsights")
-            ? '<button type="button" class="btn btn-outline" data-go="insights/regional">Regional Insights</button>'
-            : "",
+          sub: "Kelola kampanye wilayah, buka shift relawan lapangan, serta pantau tren kecamatan binaan Anda.",
+          action:
+            (can("manageCampaigns") ? '<button type="button" class="btn btn-primary" data-go="action/campaigns">Kelola Kampanye</button>' : "") +
+            (can("viewRegionalInsights") ? '<button type="button" class="btn btn-outline" data-go="insights/regional">Regional Insights</button>' : ""),
         },
         instansi: {
           title: "Ruang Kerja Disposisi & Layanan Instansi",
-          sub: "Tinjau laporan warga yang masuk, perbarui status disposisi resmi, dan pantau kinerja layanan dinas.",
-          action: '<button type="button" class="btn btn-outline" data-go="report/explore">Buka Antrean Laporan</button>',
+          sub: "Verifikasi antrean laporan warga, proses permohonan layanan dinas, dan perbarui progres proyek APBD.",
+          action:
+            '<button type="button" class="btn btn-primary" data-go="report/explore">Antrean Disposisi</button>' +
+            (can("exportAudit") ? '<button type="button" class="btn btn-outline" data-go="transparency/monitoring">Ekspor Audit</button>' : ""),
         },
         admin: {
           title: "Pusat Kendali Tata Kelola Kota Semarang",
-          sub: "Pantau layanan lintas dinas, kelola peran dan kewenangan di modul Administration, serta awasi audit.",
-          action: can("manageRbac")
-            ? '<button type="button" class="btn btn-outline" data-go="admin/rbac">Manajemen Peran &amp; Akses</button>'
-            : "",
+          sub: "Kelola matriks peran di modul Administration, awasi analitik lintas dinas, dan moderasi program kota.",
+          action:
+            (can("viewCityAnalytics") ? '<button type="button" class="btn btn-outline" data-go="insights/analytics">Analytics Kota</button>' : "") +
+            (can("manageRbac") ? '<button type="button" class="btn btn-primary" data-go="admin/rbac">Manajemen Peran &amp; Akses</button>' : ""),
         },
       }[role.id] || {
         title: "Portal Layanan Digital & Ikhtisar CIVORA",
@@ -1507,6 +1519,9 @@
     },
 
     "report/explore": function () {
+      if (state.hecatonTab === "mine" && !can("createReport")) {
+        state.hecatonTab = "all";
+      }
       var list = filteredReports();
       var categories = [];
       state.reports.forEach(function (r) {
@@ -1517,8 +1532,10 @@
         { id: "new", label: "Baru", count: filteredReports("new").length },
         { id: "progress", label: "Proses", count: filteredReports("progress").length },
         { id: "resolved", label: "Selesai", count: filteredReports("resolved").length },
-        { id: "mine", label: "Milikku", count: filteredReports("mine").length },
       ];
+      if (can("createReport")) {
+        tabs.push({ id: "mine", label: "Milikku", count: filteredReports("mine").length });
+      }
       var pctData = state.reports.length ? Math.round((list.length / state.reports.length) * 100) : 0;
 
       return (
@@ -1528,9 +1545,11 @@
         '<aside class="hecaton-panel" aria-label="Daftar dan filter laporan warga">' +
         '<div class="hecaton-panel-head">' +
         '<div><h1>Daftar Laporan Semarang</h1></div>' +
-        '<button type="button" class="btn btn-primary" style="min-height:30px;padding:4px 10px;font-size:0.74rem;" data-go="report/create">+ Buat</button>' +
+        (can("createReport")
+          ? '<button type="button" class="btn btn-primary" style="min-height:30px;padding:4px 10px;font-size:0.74rem;" data-go="report/create">+ Buat</button>'
+          : '<span class="badge badge-info">Mode ' + esc(currentRole().title) + "</span>") +
         "</div>" +
-        '<div class="hecaton-tabs" role="tablist" aria-label="Filter tab status laporan">' +
+        '<div class="hecaton-tabs" style="grid-template-columns:repeat(' + tabs.length + ', minmax(0, 1fr));" role="tablist" aria-label="Filter tab status laporan">' +
         tabs
           .map(function (tb) {
             return (
@@ -1742,13 +1761,15 @@
           rep.title,
           formatLocation(rep.address, rep.district) + " · Koordinat " + rep.lat + ", " + rep.lng,
           rep.code + " · " + rep.status,
-          '<button type="button" class="btn ' +
-            (rep.voted ? "btn-outline" : "btn-primary") +
-            '" data-vote-report="' +
-            esc(rep.id) +
-            '">' +
-            (rep.voted ? "Didukung (" + rep.supports + ")" : "Dukung Laporan (" + rep.supports + ")") +
-            "</button>"
+          can("voteProposal")
+            ? '<button type="button" class="btn ' +
+                (rep.voted ? "btn-outline" : "btn-primary") +
+                '" data-vote-report="' +
+                esc(rep.id) +
+                '">' +
+                (rep.voted ? "Didukung (" + rep.supports + ")" : "Dukung Laporan (" + rep.supports + ")") +
+                "</button>"
+            : '<button type="button" class="btn btn-outline" data-go="report/explore">Semua Laporan</button>'
         ) +
         bannerBlock() +
         '<div class="section-toolbar">' +
@@ -1938,7 +1959,11 @@
                   '<div class="consul-bar-pct tabular">' + pct + "% / 100%</div>" +
                   '<div class="consul-support-num tabular">' + p.supports + " dukungan</div>" +
                   '<div class="consul-support-need tabular">' + target + " target kuorum</div>" +
-                  '<button type="button" class="btn ' + (p.voted ? "btn-outline" : "btn-primary") + '" style="width:100%;" data-vote-proposal="' + esc(p.id) + '">' + (p.voted ? "Didukung" : "Dukung") + "</button>" +
+                  (can("voteProposal")
+                    ? '<button type="button" class="btn ' + (p.voted ? "btn-outline" : "btn-primary") + '" style="width:100%;" data-vote-proposal="' + esc(p.id) + '">' + (p.voted ? "Didukung" : "Dukung") + "</button>"
+                    : can("verifyReportStatus")
+                      ? '<span class="badge badge-info">' + esc(p.status) + '</span><button type="button" class="btn btn-outline" style="width:100%;font-size:0.76rem;" data-cycle-proposal-status="' + esc(p.id) + '">Ubah Status Tinjauan</button>'
+                      : '<span class="badge badge-neutral">' + esc(p.status) + "</span>") +
                   '<button type="button" class="inline-action-btn" data-open-discussion="' + esc(p.id) + '">Diskusi (' + p.comments.length + ")</button>" +
                   "</div>" +
                   "</article>"
@@ -1948,7 +1973,9 @@
             "</div>") +
         "</div>" +
         '<aside class="consul-aside" aria-label="Aksi dan filter kategori proposal">' +
-        '<button type="button" class="btn btn-primary" style="width:100%;min-height:42px;" data-go="voice/create">Buat Proposal</button>' +
+        (can("createReport")
+          ? '<button type="button" class="btn btn-primary" style="width:100%;min-height:42px;" data-go="voice/create">Buat Proposal</button>'
+          : '<div class="card-panel" style="padding:14px;gap:6px;"><span class="badge badge-info" style="align-self:flex-start;">' + esc(currentRole().title) + '</span><span class="field-hint">Anda berada pada mode peninjauan &amp; tanggapan resmi aspirasi warga.</span></div>') +
         '<div class="consul-aside-box">' +
         "<h2>Proposal Terpilih</h2>" +
         picked
@@ -2057,7 +2084,7 @@
           "Voting & Kuorum Aspirasi",
           "Peringkat dukungan warga secara real-time menuju target kuorum pembahasan musyawarah Kota Semarang.",
           totalVotes + " Total Dukungan",
-          '<button type="button" class="btn btn-primary" data-go="voice/create">Buat Proposal</button>'
+          can("createReport") ? '<button type="button" class="btn btn-primary" data-go="voice/create">Buat Proposal</button>' : ""
         ) +
         '<div class="consul-cards-stack">' +
         sorted
@@ -2152,22 +2179,28 @@
           "Discover Communities",
           "Temukan komunitas warga, karang taruna, dan unit pengabdian kampus yang terverifikasi di Semarang.",
           state.communities.length + " Mitra Aktif",
-          '<button type="button" class="btn btn-ghost" data-go="community/mine">My Communities</button>'
+          can("joinVolunteer") ? '<button type="button" class="btn btn-ghost" data-go="community/mine">My Communities</button>' : ""
         ) +
+        bannerBlock() +
         '<section class="three-col">' +
         state.communities
           .map(function (c) {
+            var verified = c.verified !== false;
             return (
               '<article class="service-card">' +
               '<div>' +
-              '<div class="report-badges"><span class="badge badge-success">Terverifikasi</span><span class="badge badge-info">' + esc(c.district) + "</span></div>" +
+              '<div class="report-badges"><span class="badge ' + (verified ? "badge-success" : "badge-warn") + '">' + (verified ? "Terverifikasi" : "Ditangguhkan") + '</span><span class="badge badge-info">' + esc(c.district) + "</span></div>" +
               '<h2 class="card-title" style="margin-top:10px;">' + esc(c.name) + "</h2>" +
               '<div class="card-agency" style="margin-top:4px;">' + esc(c.type) + "</div>" +
               '<p class="card-desc" style="margin-top:8px;">' + esc(c.focus) + "</p>" +
               "</div>" +
               '<div class="card-footer">' +
               '<span class="tabular field-hint">' + c.members + " anggota</span>" +
-              '<button type="button" class="btn ' + (c.joined ? "btn-outline" : "btn-primary") + '" data-toggle-community="' + esc(c.id) + '">' + (c.joined ? "Tergabung" : "Gabung") + "</button>" +
+              (can("joinVolunteer")
+                ? '<button type="button" class="btn ' + (c.joined ? "btn-outline" : "btn-primary") + '" data-toggle-community="' + esc(c.id) + '">' + (c.joined ? "Tergabung" : "Gabung") + "</button>"
+                : can("manageCampaigns")
+                  ? '<button type="button" class="btn btn-outline" data-verify-community="' + esc(c.id) + '">' + (verified ? "Tangguhkan" : "Verifikasi") + "</button>"
+                  : '<span class="field-hint">Mitra Terdaftar</span>') +
               "</div></article>"
             );
           })
@@ -2249,23 +2282,38 @@
           "Community Events",
           "Kalender kegiatan lapangan bersama karang taruna, komunitas kampus, dan warga RW.",
           state.events.length + " Agenda Terdekat",
-          '<button type="button" class="btn btn-ghost" data-go="action/volunteers">Volunteer Opportunities</button>'
+          (can("manageCampaigns")
+            ? '<button type="button" class="btn btn-primary" data-open-create-modal="event">+ Buat Agenda Komunitas</button>'
+            : "") +
+          (can("joinVolunteer")
+            ? '<button type="button" class="btn btn-ghost" data-go="action/volunteers">Volunteer Opportunities</button>'
+            : "")
         ) +
+        bannerBlock() +
         '<section class="three-col">' +
         state.events
           .map(function (ev) {
             var pct = Math.min(100, Math.round((ev.registered / ev.quota) * 100));
+            var closed = Boolean(ev.closed);
             return (
               '<article class="card-panel">' +
-              '<span class="card-agency">' + esc(ev.org) + "</span>" +
+              '<div class="tab-row"><span class="card-agency">' + esc(ev.org) + "</span>" + (closed ? '<span class="badge badge-warn">RSVP Ditutup</span>' : "") + "</div>" +
               '<h2 style="margin:0;font-size:1rem;">' + esc(ev.title) + "</h2>" +
               '<span class="field-hint">' + esc(ev.date) + "</span>" +
               '<span class="field-hint">' + esc(ev.location) + "</span>" +
               '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
               '<div class="card-footer">' +
               '<span class="tabular field-hint">' + ev.registered + " / " + ev.quota + " peserta</span>" +
-              '<button type="button" class="btn ' + (ev.rsvp ? "btn-outline" : "btn-primary") + '" data-rsvp-event="' + esc(ev.id) + '">' + (ev.rsvp ? "Batalkan RSVP" : "Daftar Hadir") + "</button>" +
-              "</div></article>"
+              '<div class="row-actions">' +
+              (can("joinVolunteer")
+                ? '<button type="button" class="btn ' + (ev.rsvp ? "btn-outline" : "btn-primary") + '" data-rsvp-event="' + esc(ev.id) + '"' + (closed && !ev.rsvp ? " disabled" : "") + ">" + (ev.rsvp ? "Batalkan RSVP" : closed ? "Ditutup" : "Daftar Hadir") + "</button>"
+                : "") +
+              (can("manageCampaigns")
+                ? '<button type="button" class="btn btn-outline" data-toggle-event-status="' + esc(ev.id) + '">' + (closed ? "Buka RSVP" : "Tutup RSVP") + "</button>"
+                : !can("joinVolunteer")
+                  ? '<span class="badge badge-neutral">Pemantauan</span>'
+                  : "") +
+              "</div></div></article>"
             );
           })
           .join("") +
@@ -2279,21 +2327,34 @@
           "Action Campaigns",
           "Kampanye kolaborasi berkelanjutan yang terhubung langsung ke tiket laporan terverifikasi.",
           state.campaigns.length + " Kampanye Berjalan",
+          (can("manageCampaigns")
+            ? '<button type="button" class="btn btn-primary" data-open-create-modal="campaign">+ Buat Kampanye Baru</button>'
+            : "") +
           '<button type="button" class="btn btn-ghost" data-go="action/impact">Lihat Before / After</button>'
         ) +
+        bannerBlock() +
         '<section class="three-col">' +
         state.campaigns
           .map(function (c) {
             var pct = Math.min(100, Math.round((c.current / c.target) * 100));
+            var closed = Boolean(c.closed);
             return (
               '<article class="card-panel">' +
               (c.photo ? '<img class="media-card-cover" src="' + esc(c.photo) + '" alt="' + esc(c.title) + '" loading="lazy" />' : "") +
-              '<div class="report-badges"><span class="badge badge-neutral mono">' + esc(c.linkedCode) + '</span><span class="badge badge-info">' + esc(c.district) + "</span></div>" +
+              '<div class="report-badges"><span class="badge badge-neutral mono">' + esc(c.linkedCode) + '</span><span class="badge badge-info">' + esc(c.district) + "</span>" + (closed ? '<span class="badge badge-warn">Arsip</span>' : "") + "</div>" +
               '<h2 style="margin:0;font-size:1rem;">' + esc(c.title) + "</h2>" +
               '<p style="margin:0;font-size:0.83rem;color:var(--ink-muted);">' + esc(c.summary) + "</p>" +
               '<div class="bar-row"><div class="bar-meta"><span class="field-hint">' + esc(c.owner) + '</span><span class="tabular">' + c.current + " / " + c.target + " " + esc(c.unit) + '</span></div><div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div></div>' +
-              '<div class="card-footer"><button type="button" class="btn ' + (c.supported ? "btn-outline" : "btn-primary") + '" data-support-campaign="' + esc(c.id) + '">' + (c.supported ? "Didukung" : "Dukung Kampanye") + "</button></div>" +
-              "</article>"
+              '<div class="card-footer">' +
+              (can("voteProposal")
+                ? '<button type="button" class="btn ' + (c.supported ? "btn-outline" : "btn-primary") + '" data-support-campaign="' + esc(c.id) + '"' + (closed && !c.supported ? " disabled" : "") + ">" + (c.supported ? "Didukung" : closed ? "Diarsipkan" : "Dukung Kampanye") + "</button>"
+                : "") +
+              (can("manageCampaigns")
+                ? '<button type="button" class="btn btn-outline" data-toggle-campaign-status="' + esc(c.id) + '">' + (closed ? "Aktifkan Kembali" : "Arsipkan") + "</button>"
+                : !can("voteProposal")
+                  ? '<span class="badge badge-neutral">' + (closed ? "Diarsipkan" : "Aktif Dipantau") + "</span>"
+                  : "") +
+              "</div></article>"
             );
           })
           .join("") +
@@ -2305,23 +2366,42 @@
       return (
         heroBlock(
           "Volunteer Opportunities",
-          "Pilih kegiatan relawan aktif di Kota Semarang lengkap dengan lokasi dan sisa kursi.",
-          state.activities.length + " Aksi Terbuka",
-          '<button type="button" class="btn btn-ghost" data-go="action/my-activities">My Activities</button>'
+          can("joinVolunteer")
+            ? "Pilih kegiatan relawan aktif di Kota Semarang lengkap dengan lokasi dan sisa kursi."
+            : can("manageCampaigns")
+              ? "Kelola ketersediaan shift relawan, buka kegiatan baru, dan pantau pemenuhan kuota lapangan."
+              : "Pantau ketersediaan shift relawan komunitas dan keterisian kursi aksi lapangan Semarang.",
+          state.activities.length + " Shift Relawan",
+          (can("manageCampaigns")
+            ? '<button type="button" class="btn btn-primary" data-open-create-modal="volunteer">+ Buka Shift Relawan</button>'
+            : "") +
+          (can("joinVolunteer")
+            ? '<button type="button" class="btn btn-ghost" data-go="action/my-activities">My Activities</button>'
+            : "")
         ) +
+        bannerBlock() +
         '<section class="two-col">' +
         state.activities
           .map(function (act) {
             var pct = Math.min(100, Math.round((act.registered / act.quota) * 100));
+            var closed = Boolean(act.closed);
             return (
               '<article class="card-panel">' +
-              '<div class="tab-row"><span class="card-agency">' + esc(act.org) + '</span><span class="badge badge-success">' + esc(act.badge) + "</span></div>" +
+              '<div class="tab-row"><span class="card-agency">' + esc(act.org) + '</span><span class="badge ' + (closed ? "badge-warn" : "badge-success") + '">' + esc(closed ? "Pendaftaran Ditutup" : act.badge) + "</span></div>" +
               '<h2 style="margin:0;font-size:1.05rem;">' + esc(act.title) + "</h2>" +
               '<p style="margin:0;font-size:0.84rem;color:var(--ink-muted);">' + esc(act.description) + "</p>" +
               '<div class="info-kv"><div><strong>Jadwal</strong><div>' + esc(act.schedule) + '</div></div><div><strong>Lokasi</strong><div>' + esc(act.location) + "</div></div></div>" +
               '<div class="bar-row"><div class="bar-meta"><span>Kursi Relawan (' + esc(act.linkedCode) + ')</span><span class="tabular">' + act.registered + " / " + act.quota + ' relawan</span></div><div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div></div>' +
-              '<button type="button" class="btn ' + (act.joined ? "btn-outline" : "btn-primary") + '" data-toggle-volunteer="' + esc(act.id) + '">' + (act.joined ? "Terdaftar (Batalkan)" : "Ikut Relawan") + "</button>" +
-              "</article>"
+              '<div class="card-footer">' +
+              (can("joinVolunteer")
+                ? '<button type="button" class="btn ' + (act.joined ? "btn-outline" : "btn-primary") + '" data-toggle-volunteer="' + esc(act.id) + '"' + (closed && !act.joined ? " disabled" : "") + ">" + (act.joined ? "Terdaftar (Batalkan)" : closed ? "Pendaftaran Ditutup" : "Ikut Relawan") + "</button>"
+                : "") +
+              (can("manageCampaigns")
+                ? '<button type="button" class="btn btn-outline" data-toggle-vol-open="' + esc(act.id) + '">' + (closed ? "Buka Pendaftaran" : "Tutup Pendaftaran") + "</button>"
+                : !can("joinVolunteer")
+                  ? '<span class="field-hint">Pemantauan Kuota · Mode ' + esc(currentRole().title) + "</span>"
+                  : "") +
+              "</div></article>"
             );
           })
           .join("") +
@@ -2399,7 +2479,7 @@
           "Public Map · Monitoring Kota Semarang",
           "Peta panas sebaran aduan urban, filter kategori real-time, dan titik penanganan aktif Semarang.",
           visibleList.length + " Titik Terpetakan",
-          '<button type="button" class="btn btn-primary" data-go="report/create">+ Create Report</button>'
+          can("createReport") ? '<button type="button" class="btn btn-primary" data-go="report/create">+ Create Report</button>' : ""
         ) +
         renderSemarangMapSvg() +
         '<section id="map-report-list" class="report-list">' +
@@ -2515,8 +2595,12 @@
           "Public Projects",
           "Daftar inisiatif perbaikan infrastruktur & lingkungan yang dapat dipantau progres fisiknya oleh warga.",
           state.publicProjects.length + " Proyek Terbuka",
+          (can("exportAudit")
+            ? '<button type="button" class="btn btn-primary" data-export-csv="projects">Ekspor APBD (CSV)</button>'
+            : "") +
           '<button type="button" class="btn btn-ghost" data-go="transparency/monitoring">Project Monitoring</button>'
         ) +
+        bannerBlock() +
         '<section class="two-col">' +
         state.publicProjects
           .map(function (prj) {
@@ -2527,6 +2611,13 @@
               '<span class="card-agency">' + esc(prj.lead) + "</span>" +
               '<span class="field-hint">Skema: ' + esc(prj.budgetNote) + " · Update " + esc(prj.updated) + "</span>" +
               '<div class="bar-row"><div class="bar-meta"><span>Progres Fisik</span><span class="tabular">' + prj.progress + '%</span></div><div class="progress-track"><div class="progress-fill" style="width:' + prj.progress + '%;"></div></div></div>' +
+              (can("exportAudit")
+                ? '<div class="card-footer"><span class="field-hint">Pembaruan Lapangan</span>' +
+                  (prj.progress < 100
+                    ? '<button type="button" class="btn btn-outline" data-advance-project="' + esc(prj.code) + '">+10% Progres Fisik</button>'
+                    : '<span class="badge badge-success">Tuntas 100%</span>') +
+                  "</div>"
+                : "") +
               "</article>"
             );
           })
@@ -2541,8 +2632,12 @@
           "Project Monitoring & Audit Log",
           "Catatan kronologis setiap perubahan status yang diverifikasi oleh moderator, komunitas, atau instansi.",
           state.auditLogs.length + " Entri Audit",
+          (can("exportAudit")
+            ? '<button type="button" class="btn btn-primary" data-export-csv="audit">Ekspor Log Audit (CSV)</button>'
+            : "") +
           '<button type="button" class="btn btn-ghost" data-go="transparency/projects">Public Projects</button>'
         ) +
+        bannerBlock() +
         '<section class="card-panel table-wrap">' +
         '<table class="audit-table"><thead><tr><th>Kode Tiket</th><th>Perihal</th><th>Status</th><th>Aktor Penindak</th><th>Catatan</th><th>Waktu</th></tr></thead><tbody>' +
         state.auditLogs
@@ -2677,24 +2772,33 @@
         "</div>" +
         "</section>" +
         '<aside class="stack-lg">' +
-        '<section class="card-panel">' +
-        '<h2 style="margin:0;font-size:1.02rem;">Ajukan Permohonan Layanan</h2>' +
-        '<form id="service-apply-form" class="stack-lg" style="gap:12px;" data-apply-service="' + esc(svc.id) + '" novalidate>' +
-        '<div class="field"><label for="srv-name">Nama Pemohon</label><input id="srv-name" name="applicant" type="text" required minlength="3" value="' + esc(currentRole().name) + '" data-error="srv-name-err"><div id="srv-name-err" class="error-msg">Error: Nama minimal 3 karakter.</div></div>' +
-        '<div class="field"><label for="srv-nik">NIK / Nomor Registrasi (16 Digit)</label><input id="srv-nik" name="nik" type="text" required minlength="8" value="3374101205980004" data-error="srv-nik-err"><div id="srv-nik-err" class="error-msg">Error: Masukkan NIK atau nomor identitas valid.</div></div>' +
-        '<div class="field"><label for="srv-note">Keperluan Pengajuan</label><textarea id="srv-note" name="note" rows="3" required minlength="8" data-error="srv-note-err" placeholder="Jelaskan dokumen atau jadwal layanan yang diajukan..."></textarea><div id="srv-note-err" class="error-msg">Error: Tulis keperluan minimal 8 karakter.</div></div>' +
-        '<button type="submit" class="btn btn-primary">Kirim Permohonan Layanan</button>' +
-        "</form>" +
-        "</section>" +
+        (can("createReport")
+          ? '<section class="card-panel">' +
+            '<h2 style="margin:0;font-size:1.02rem;">Ajukan Permohonan Layanan</h2>' +
+            '<form id="service-apply-form" class="stack-lg" style="gap:12px;" data-apply-service="' + esc(svc.id) + '" novalidate>' +
+            '<div class="field"><label for="srv-name">Nama Pemohon</label><input id="srv-name" name="applicant" type="text" required minlength="3" value="' + esc(currentRole().name) + '" data-error="srv-name-err"><div id="srv-name-err" class="error-msg">Error: Nama minimal 3 karakter.</div></div>' +
+            '<div class="field"><label for="srv-nik">NIK / Nomor Registrasi (16 Digit)</label><input id="srv-nik" name="nik" type="text" required minlength="8" value="3374101205980004" data-error="srv-nik-err"><div id="srv-nik-err" class="error-msg">Error: Masukkan NIK atau nomor identitas valid.</div></div>' +
+            '<div class="field"><label for="srv-note">Keperluan Pengajuan</label><textarea id="srv-note" name="note" rows="3" required minlength="8" data-error="srv-note-err" placeholder="Jelaskan dokumen atau jadwal layanan yang diajukan..."></textarea><div id="srv-note-err" class="error-msg">Error: Tulis keperluan minimal 8 karakter.</div></div>' +
+            '<button type="submit" class="btn btn-primary">Kirim Permohonan Layanan</button>' +
+            "</form>" +
+            "</section>"
+          : '<section class="card-panel">' +
+            '<div class="tab-row"><h2 style="margin:0;font-size:1.02rem;">Verifikasi Antrean Loket</h2><span class="badge badge-info">' + esc(currentRole().title) + "</span></div>" +
+            '<p class="field-hint" style="margin:0;">Anda berada pada mode verifikasi dinas. Gunakan tombol <strong>Proses / Selesaikan</strong> pada daftar antrean di bawah untuk memperbarui status permohonan warga.</p>' +
+            "</section>") +
         '<section class="card-panel">' +
         '<h2 style="margin:0;font-size:1rem;">Antrean &amp; Status Permohonan (' + svc.statusItems.length + ")</h2>" +
         '<div class="stack-lg" style="gap:8px;">' +
         svc.statusItems
-          .map(function (st) {
+          .map(function (st, stIdx) {
+            var isDone = st.state === "Selesai";
             return (
               '<div class="comment-bubble">' +
-              '<div class="tab-row"><span class="code-stamp">' + esc(st.code) + '</span><span class="badge badge-info">' + esc(st.state) + "</span></div>" +
+              '<div class="tab-row"><span class="code-stamp">' + esc(st.code) + '</span><span class="badge ' + (isDone ? "badge-success" : "badge-info") + '">' + esc(st.state) + "</span></div>" +
               '<span style="font-size:0.83rem;color:var(--ink-muted);">' + esc(st.label) + "</span>" +
+              (can("verifyReportStatus") && !isDone
+                ? '<div class="row-actions" style="margin-top:4px;"><button type="button" class="btn btn-outline" style="min-height:30px;padding:4px 10px;font-size:0.75rem;" data-advance-service-ticket="' + esc(svc.id + ":" + stIdx) + '">' + (st.state === "Diproses" ? "Tandai Selesai" : "Proses Permohonan") + "</button></div>"
+                : "") +
               "</div>"
             );
           })
@@ -2988,6 +3092,94 @@
       '<button type="button" class="btn btn-primary" data-dialog-go="dashboard/notifications">Buka Halaman Notifications</button>' +
       '<form method="dialog"><button type="submit" class="btn btn-outline">Tutup</button></form>';
     openDialog("Notifikasi Terbaru", state.notifications.length + " pembaruan aktivitas", html, foot);
+  }
+
+  function openCreateModal(kind) {
+    if (!can("manageCampaigns")) return;
+    if (kind === "campaign") {
+      var body =
+        '<form id="modal-create-campaign" class="stack-lg" style="gap:12px;">' +
+        '<div class="field"><label for="mc-title">Judul Kampanye</label><input id="mc-title" name="title" type="text" required minlength="6" placeholder="Contoh: Bebas Genangan Drainase Pedurungan"></div>' +
+        '<div class="two-col">' +
+        '<div class="field"><label for="mc-district">Kecamatan</label><select id="mc-district" name="district"><option value="Tembalang">Tembalang</option><option value="Semarang Tengah">Semarang Tengah</option><option value="Pedurungan">Pedurungan</option><option value="Banyumanik">Banyumanik</option></select></div>' +
+        '<div class="field"><label for="mc-target">Target Dukungan</label><input id="mc-target" name="target" type="number" min="10" max="500" value="40" required></div>' +
+        "</div>" +
+        '<div class="field"><label for="mc-summary">Ringkasan Aksi</label><textarea id="mc-summary" name="summary" rows="3" required minlength="10" placeholder="Jelaskan target lapangan dan kolaborasi warga..."></textarea></div>' +
+        '<div class="row-actions"><button type="submit" class="btn btn-primary">Terbitkan Kampanye</button></div>' +
+        "</form>";
+      openDialog("Buat Kampanye Baru", currentRole().title + " · Pengelolaan Aksi", body, '<form method="dialog"><button type="submit" class="btn btn-outline">Batal</button></form>');
+    } else if (kind === "volunteer") {
+      var vBody =
+        '<form id="modal-create-volunteer" class="stack-lg" style="gap:12px;">' +
+        '<div class="field"><label for="mv-title">Nama Shift Relawan</label><input id="mv-title" name="title" type="text" required minlength="6" placeholder="Contoh: Kerja Bakti Pembersihan Saluran RW 05"></div>' +
+        '<div class="two-col">' +
+        '<div class="field"><label for="mv-schedule">Jadwal Pelaksanaan</label><input id="mv-schedule" name="schedule" type="text" required minlength="5" value="Minggu, 14 Des 2026 · 07.00 WIB"></div>' +
+        '<div class="field"><label for="mv-quota">Kuota Relawan</label><input id="mv-quota" name="quota" type="number" min="5" max="200" value="25" required></div>' +
+        "</div>" +
+        '<div class="field"><label for="mv-loc">Lokasi Titik Kumpul</label><input id="mv-loc" name="location" type="text" required minlength="5" placeholder="Contoh: Balai RW 05 Bulusan, Tembalang"></div>' +
+        '<div class="field"><label for="mv-desc">Uraian Tugas Relawan</label><textarea id="mv-desc" name="description" rows="2" required minlength="10" placeholder="Perlengkapan yang disiapkan dan target kegiatan..."></textarea></div>' +
+        '<div class="row-actions"><button type="submit" class="btn btn-primary">Buka Shift Relawan</button></div>' +
+        "</form>";
+      openDialog("Buka Shift Relawan Baru", currentRole().title + " · Pengelolaan Relawan", vBody, '<form method="dialog"><button type="submit" class="btn btn-outline">Batal</button></form>');
+    } else if (kind === "event") {
+      var eBody =
+        '<form id="modal-create-event" class="stack-lg" style="gap:12px;">' +
+        '<div class="field"><label for="me-title">Nama Agenda Komunitas</label><input id="me-title" name="title" type="text" required minlength="6" placeholder="Contoh: Rembuk Warga Drainase & Bank Sampah"></div>' +
+        '<div class="two-col">' +
+        '<div class="field"><label for="me-date">Tanggal &amp; Waktu</label><input id="me-date" name="date" type="text" required minlength="5" value="Sabtu, 20 Des 2026 · 09.00 WIB"></div>' +
+        '<div class="field"><label for="me-quota">Kuota Peserta</label><input id="me-quota" name="quota" type="number" min="10" max="300" value="50" required></div>' +
+        "</div>" +
+        '<div class="field"><label for="me-loc">Lokasi Acara</label><input id="me-loc" name="location" type="text" required minlength="5" placeholder="Contoh: Aula Kelurahan Tembalang"></div>' +
+        '<div class="row-actions"><button type="submit" class="btn btn-primary">Publikasikan Agenda</button></div>' +
+        "</form>";
+      openDialog("Buat Agenda Komunitas", currentRole().title + " · Kalender Warga", eBody, '<form method="dialog"><button type="submit" class="btn btn-outline">Batal</button></form>');
+    }
+  }
+
+  function exportCsvReport(kind) {
+    if (!can("exportAudit")) return;
+    var rows = [];
+    var filename = "civora-semarang.csv";
+    if (kind === "projects") {
+      filename = "civora-proyek-apbd-semarang.csv";
+      rows.push(["Kode", "Nama Proyek", "Pelaksana", "Status", "Progres (%)", "Skema Anggaran", "Update"]);
+      state.publicProjects.forEach(function (p) {
+        rows.push([p.code, p.name, p.lead, p.status, String(p.progress), p.budgetNote, p.updated]);
+      });
+    } else {
+      filename = "civora-audit-log-semarang.csv";
+      rows.push(["Kode Tiket", "Perihal", "Status", "Aktor Penindak", "Catatan", "Waktu"]);
+      state.auditLogs.forEach(function (l) {
+        rows.push([l.code, l.title, l.status, l.actor, l.note, l.time]);
+      });
+    }
+    var csv = rows
+      .map(function (cols) {
+        return cols
+          .map(function (c) {
+            return '"' + String(c || "").replace(/"/g, '""') + '"';
+          })
+          .join(",");
+      })
+      .join("\n");
+    try {
+      var blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+      var url = URL.createObjectURL(blob);
+      var a = document.createElement("a");
+      a.href = url;
+      a.download = filename;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      setTimeout(function () {
+        URL.revokeObjectURL(url);
+      }, 800);
+    } catch (err) {
+      // Fallback in restricted contexts
+    }
+    logRbac("Ekspor file " + filename + " (" + (rows.length - 1) + " baris)", "Diizinkan");
+    state.bannerMsg = "Berkas " + filename + " (" + (rows.length - 1) + " baris data) berhasil diekspor.";
+    renderCurrentView();
   }
 
   function openHelpDialog() {
@@ -3298,6 +3490,7 @@
 
     var voteRep = target.closest("[data-vote-report]");
     if (voteRep) {
+      if (!can("voteProposal")) return;
       var rep = findReport(voteRep.getAttribute("data-vote-report"));
       if (rep) {
         rep.voted = !rep.voted;
@@ -3369,6 +3562,7 @@
 
     var mapVote = target.closest("[data-map-vote]");
     if (mapVote) {
+      if (!can("voteProposal")) return;
       var vrep = findReport(mapVote.getAttribute("data-map-vote"));
       if (vrep) {
         vrep.voted = !vrep.voted;
@@ -3434,10 +3628,26 @@
 
     var voteProp = target.closest("[data-vote-proposal]");
     if (voteProp) {
+      if (!can("voteProposal")) return;
       var p = findProposal(voteProp.getAttribute("data-vote-proposal"));
       if (p) {
         p.voted = !p.voted;
         p.supports += p.voted ? 1 : -1;
+        renderCurrentView();
+      }
+      return;
+    }
+
+    var cycleProp = target.closest("[data-cycle-proposal-status]");
+    if (cycleProp) {
+      if (!can("verifyReportStatus")) return;
+      var cp = findProposal(cycleProp.getAttribute("data-cycle-proposal-status"));
+      if (cp) {
+        var order = ["Terbuka", "Dalam Tinjauan Mitra", "Masuk Musrenbang", "Terjadwal"];
+        var nextIdx = (order.indexOf(cp.status) + 1) % order.length;
+        cp.status = order[nextIdx];
+        logRbac("Moderasi status usulan '" + cp.title.slice(0, 32) + "' -> " + cp.status, "Diizinkan");
+        state.bannerMsg = "Status usulan diperbarui menjadi " + cp.status + ".";
         renderCurrentView();
       }
       return;
@@ -3459,11 +3669,27 @@
 
     var togCom = target.closest("[data-toggle-community]");
     if (togCom) {
+      if (!can("joinVolunteer")) return;
       var cid = togCom.getAttribute("data-toggle-community");
       state.communities.forEach(function (c) {
         if (c.id === cid) {
           c.joined = !c.joined;
           c.members += c.joined ? 1 : -1;
+        }
+      });
+      renderCurrentView();
+      return;
+    }
+
+    var verCom = target.closest("[data-verify-community]");
+    if (verCom) {
+      if (!can("manageCampaigns")) return;
+      var vcid = verCom.getAttribute("data-verify-community");
+      state.communities.forEach(function (c) {
+        if (c.id === vcid) {
+          c.verified = c.verified === false ? true : false;
+          logRbac((c.verified ? "Verifikasi" : "Tangguhkan") + " komunitas " + c.name, "Diizinkan");
+          state.bannerMsg = "Status komunitas " + c.name + " diperbarui menjadi " + (c.verified ? "Terverifikasi" : "Ditangguhkan") + ".";
         }
       });
       renderCurrentView();
@@ -3485,9 +3711,10 @@
 
     var rsvpEv = target.closest("[data-rsvp-event]");
     if (rsvpEv) {
+      if (!can("joinVolunteer")) return;
       var eid = rsvpEv.getAttribute("data-rsvp-event");
       state.events.forEach(function (ev) {
-        if (ev.id === eid) {
+        if (ev.id === eid && (!ev.closed || ev.rsvp)) {
           ev.rsvp = !ev.rsvp;
           ev.registered += ev.rsvp ? 1 : -1;
         }
@@ -3496,11 +3723,27 @@
       return;
     }
 
+    var togEvSt = target.closest("[data-toggle-event-status]");
+    if (togEvSt) {
+      if (!can("manageCampaigns")) return;
+      var teid = togEvSt.getAttribute("data-toggle-event-status");
+      state.events.forEach(function (ev) {
+        if (ev.id === teid) {
+          ev.closed = !ev.closed;
+          logRbac((ev.closed ? "Tutup" : "Buka") + " RSVP agenda " + ev.title, "Diizinkan");
+          state.bannerMsg = "Pendaftaran agenda '" + ev.title + "' kini " + (ev.closed ? "ditutup." : "dibuka kembali.");
+        }
+      });
+      renderCurrentView();
+      return;
+    }
+
     var supCmp = target.closest("[data-support-campaign]");
     if (supCmp) {
+      if (!can("voteProposal")) return;
       var cmpId = supCmp.getAttribute("data-support-campaign");
       state.campaigns.forEach(function (c) {
-        if (c.id === cmpId) {
+        if (c.id === cmpId && (!c.closed || c.supported)) {
           c.supported = !c.supported;
           c.current += c.supported ? 1 : -1;
         }
@@ -3509,16 +3752,107 @@
       return;
     }
 
+    var togCmpSt = target.closest("[data-toggle-campaign-status]");
+    if (togCmpSt) {
+      if (!can("manageCampaigns")) return;
+      var tcid = togCmpSt.getAttribute("data-toggle-campaign-status");
+      state.campaigns.forEach(function (c) {
+        if (c.id === tcid) {
+          c.closed = !c.closed;
+          logRbac((c.closed ? "Arsipkan" : "Aktifkan") + " kampanye " + c.title, "Diizinkan");
+          state.bannerMsg = "Kampanye '" + c.title + "' kini " + (c.closed ? "diarsipkan." : "aktif kembali.");
+        }
+      });
+      renderCurrentView();
+      return;
+    }
+
     var togVol = target.closest("[data-toggle-volunteer]");
     if (togVol) {
+      if (!can("joinVolunteer")) return;
       var aid = togVol.getAttribute("data-toggle-volunteer");
       state.activities.forEach(function (a) {
-        if (a.id === aid) {
+        if (a.id === aid && (!a.closed || a.joined)) {
           a.joined = !a.joined;
           a.registered += a.joined ? 1 : -1;
         }
       });
       renderCurrentView();
+      return;
+    }
+
+    var togVolOpen = target.closest("[data-toggle-vol-open]");
+    if (togVolOpen) {
+      if (!can("manageCampaigns")) return;
+      var vaid = togVolOpen.getAttribute("data-toggle-vol-open");
+      state.activities.forEach(function (a) {
+        if (a.id === vaid) {
+          a.closed = !a.closed;
+          logRbac((a.closed ? "Tutup" : "Buka") + " pendaftaran relawan " + a.title, "Diizinkan");
+          state.bannerMsg = "Shift relawan '" + a.title + "' kini " + (a.closed ? "ditutup." : "dibuka kembali.");
+        }
+      });
+      renderCurrentView();
+      return;
+    }
+
+    var openCreateBtn = target.closest("[data-open-create-modal]");
+    if (openCreateBtn) {
+      openCreateModal(openCreateBtn.getAttribute("data-open-create-modal"));
+      return;
+    }
+
+    var advSrvBtn = target.closest("[data-advance-service-ticket]");
+    if (advSrvBtn) {
+      if (!can("verifyReportStatus")) return;
+      var sp = advSrvBtn.getAttribute("data-advance-service-ticket").split(":");
+      var svcItem = findService(sp[0]);
+      var stObj = svcItem && svcItem.statusItems[Number(sp[1])];
+      if (stObj && stObj.state !== "Selesai") {
+        stObj.state = stObj.state === "Diproses" ? "Selesai" : "Diproses";
+        logRbac("Verifikasi antrean layanan " + stObj.code + " -> " + stObj.state, "Diizinkan");
+        state.bannerMsg = "Status permohonan " + stObj.code + " diperbarui menjadi " + stObj.state + ".";
+        renderCurrentView();
+      }
+      return;
+    }
+
+    var advPrjBtn = target.closest("[data-advance-project]");
+    if (advPrjBtn) {
+      if (!can("exportAudit")) return;
+      var pCode = advPrjBtn.getAttribute("data-advance-project");
+      state.publicProjects.forEach(function (prj) {
+        if (prj.code === pCode && prj.progress < 100) {
+          prj.progress = Math.min(100, prj.progress + 10);
+          prj.updated = "Baru saja";
+          if (prj.progress >= 100) {
+            prj.status = "Selesai";
+            prj.tone = "success";
+          } else {
+            prj.status = "Berjalan";
+            prj.tone = "info";
+          }
+          state.auditLogs.unshift({
+            code: prj.code,
+            reportId: state.reports[0] ? state.reports[0].id : "rep-1",
+            title: prj.name,
+            status: prj.status,
+            tone: prj.tone,
+            actor: currentRole().name + " (" + currentRole().title + ")",
+            note: "Pembaruan progres fisik lapangan menjadi " + prj.progress + "%.",
+            time: "Baru saja",
+          });
+          logRbac("Update progres proyek " + prj.code + " -> " + prj.progress + "%", "Diizinkan");
+          state.bannerMsg = "Progres proyek " + prj.code + " diperbarui menjadi " + prj.progress + "%.";
+        }
+      });
+      renderCurrentView();
+      return;
+    }
+
+    var expCsvBtn = target.closest("[data-export-csv]");
+    if (expCsvBtn) {
+      exportCsvReport(expCsvBtn.getAttribute("data-export-csv"));
       return;
     }
 
@@ -3777,11 +4111,75 @@
       return;
     }
 
+    if (form.id === "modal-create-campaign" && can("manageCampaigns")) {
+      var cTitle = String(fd.get("title")).trim();
+      state.campaigns.unshift({
+        id: "cmp-" + Date.now(),
+        linkedCode: "CVR-2027-00" + (10 + state.campaigns.length),
+        district: String(fd.get("district") || "Tembalang"),
+        title: cTitle,
+        summary: String(fd.get("summary")).trim(),
+        owner: currentRole().name + " (" + currentRole().title + ")",
+        current: 1,
+        target: Number(fd.get("target")) || 40,
+        unit: "dukungan warga",
+        photo: "assets/img/prop-green.jpg",
+        supported: false,
+      });
+      dialog.close();
+      logRbac("Buat kampanye baru '" + cTitle + "'", "Diizinkan");
+      state.bannerMsg = "Kampanye baru '" + cTitle + "' berhasil diterbitkan.";
+      renderCurrentView();
+      return;
+    }
+
+    if (form.id === "modal-create-volunteer" && can("manageCampaigns")) {
+      var vTitle = String(fd.get("title")).trim();
+      state.activities.unshift({
+        id: "act-" + Date.now(),
+        org: currentRole().title + " · " + currentRole().name,
+        badge: "Shift Baru",
+        title: vTitle,
+        description: String(fd.get("description")).trim(),
+        schedule: String(fd.get("schedule")).trim(),
+        location: String(fd.get("location")).trim(),
+        linkedCode: "CVR-2027-0012",
+        registered: 0,
+        quota: Number(fd.get("quota")) || 25,
+        hours: 3,
+        joined: false,
+      });
+      dialog.close();
+      logRbac("Buka shift relawan '" + vTitle + "'", "Diizinkan");
+      state.bannerMsg = "Shift relawan '" + vTitle + "' berhasil dibuka untuk pendaftaran warga.";
+      renderCurrentView();
+      return;
+    }
+
+    if (form.id === "modal-create-event" && can("manageCampaigns")) {
+      var eTitle = String(fd.get("title")).trim();
+      state.events.unshift({
+        id: "ev-" + Date.now(),
+        org: currentRole().title + " · " + currentRole().name,
+        title: eTitle,
+        date: String(fd.get("date")).trim(),
+        location: String(fd.get("location")).trim(),
+        registered: 0,
+        quota: Number(fd.get("quota")) || 50,
+        rsvp: false,
+      });
+      dialog.close();
+      logRbac("Buat agenda komunitas '" + eTitle + "'", "Diizinkan");
+      state.bannerMsg = "Agenda komunitas '" + eTitle + "' berhasil dipublikasikan.";
+      renderCurrentView();
+      return;
+    }
+
     if (form.hasAttribute("data-report-comment-form")) {
       var rTarget = findReport(form.getAttribute("data-report-comment-form"));
       rTarget.comments.push({
-        author: state.profile.name,
-        official: false,
+        author: currentRole().name,
+        official: can("verifyReportStatus"),
         text: String(fd.get("body")).trim(),
       });
       renderCurrentView();
@@ -3819,8 +4217,8 @@
     if (form.hasAttribute("data-voice-comment-form")) {
       var pTarget = findProposal(form.getAttribute("data-voice-comment-form"));
       pTarget.comments.push({
-        author: state.profile.name,
-        official: false,
+        author: currentRole().name,
+        official: can("verifyReportStatus"),
         text: String(fd.get("body")).trim(),
       });
       renderCurrentView();
