@@ -32,7 +32,9 @@
   <body>
     <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
 
-    <div class="app-shell">
+    <div id="public-root" class="public-root" hidden></div>
+
+    <div id="app-shell" class="app-shell">
       <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
 
       <aside id="app-sidebar" class="sidebar" aria-label="Sidebar CIVORA">
@@ -255,11 +257,19 @@
               <li><button type="button" class="nav-btn" data-route="settings/profile"><span class="nav-btn-main">Profile</span></button></li>
               <li><button type="button" class="nav-btn" data-route="settings/preferences"><span class="nav-btn-main">Preferences</span></button></li>
               <li><button type="button" class="nav-btn" data-route="settings/security"><span class="nav-btn-main">Security</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="settings/rbac"><span class="nav-btn-main">Access Control (RBAC)</span></button></li>
             </ul>
           </details>
         </nav>
 
         <div class="sidebar-footer">
+          <button id="landing-sidebar-btn" type="button" class="sidebar-footer-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="m3 9 9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z" />
+              <polyline points="9 22 9 12 15 12 15 22" />
+            </svg>
+            <span>Beranda Publik</span>
+          </button>
           <button id="help-sidebar-btn" type="button" class="sidebar-footer-btn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
               <circle cx="12" cy="12" r="10" />
@@ -276,6 +286,14 @@
               <path d="M15 15 21 21" />
             </svg>
             <span>Switch Demo Role</span>
+          </button>
+          <button id="logout-sidebar-btn" type="button" class="sidebar-footer-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+            <span>Keluar / Ganti Akun</span>
           </button>
         </div>
       </aside>
