@@ -235,6 +235,7 @@
   var ROUTE_CAPABILITY = {
     "insights/regional": "viewRegionalInsights",
     "insights/analytics": "viewCityAnalytics",
+    "admin/rbac": "manageRbac",
     "settings/rbac": "manageRbac",
   };
 
@@ -268,21 +269,18 @@
     }) || { label: capKey, scope: route };
     return (
       heroBlock(
-        "Akses Dibatasi · RBAC",
-        "Halaman ini memerlukan izin peran yang lebih tinggi sesuai kebijakan tata kelola CIVORA.",
+        "Akses Terbatas",
+        "Halaman ini hanya tersedia untuk peran dengan kewenangan yang sesuai dalam sistem tata kelola CIVORA.",
         "403 · " + r.title,
         '<button type="button" class="btn btn-outline" data-go="dashboard/overview">Kembali ke Overview</button>'
       ) +
       '<section class="rbac-gate-card">' +
       '<span class="badge badge-danger" style="align-self:flex-start;">Akses Ditolak (403)</span>' +
-      "<h2>Peran " + esc(r.title) + " tidak memiliki izin: " + esc(capObj.label) + "</h2>" +
-      "<p>Rute <strong>#" + esc(route) + "</strong> dilindungi oleh Role-Based Access Control (RBAC). Untuk menguji modul ini, beralihlah ke peran yang berwenang di bawah ini.</p>" +
+      "<h2>Peran " + esc(r.title) + " tidak memiliki kewenangan: " + esc(capObj.label) + "</h2>" +
+      "<p>Rute <strong>#" + esc(route) + "</strong> dilindungi kebijakan hak akses server dan tidak ditampilkan pada ruang kerja peran Anda. Masuk menggunakan akun yang berwenang melalui halaman login untuk mengakses modul ini.</p>" +
       '<div class="row-actions" style="flex-wrap:wrap;margin-top:6px;">' +
-      '<button type="button" class="btn btn-primary" data-quick-role="3" data-target-route="' + esc(route) + '">Masuk sebagai Admin Kota</button>' +
-      (capKey !== "manageRbac"
-        ? '<button type="button" class="btn btn-outline" data-quick-role="2" data-target-route="' + esc(route) + '">Masuk sebagai Mitra Instansi</button>'
-        : "") +
-      '<button type="button" class="btn btn-ghost" data-go="login">Halaman Login RBAC</button>' +
+      '<button type="button" class="btn btn-primary" data-go="dashboard/overview">Kembali ke Overview</button>' +
+      '<button type="button" class="btn btn-outline" data-go="login">Ganti Akun di Halaman Login</button>' +
       "</div>" +
       "</section>"
     );
@@ -335,7 +333,7 @@
       "<h1>Layanan Publik, Peta Laporan Wilayah, dan Musyawarah Warga Semarang dalam Satu Portal</h1>" +
       "<p>CIVORA menghubungkan warga, komunitas lapangan, dan dinas teknis Kota Semarang untuk pengajuan layanan digital, pelaporan geospasial terverifikasi, serta pemantauan dampak secara terbuka.</p>" +
       '<div class="lp-cta-row">' +
-      '<button type="button" class="btn btn-primary" style="min-height:42px;padding:0 18px;" data-go="login">Masuk ke Portal (RBAC)</button>' +
+      '<button type="button" class="btn btn-primary" style="min-height:42px;padding:0 18px;" data-go="login">Masuk ke Portal</button>' +
       '<button type="button" class="btn btn-outline" style="min-height:42px;padding:0 18px;" data-go="report/explore">Jelajahi Peta Semarang</button>' +
       "</div>" +
       '<div class="lp-hero-stats">' +
@@ -394,22 +392,19 @@
       '<section class="lp-section">' +
       '<div class="lp-container">' +
       '<div class="lp-section-head">' +
-      "<div><h2>Akses Berbasis Peran (RBAC)</h2><p>Pilih peran di bawah untuk langsung mencoba hak akses, disposisi instansi, dan matriks kontrol RBAC.</p></div>" +
-      '<button type="button" class="btn btn-primary" data-go="login">Halaman Login Lengkap</button>' +
+      "<div><h2>Ruang Kerja Sesuai Peran Anda</h2><p>Setiap pemangku kepentingan di Kota Semarang mendapatkan navigasi modul dan kewenangan yang relevan dengan perannya.</p></div>" +
+      '<button type="button" class="btn btn-primary" data-go="login">Masuk ke Akun</button>' +
       "</div>" +
       '<div class="lp-rbac-grid">' +
       D.roles
         .map(function (r, idx) {
-          var allowedCount = Object.keys(state.rbacMatrix[r.id] || {}).filter(function (k) {
-            return state.rbacMatrix[r.id][k];
-          }).length;
           return (
             '<article class="lp-role-card">' +
             '<div><span class="' + badgeClass(r.badgeTone) + '">' + esc(r.title) + "</span>" +
             "<h3>" + esc(r.name) + "</h3>" +
             "<p>" + esc(r.summary) + "</p>" +
-            '<div class="field-hint tabular" style="margin-top:8px;">' + allowedCount + " / 8 izin aktif</div></div>" +
-            '<button type="button" class="btn btn-outline" style="width:100%;" data-quick-role="' + idx + '" data-target-route="' + (r.id === "admin" ? "settings/rbac" : "dashboard/overview") + '">Masuk sebagai ' + esc(r.title) + "</button>" +
+            '<div class="field-hint" style="margin-top:8px;">' + esc(r.sub) + "</div></div>" +
+            '<button type="button" class="btn btn-outline" style="width:100%;" data-quick-role="' + idx + '" data-target-route="dashboard/overview">Masuk sebagai ' + esc(r.title) + "</button>" +
             "</article>"
           );
         })
@@ -482,12 +477,12 @@
       '<button type="submit" class="btn btn-primary" style="width:100%;min-height:42px;">Masuk ke Ruang Kerja</button>' +
       "</form>" +
       '<div style="border-top:1px solid var(--border);padding-top:14px;">' +
-      '<div style="font-size:0.78rem;font-weight:600;color:var(--ink-muted);margin-bottom:8px;">Akses Cepat Demo RBAC (1-Klik)</div>' +
+      '<div style="font-size:0.78rem;font-weight:600;color:var(--ink-muted);margin-bottom:8px;">Akun Simulasi Pilot (1-Klik)</div>' +
       '<div class="auth-role-grid">' +
       D.roles
         .map(function (r, idx) {
           return (
-            '<button type="button" class="auth-role-btn" data-quick-role="' + idx + '" data-target-route="' + (r.id === "admin" ? "settings/rbac" : "dashboard/overview") + '" aria-pressed="' + (state.loginRoleIndex === idx ? "true" : "false") + '">' +
+            '<button type="button" class="auth-role-btn" data-quick-role="' + idx + '" data-target-route="dashboard/overview" aria-pressed="' + (state.loginRoleIndex === idx ? "true" : "false") + '">' +
             "<strong>" + esc(r.title) + "</strong>" +
             "<span>" + esc(r.name) + "</span>" +
             "</button>"
@@ -1369,18 +1364,49 @@
 
   var VIEW_RENDERERS = {
     "dashboard/overview": function () {
+      var role = currentRole();
       var totalSupports = state.reports.reduce(function (sum, r) {
         return sum + r.supports;
       }, 0);
       var resolvedCount = state.reports.filter(function (r) {
         return r.status === "Selesai";
       }).length;
+      var roleHero = {
+        warga: {
+          title: "Portal Layanan Digital & Ikhtisar Warga",
+          sub: "Akses layanan publik Kota Semarang, pantau peta pelaporan sekitar, dan ikuti musyawarah warga.",
+          action: "",
+        },
+        komunitas: {
+          title: "Ruang Kerja Kolaborasi Komunitas",
+          sub: "Koordinasikan kampanye wilayah, relawan lapangan, serta pantau tren kecamatan binaan Anda.",
+          action: can("viewRegionalInsights")
+            ? '<button type="button" class="btn btn-outline" data-go="insights/regional">Regional Insights</button>'
+            : "",
+        },
+        instansi: {
+          title: "Ruang Kerja Disposisi & Layanan Instansi",
+          sub: "Tinjau laporan warga yang masuk, perbarui status disposisi resmi, dan pantau kinerja layanan dinas.",
+          action: '<button type="button" class="btn btn-outline" data-go="report/explore">Buka Antrean Laporan</button>',
+        },
+        admin: {
+          title: "Pusat Kendali Tata Kelola Kota Semarang",
+          sub: "Pantau layanan lintas dinas, kelola peran dan kewenangan di modul Administration, serta awasi audit.",
+          action: can("manageRbac")
+            ? '<button type="button" class="btn btn-outline" data-go="admin/rbac">Manajemen Peran &amp; Akses</button>'
+            : "",
+        },
+      }[role.id] || {
+        title: "Portal Layanan Digital & Ikhtisar CIVORA",
+        sub: "Akses layanan publik Kota Semarang, pantau peta pelaporan warga, dan kelola kolaborasi dalam satu ruang kerja.",
+        action: "",
+      };
       return (
         heroBlock(
-          "Portal Layanan Digital & Ikhtisar CIVORA",
-          "Akses layanan publik Kota Semarang, pantau peta pelaporan warga, dan kelola kolaborasi dalam satu ruang kerja.",
-          "Kota Semarang · Pilot Aktif",
-          ""
+          roleHero.title,
+          roleHero.sub,
+          role.title + " · Kota Semarang",
+          roleHero.action
         ) +
         bannerBlock() +
         '<section class="summary-strip" aria-label="Ringkasan Aktivitas Wilayah Pilot">' +
@@ -1797,7 +1823,7 @@
         '<aside class="card-panel">' +
         (can("verifyReportStatus")
           ? '<div class="dispo-panel">' +
-            "<h3>Panel Disposisi Instansi (RBAC · " + esc(currentRole().title) + ")</h3>" +
+            "<h3>Panel Disposisi Resmi · " + esc(currentRole().title) + "</h3>" +
             '<form id="dispo-status-form" class="stack-lg" style="gap:10px;" data-dispo-report="' + esc(rep.id) + '">' +
             '<div class="field"><label for="dispo-status-select">Ubah Status Resmi Tiket</label><select id="dispo-status-select" name="status">' +
             ["Terverifikasi", "Diproses", "Diteruskan", "Selesai"]
@@ -1809,7 +1835,7 @@
             '<div class="field"><label for="dispo-note-input">Catatan Resmi Tindak Lanjut</label><input id="dispo-note-input" name="note" type="text" required minlength="5" placeholder="Contoh: Tim teknisi meluncur ke lokasi malam ini..."></div>' +
             '<button type="submit" class="btn btn-primary">Simpan Disposisi Resmi</button>' +
             "</form></div>"
-          : '<div class="comment-bubble"><strong>Kontrol Status Resmi (RBAC)</strong><span class="field-hint">Perubahan status tiket hanya tersedia bagi peran Mitra Instansi atau Admin Kota.</span></div>') +
+          : "") +
         '<h2 style="margin:0;font-size:1.05rem;">Diskusi Lapangan (' + (rep.comments || []).length + ")</h2>" +
         '<div class="stack-lg">' +
         ((rep.comments || []).length === 0
@@ -2548,17 +2574,21 @@
     },
 
     "settings/profile": function () {
+      var role = currentRole();
+      var activeCaps = D.rbacCapabilities.filter(function (cap) {
+        return Boolean(state.rbacMatrix[role.id] && state.rbacMatrix[role.id][cap.key]);
+      });
       return (
         heroBlock(
-          "Account Profile & Role Demo",
-          "Kelola informasi akun warga serta uji perubahan sudut pandang antarperan ekosistem CIVORA.",
-          currentRole().title,
+          "Profil Akun",
+          "Kelola informasi kontak akun serta tinjau status peran dan kewenangan sesi Anda.",
+          role.title,
           ""
         ) +
         bannerBlock() +
         '<div class="two-col">' +
         '<section class="card-panel">' +
-        '<h2 style="margin:0;font-size:1.02rem;">Identitas Warga</h2>' +
+        '<h2 style="margin:0;font-size:1.02rem;">Identitas Akun</h2>' +
         '<form id="profile-form" class="stack-lg" novalidate>' +
         '<div class="field"><label for="prof-name">Nama Lengkap</label><input id="prof-name" name="name" type="text" required minlength="3" autocomplete="name" data-error="prof-name-err" value="' + esc(state.profile.name) + '"><div id="prof-name-err" class="error-msg">Error: Nama minimal 3 karakter.</div></div>' +
         '<div class="field"><label for="prof-email">Email Kontak</label><input id="prof-email" name="email" type="email" required autocomplete="email" data-error="prof-email-err" value="' + esc(state.profile.email) + '"><div id="prof-email-err" class="error-msg">Error: Format email tidak valid.</div></div>' +
@@ -2573,20 +2603,24 @@
         '<div><button type="submit" class="btn btn-primary">Simpan Profil</button></div>' +
         "</form></section>" +
         '<section class="card-panel">' +
-        '<h2 style="margin:0;font-size:1.02rem;">Demo Switch Role (1-Klik)</h2>' +
-        '<p class="field-hint" style="margin:0;">Pilih peran di bawah ini untuk melihat identitas aktif pada topbar mockup.</p>' +
-        '<div class="stack-lg">' +
-        D.roles
-          .map(function (r, idx) {
-            var active = state.roleIndex === idx;
-            return (
-              '<button type="button" class="thread-btn" data-pick-role="' + idx + '" aria-pressed="' + (active ? "true" : "false") + '">' +
-              "<strong>" + esc(r.name) + " · " + esc(r.title) + "</strong>" +
-              '<span class="field-hint">' + esc(r.sub) + "</span>" +
-              "</button>"
-            );
+        '<div class="tab-row"><h2 style="margin:0;font-size:1.02rem;">Peran &amp; Kewenangan Aktif</h2><span class="' + badgeClass(role.badgeTone) + '">' + esc(role.title) + "</span></div>" +
+        '<p class="field-hint" style="margin:0;">' + esc(role.summary) + "</p>" +
+        '<div class="info-kv">' +
+        "<div><strong>Nama Akun Sesi</strong><div>" + esc(role.name) + "</div></div>" +
+        "<div><strong>Unit / Wilayah</strong><div>" + esc(role.sub) + "</div></div>" +
+        "<div><strong>Email Terdaftar</strong><div>" + esc(role.email) + "</div></div>" +
+        "<div><strong>Status Akses</strong><div>Terverifikasi · Aktif</div></div>" +
+        "</div>" +
+        '<div><strong style="font-size:0.84rem;">Kewenangan yang Berlaku (' + activeCaps.length + ')</strong><ul style="margin:6px 0 0;padding-left:18px;font-size:0.84rem;color:var(--ink-muted);">' +
+        activeCaps
+          .map(function (cap) {
+            return "<li>" + esc(cap.label) + " (" + esc(cap.scope) + ")</li>";
           })
           .join("") +
+        "</ul></div>" +
+        '<div class="row-actions" style="margin-top:4px;flex-wrap:wrap;">' +
+        (can("manageRbac") ? '<button type="button" class="btn btn-primary" data-go="admin/rbac">Kelola Peran &amp; Akses</button>' : "") +
+        '<button type="button" class="btn btn-outline" data-go="login">Keluar &amp; Ganti Akun</button>' +
         "</div></section></div>"
       );
     },
@@ -2673,33 +2707,35 @@
       );
     },
 
-    "settings/rbac": function () {
+    "admin/rbac": function () {
       return (
         heroBlock(
-          "Access Control (RBAC)",
-          "Kelola matriks hak akses berbasis peran, uji simulasi pembatasan rute, dan pantau audit keamanan CIVORA.",
-          "Admin Kota · 4 Peran Aktif",
-          '<button type="button" class="btn btn-outline" data-go="login">Halaman Login RBAC</button>'
+          "Manajemen Peran & Akses",
+          "Konsol administrasi khusus Admin Kota untuk mengatur matriks kewenangan modul serta memantau jejak audit keamanan CIVORA.",
+          "Administration · 4 Peran",
+          '<button type="button" class="btn btn-outline" data-go="login">Ganti Akun (Login)</button>'
         ) +
         bannerBlock() +
         '<div class="lp-rbac-grid">' +
         D.roles
-          .map(function (r, idx) {
-            var isCurrent = state.roleIndex === idx;
+          .map(function (r) {
+            var allowedCount = Object.keys(state.rbacMatrix[r.id] || {}).filter(function (k) {
+              return state.rbacMatrix[r.id][k];
+            }).length;
             return (
               '<article class="lp-role-card">' +
-              '<div><div class="tab-row"><span class="' + badgeClass(r.badgeTone) + '">' + esc(r.title) + "</span>" + (isCurrent ? '<span class="code-stamp">Aktif</span>' : "") + "</div>" +
+              '<div><div class="tab-row"><span class="' + badgeClass(r.badgeTone) + '">' + esc(r.title) + '</span><span class="code-stamp tabular">' + allowedCount + " / " + D.rbacCapabilities.length + " izin</span></div>" +
               "<h3>" + esc(r.name) + "</h3>" +
               "<p>" + esc(r.summary) + "</p></div>" +
-              '<button type="button" class="btn ' + (isCurrent ? "btn-outline" : "btn-primary") + '" style="width:100%;" data-pick-role="' + idx + '">' + (isCurrent ? "Peran Sedang Aktif" : "Uji Peran Ini") + "</button>" +
+              '<div class="field-hint">' + esc(r.email) + "</div>" +
               "</article>"
             );
           })
           .join("") +
         "</div>" +
         '<section class="card-panel">' +
-        '<h2 style="margin:0;font-size:1.02rem;">Matriks Izin Peran (Interaktif)</h2>' +
-        '<p class="field-hint" style="margin:0;">Centang atau hapus centang untuk mengubah hak akses secara langsung di seluruh modul CIVORA.</p>' +
+        '<h2 style="margin:0;font-size:1.02rem;">Matriks Kewenangan Peran (RBAC)</h2>' +
+        '<p class="field-hint" style="margin:0;">Perubahan izin langsung memfilter menu navigasi serta perlindungan rute 403 di seluruh modul CIVORA.</p>' +
         '<div class="table-wrap">' +
         '<table class="rbac-matrix-table">' +
         "<thead><tr><th>Kewenangan &amp; Modul</th>" +
@@ -2724,7 +2760,7 @@
           .join("") +
         "</tbody></table></div></section>" +
         '<section class="card-panel">' +
-        '<h2 style="margin:0;font-size:1.02rem;">Log Audit Akses &amp; Disposisi RBAC</h2>' +
+        '<h2 style="margin:0;font-size:1.02rem;">Log Audit Akses &amp; Disposisi</h2>' +
         '<div class="table-wrap"><table class="rbac-matrix-table"><thead><tr><th>Waktu</th><th>Aktor</th><th>Aktivitas</th><th>Status</th></tr></thead><tbody>' +
         state.rbacAuditLog
           .map(function (lg) {
@@ -2835,29 +2871,28 @@
 
   function updateNavStates() {
     var groupName = state.route.split("/")[0];
-    document.querySelectorAll(".nav-group").forEach(function (det) {
-      if (det.getAttribute("data-group") === groupName) {
-        det.open = true;
-      }
-    });
     document.querySelectorAll(".nav-btn").forEach(function (btn) {
       var r = btn.getAttribute("data-route");
-      if (r === state.route || (state.route === "explore/service-detail" && r === "explore/services")) {
+      var allowed = canAccessRoute(r);
+      if (btn.parentElement) {
+        btn.parentElement.hidden = !allowed;
+      }
+      if (allowed && (r === state.route || (state.route === "explore/service-detail" && r === "explore/services"))) {
         btn.setAttribute("aria-current", "page");
       } else {
         btn.removeAttribute("aria-current");
       }
-      var locked = !canAccessRoute(r);
-      btn.classList.toggle("is-locked", locked);
-      var existingLock = btn.querySelector(".nav-lock-tag");
-      if (locked && !existingLock) {
-        var lk = document.createElement("span");
-        lk.className = "nav-lock-tag";
-        lk.setAttribute("title", "Terbatas oleh RBAC");
-        lk.innerHTML = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect width="18" height="11" x="3" y="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>';
-        btn.appendChild(lk);
-      } else if (!locked && existingLock) {
-        existingLock.remove();
+    });
+    document.querySelectorAll(".nav-group").forEach(function (det) {
+      var buttons = det.querySelectorAll(".nav-btn");
+      var hasVisible = Array.prototype.some.call(buttons, function (btn) {
+        return !btn.parentElement || !btn.parentElement.hidden;
+      });
+      det.hidden = !hasVisible;
+      if (!hasVisible) {
+        det.open = false;
+      } else if (det.getAttribute("data-group") === groupName) {
+        det.open = true;
       }
     });
     document.querySelectorAll(".mobile-tab-btn").forEach(function (btn) {
@@ -2875,6 +2910,9 @@
   }
 
   function navigate(route, focusHeading) {
+    if (route === "settings/rbac") {
+      route = "admin/rbac";
+    }
     if (route !== "landing" && route !== "login" && !VIEW_RENDERERS[route]) {
       route = "dashboard/overview";
     }
@@ -2955,13 +2993,13 @@
 
   function openHelpDialog() {
     var html =
-      "<p style=\"margin:0;\">Mockup HTML interaktif ini memetakan <strong>9 grup modul &amp; 27 sub-halaman CIVORA</strong> menggunakan tata letak visual Portal Layanan Digital (PEMDI).</p>" +
+      "<p style=\"margin:0;\">Portal <strong>CIVORA</strong> menyesuaikan menu navigasi dan kewenangan modul secara otomatis berdasarkan peran akun yang masuk (Warga, Komunitas, Mitra Instansi, atau Admin Kota).</p>" +
       "<ul>" +
-      "<li>Gunakan sidebar navy di kiri untuk berpindah ke 27 rute aktif.</li>" +
-      "<li>Di <strong>Overview</strong> &amp; <strong>Public Services</strong>, klik tahap Community Lifecycle, buka <em>Lihat Status Permohonan</em>, atau klik <strong>Akses</strong>.</li>" +
-      "<li>Di <strong>Create Report</strong> &amp; <strong>Create Proposal</strong>, kirim data untuk melihat penambahan tiket baru secara langsung.</li>" +
+      "<li>Gunakan menu navigasi di sisi kiri untuk membuka modul layanan, peta laporan, aspirasi warga, komunitas, dan transparansi.</li>" +
+      "<li>Untuk menguji sudut pandang peran berbeda (termasuk disposisi instansi atau konsol Administration), gunakan <strong>Keluar / Ganti Akun</strong> menuju halaman Login.</li>" +
+      "<li>Di <strong>Create Report</strong> &amp; <strong>Create Proposal</strong>, tandai titik lokasi pada peta Semarang lalu kirim untuk simulasi langsung.</li>" +
       "</ul>";
-    openDialog("Pusat Bantuan Mockup CIVORA", "Panduan Navigasi & Pengujian", html);
+    openDialog("Pusat Bantuan Portal CIVORA", "Panduan Navigasi & Hak Akses", html);
   }
 
   function linkError(el, shown) {
@@ -3491,13 +3529,6 @@
       navigate("report/explore", true);
       return;
     }
-
-    var pickRole = target.closest("[data-pick-role]");
-    if (pickRole) {
-      state.roleIndex = Number(pickRole.getAttribute("data-pick-role")) || 0;
-      state.bannerMsg = "Peran aktif diganti ke " + currentRole().title + ".";
-      renderCurrentView();
-    }
   });
 
   document.addEventListener("input", function (e) {
@@ -3651,7 +3682,7 @@
       state.loginRoleIndex = state.roleIndex;
       logRbac("Autentikasi berhasil lewat formulir login", "Diizinkan");
       state.bannerMsg = "Selamat datang, " + currentRole().name + " (" + currentRole().title + ").";
-      navigate(currentRole().id === "admin" ? "settings/rbac" : "dashboard/overview", true);
+      navigate("dashboard/overview", true);
       return;
     }
 
@@ -3860,15 +3891,17 @@
   document.getElementById("profile-topbar-btn").addEventListener("click", function () {
     navigate("settings/profile", true);
   });
-  document.getElementById("role-sidebar-btn").addEventListener("click", function () {
-    state.roleIndex = (state.roleIndex + 1) % D.roles.length;
-    logRbac("Switch Demo Role ke " + currentRole().title, "Diizinkan");
-    state.bannerMsg = "Peran aktif berpindah ke " + currentRole().title + ".";
-    renderCurrentView();
-  });
   document.getElementById("logout-sidebar-btn").addEventListener("click", function () {
     logRbac("Keluar dari sesi ruang kerja", "Diizinkan");
     navigate("login", true);
+  });
+
+  window.addEventListener("hashchange", function () {
+    var nextHash = location.hash ? location.hash.slice(1) : "";
+    if (nextHash === "settings/rbac") nextHash = "admin/rbac";
+    if (nextHash && nextHash !== state.route && (nextHash === "landing" || nextHash === "login" || VIEW_RENDERERS[nextHash])) {
+      navigate(nextHash, false);
+    }
   });
 
   // Cross-browser light dismiss fallback for <dialog>
@@ -3885,6 +3918,9 @@
 
   // Boot route from hash if matching
   var initialHash = location.hash ? location.hash.slice(1) : "";
+  if (initialHash === "settings/rbac") {
+    initialHash = "admin/rbac";
+  }
   if (initialHash === "landing" || initialHash === "login" || VIEW_RENDERERS[initialHash]) {
     state.route = initialHash;
   } else {

@@ -420,9 +420,15 @@ svg {
   color: var(--ink);
 }
 
-.sidebar-footer-btn.role-switch {
-  color: var(--primary);
-  font-weight: 600;
+.nav-group[hidden],
+.nav-list li[hidden] {
+  display: none;
+}
+
+.nav-group[data-group="admin"] {
+  margin-top: 8px;
+  padding-top: 8px;
+  border-top: 1px solid var(--sidebar-border);
 }
 
 /* Main Shell Column */
@@ -4456,18 +4462,7 @@ body.is-public-route .mobile-bottom-nav {
   color: var(--ink-muted);
 }
 
-/* RBAC Components, 403 Gate & Official Disposition Panel */
-.nav-btn.is-locked {
-  opacity: 0.68;
-}
-
-.nav-lock-tag {
-  font-size: 0.76rem;
-  color: var(--ink-subtle);
-  display: inline-flex;
-  align-items: center;
-}
-
+/* Role Governance, 403 Gate & Official Disposition Panel */
 .rbac-gate-card {
   background: var(--surface);
   border: 1px solid var(--border);

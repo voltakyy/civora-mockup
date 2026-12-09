@@ -53,7 +53,7 @@
       { key: "viewRegionalInsights", label: "Akses Analitik Kecamatan", scope: "Regional Insights" },
       { key: "viewCityAnalytics", label: "Akses Analitik Lintas Dinas", scope: "Insights Analytics" },
       { key: "exportAudit", label: "Ekspor Log Transparansi APBD", scope: "Transparency" },
-      { key: "manageRbac", label: "Kelola Matriks & Penetapan Peran", scope: "Access Control (RBAC)" },
+      { key: "manageRbac", label: "Kelola Matriks & Penetapan Peran", scope: "Administration" },
     ],
 
     rbacMatrix: {

@@ -257,7 +257,25 @@
               <li><button type="button" class="nav-btn" data-route="settings/profile"><span class="nav-btn-main">Profile</span></button></li>
               <li><button type="button" class="nav-btn" data-route="settings/preferences"><span class="nav-btn-main">Preferences</span></button></li>
               <li><button type="button" class="nav-btn" data-route="settings/security"><span class="nav-btn-main">Security</span></button></li>
-              <li><button type="button" class="nav-btn" data-route="settings/rbac"><span class="nav-btn-main">Access Control (RBAC)</span></button></li>
+            </ul>
+          </details>
+
+          <!-- 10. Administration (Admin Only) -->
+          <details class="nav-group" data-group="admin" hidden>
+            <summary>
+              <span class="group-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>Administration</span>
+              </span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="nav-list">
+              <li><button type="button" class="nav-btn" data-route="admin/rbac"><span class="nav-btn-main">Manajemen Peran &amp; Akses</span></button></li>
             </ul>
           </details>
         </nav>
@@ -277,15 +295,6 @@
               <path d="M12 17h.01" />
             </svg>
             <span>Help Center</span>
-          </button>
-          <button id="role-sidebar-btn" type="button" class="sidebar-footer-btn role-switch">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
-              <path d="M16 3h5v5" />
-              <path d="M4 20 21 3" />
-              <path d="M21 16v5h-5" />
-              <path d="M15 15 21 21" />
-            </svg>
-            <span>Switch Demo Role</span>
           </button>
           <button id="logout-sidebar-btn" type="button" class="sidebar-footer-btn">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
