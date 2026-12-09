@@ -946,7 +946,7 @@
           list.length + " Aktivitas",
           '<button type="button" class="btn btn-ghost" data-go="report/mine">Lihat Laporan Saya</button>'
         ) +
-        '<div class="tab-group" role="tablist" aria-label="Filter riwayat aktivitas">' +
+        '<div class="underline-tabs" role="tablist" aria-label="Filter riwayat aktivitas">' +
         [
           ["all", "Semua"],
           ["report", "Reports"],
@@ -956,7 +956,7 @@
         ]
           .map(function (pair) {
             return (
-              '<button type="button" class="tab-btn" role="tab" data-activity-filter="' +
+              '<button type="button" class="utab-btn" role="tab" data-activity-filter="' +
               pair[0] +
               '" aria-selected="' +
               (state.activityFilter === pair[0] ? "true" : "false") +

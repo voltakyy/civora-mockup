@@ -21,10 +21,10 @@
   --warn-soft: #fffbeb;
   --danger: #b91c1c;
   --danger-soft: #fef2f2;
-  --r-lg: 16px;
-  --r-md: 12px;
-  --r-sm: 8px;
-  --r-xs: 6px;
+  --r-lg: 8px;
+  --r-md: 6px;
+  --r-sm: 4px;
+  --r-xs: 2px;
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-lift: 0 8px 20px rgba(15, 23, 42, 0.08);
   --sidebar-w: 248px;
@@ -633,13 +633,12 @@ svg {
 /* Lifecycle Card (Clean Connected 6-Stage Journey) */
 .lifecycle-card {
   background: var(--surface);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-strong);
   border-radius: var(--r-lg);
-  padding: 18px 20px;
-  box-shadow: var(--shadow-card);
+  padding: 14px 16px;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
 }
 
 .lifecycle-head {
@@ -767,38 +766,44 @@ svg {
   flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
 .tab-group {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 10px;
+  display: inline-grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 3px;
+  padding: 3px;
+  background: var(--surface);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
 }
 
 .tab-btn {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  min-height: 40px;
-  padding: 8px 16px;
+  justify-content: center;
+  text-align: center;
+  gap: 6px;
+  min-height: 36px;
+  padding: 7px 14px;
   border-radius: var(--r-sm);
-  border: 1px solid var(--border);
-  background: var(--surface);
+  border: 0;
+  background: transparent;
   color: var(--ink-muted);
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 700;
-  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+  line-height: 1.25;
+  transition: background-color 0.16s ease, color 0.16s ease;
 }
 
 .tab-btn:hover {
-  border-color: var(--border-strong);
+  background: var(--surface-muted);
   color: var(--ink);
 }
 
 .tab-btn[aria-selected="true"] {
   background: var(--primary);
-  border-color: var(--primary);
   color: #ffffff;
 }
 
@@ -810,13 +815,12 @@ svg {
 
 .wide-search {
   background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--r-sm);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--r-md);
   display: flex;
   align-items: center;
   padding: 0 14px;
   gap: 10px;
-  box-shadow: var(--shadow-card);
 }
 
 .wide-search svg {
@@ -934,7 +938,7 @@ svg {
 .service-card {
   background: var(--surface);
   border: 1px solid var(--border-strong);
-  border-radius: 2px 14px 2px 14px;
+  border-radius: 4px 12px 4px 12px;
   padding: 18px;
   min-width: 0;
   overflow: hidden;
@@ -1202,7 +1206,7 @@ svg {
 .btn-primary {
   background: var(--primary);
   color: #ffffff;
-  border-radius: 4px 10px 4px 10px;
+  border-radius: 4px 8px 4px 8px;
 }
 
 .btn-primary:hover {
@@ -2938,12 +2942,51 @@ body.is-compact .kpi-card {
   .service-grid,
   .summary-strip,
   .report-filter-bar,
-  .lifecycle-track,
   .kpi-grid,
   .three-col,
   .mobile-flow-grid,
   .info-kv {
     grid-template-columns: 1fr;
+  }
+
+  .lifecycle-card {
+    padding: 12px;
+    gap: 10px;
+  }
+
+  .lifecycle-track {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 8px;
+  }
+
+  .stage-btn {
+    padding: 8px 9px;
+    gap: 8px;
+  }
+
+  .stage-num {
+    width: 24px;
+    height: 24px;
+    font-size: 0.7rem;
+  }
+
+  .portal-controls .tab-row {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 8px;
+  }
+
+  .tab-group {
+    width: 100%;
+  }
+
+  .tab-btn {
+    padding: 7px 8px;
+    font-size: 0.76rem;
+  }
+
+  .portal-count {
+    font-size: 0.76rem;
   }
 
   .summary-cell + .summary-cell {
