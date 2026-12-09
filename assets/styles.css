@@ -27,8 +27,8 @@
   --r-xs: 2px;
   --shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05);
   --shadow-lift: 0 8px 20px rgba(15, 23, 42, 0.08);
-  --sidebar-w: 248px;
-  --topbar-h: 64px;
+  --sidebar-w: 228px;
+  --topbar-h: 56px;
   --font-sans: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   --font-mono: "Poppins", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
 }
@@ -44,8 +44,14 @@
 }
 
 html {
-  font-size: 16px;
+  font-size: 14px;
   -webkit-text-size-adjust: 100%;
+}
+
+@media (min-width: 1600px) {
+  html {
+    font-size: 15px;
+  }
 }
 
 body {
@@ -188,7 +194,7 @@ svg {
 
 .brand-title {
   font-size: 0.95rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.02em;
   color: #ffffff;
   line-height: 1.15;
@@ -240,7 +246,7 @@ svg {
 
 .nav-group {
   border-bottom: 1px solid var(--sidebar-border);
-  padding-bottom: 10px;
+  padding-bottom: 6px;
 }
 
 .nav-group:last-child {
@@ -253,10 +259,10 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 8px;
-  padding: 8px 10px;
+  padding: 6px 10px;
   border-radius: var(--r-sm);
-  font-size: 0.8rem;
-  font-weight: 700;
+  font-size: 0.78rem;
+  font-weight: 600;
   color: #cbd5e1;
   user-select: none;
 }
@@ -298,13 +304,13 @@ svg {
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 9px 12px;
+  padding: 7px 10px;
   border: 0;
   border-inline-start: 3px solid transparent;
   border-radius: var(--r-sm);
   background: transparent;
   color: #cbd5e1;
-  font-size: 0.84rem;
+  font-size: 0.82rem;
   font-weight: 500;
   text-align: left;
   transition: background-color 0.16s ease, color 0.16s ease;
@@ -388,11 +394,11 @@ svg {
   height: var(--topbar-h);
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 0 24px;
+  padding: 0 20px;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 16px;
+  gap: 12px;
 }
 
 .topbar-left {
@@ -403,8 +409,8 @@ svg {
 }
 
 .icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: var(--r-sm);
   border: 1px solid var(--border);
   background: var(--surface);
@@ -463,12 +469,12 @@ svg {
 
 .search-field input {
   width: 100%;
-  height: 38px;
-  padding: 0 14px 0 38px;
+  height: 36px;
+  padding: 0 12px 0 36px;
   border-radius: var(--r-sm);
   border: 1px solid var(--border);
   background: var(--surface-muted);
-  font-size: 0.85rem;
+  font-size: 0.84rem;
   color: var(--ink);
 }
 
@@ -499,7 +505,7 @@ svg {
   background: var(--danger);
   color: #ffffff;
   font-size: 0.68rem;
-  font-weight: 800;
+  font-weight: 700;
   display: flex;
   align-items: center;
   justify-content: center;
@@ -545,7 +551,7 @@ svg {
   background: var(--sidebar-bg);
   color: #ffffff;
   font-size: 0.75rem;
-  font-weight: 800;
+  font-weight: 700;
   display: grid;
   place-items: center;
   border: 2px solid #047857;
@@ -555,9 +561,9 @@ svg {
 .workspace {
   flex: 1;
   width: 100%;
-  max-width: 1320px;
+  max-width: 1280px;
   margin: 0 auto;
-  padding: 24px 28px 36px;
+  padding: 18px 24px 32px;
 }
 
 .view-panel[hidden] {
@@ -567,7 +573,7 @@ svg {
 .stack-lg {
   display: flex;
   flex-direction: column;
-  gap: 20px;
+  gap: 16px;
 }
 
 /* Hero Banner (PEMDI Dark Navy Surface) */
@@ -605,7 +611,7 @@ svg {
 .hero-text h1 {
   margin: 0;
   font-size: clamp(1.35rem, 2.2vw, 1.7rem);
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: -0.02em;
   color: #ffffff;
 }
@@ -656,8 +662,8 @@ svg {
   display: flex;
   align-items: center;
   gap: 8px;
-  font-size: 0.9rem;
-  font-weight: 700;
+  font-size: 0.88rem;
+  font-weight: 600;
   color: var(--primary);
 }
 
@@ -666,7 +672,7 @@ svg {
   background: transparent;
   color: var(--primary);
   font-size: 0.8rem;
-  font-weight: 700;
+  font-weight: 600;
   padding: 4px 8px;
   border-radius: var(--r-xs);
 }
@@ -681,7 +687,7 @@ svg {
 
 .lifecycle-track {
   display: grid;
-  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-columns: repeat(3, minmax(0, 1fr));
   gap: 10px;
 }
 
@@ -717,8 +723,8 @@ svg {
   background: var(--surface);
   border: 1px solid var(--border);
   color: var(--ink-muted);
-  font-size: 0.75rem;
-  font-weight: 800;
+  font-size: 0.76rem;
+  font-weight: 600;
   display: grid;
   place-items: center;
   flex-shrink: 0;
@@ -733,7 +739,7 @@ svg {
 .stage-text {
   display: flex;
   flex-direction: column;
-  gap: 2px;
+  gap: 1px;
   min-width: 0;
   flex: 1;
 }
@@ -747,13 +753,13 @@ svg {
 }
 
 .stage-name {
-  font-size: 0.78rem;
-  font-weight: 700;
+  font-size: 0.84rem;
+  font-weight: 600;
   color: var(--ink);
 }
 
 .stage-hint {
-  font-size: 0.7rem;
+  font-size: 0.74rem;
   color: var(--ink-subtle);
 }
 
@@ -788,14 +794,14 @@ svg {
   justify-content: center;
   text-align: center;
   gap: 6px;
-  min-height: 36px;
-  padding: 7px 14px;
+  min-height: 34px;
+  padding: 6px 14px;
   border-radius: var(--r-sm);
   border: 0;
   background: transparent;
   color: var(--ink-muted);
   font-size: 0.82rem;
-  font-weight: 700;
+  font-weight: 600;
   line-height: 1.25;
   transition: background-color 0.16s ease, color 0.16s ease;
 }
@@ -833,10 +839,10 @@ svg {
 
 .wide-search input {
   width: 100%;
-  height: 44px;
+  height: 40px;
   border: 0;
   background: transparent;
-  font-size: 0.9rem;
+  font-size: 0.86rem;
   color: var(--ink);
 }
 
@@ -850,8 +856,8 @@ svg {
   flex-wrap: wrap;
   align-items: flex-end;
   justify-content: space-between;
-  gap: 14px;
-  padding-bottom: 14px;
+  gap: 12px;
+  padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
 
@@ -862,19 +868,19 @@ svg {
 
 .page-crumb {
   font-size: 0.72rem;
-  font-weight: 700;
-  letter-spacing: 0.05em;
+  font-weight: 600;
+  letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--primary);
 }
 
 .page-head h1 {
-  margin: 4px 0 0;
-  font-size: clamp(1.35rem, 2.2vw, 1.75rem);
-  font-weight: 800;
-  letter-spacing: -0.025em;
+  margin: 3px 0 0;
+  font-size: clamp(1.22rem, 1.65vw, 1.48rem);
+  font-weight: 700;
+  letter-spacing: -0.02em;
   color: var(--ink);
-  line-height: 1.15;
+  line-height: 1.3;
 }
 
 .page-head p {
@@ -899,10 +905,11 @@ svg {
 }
 
 .summary-cell {
-  padding: 14px 18px;
+  padding: 12px 16px;
   display: flex;
   flex-direction: column;
-  gap: 3px;
+  gap: 2px;
+  min-width: 0;
 }
 
 .summary-cell + .summary-cell {
@@ -911,29 +918,31 @@ svg {
 
 .summary-label {
   font-size: 0.72rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--ink-subtle);
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 
 .summary-val {
-  font-size: 1.45rem;
-  font-weight: 800;
+  font-size: 1.35rem;
+  font-weight: 700;
   color: var(--ink);
-  line-height: 1.2;
+  line-height: 1.25;
 }
 
+.summary-sub,
 .summary-note {
-  font-size: 0.74rem;
+  font-size: 0.78rem;
   color: var(--ink-muted);
+  line-height: 1.35;
 }
 
-/* Architectural Folder Service Grid (Zero Overflow on 1366px Laptop) */
+/* KRDS-Aligned Clean Service Grid */
 .service-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(268px, 1fr));
-  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(252px, 1fr));
+  gap: 14px;
   align-items: stretch;
 }
 
@@ -941,13 +950,13 @@ svg {
   background: var(--surface);
   border: 1px solid var(--border);
   border-radius: 8px;
-  padding: 18px;
+  padding: 16px;
   min-width: 0;
   overflow: hidden;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
-  gap: 14px;
+  gap: 12px;
   transition: border-color 0.16s ease;
 }
 
@@ -980,7 +989,7 @@ svg {
   background: var(--warn-soft);
   color: var(--warn);
   font-size: 0.76rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .card-body {
@@ -992,10 +1001,10 @@ svg {
 
 .card-title {
   margin: 0;
-  font-size: 1rem;
-  font-weight: 800;
+  font-size: 0.96rem;
+  font-weight: 700;
   color: var(--ink);
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .card-desc {
@@ -1007,7 +1016,7 @@ svg {
 
 .card-agency {
   font-size: 0.74rem;
-  font-weight: 700;
+  font-weight: 600;
   color: var(--primary);
 }
 
@@ -1288,7 +1297,7 @@ svg {
 .empty-box h2 {
   margin: 0;
   font-size: 1rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .empty-box p {
@@ -1361,7 +1370,7 @@ svg {
   background: var(--primary);
   color: #ffffff;
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: 700;
   display: grid;
   place-items: center;
   box-shadow: 0 3px 10px rgba(15, 23, 42, 0.28);
@@ -1523,7 +1532,7 @@ svg {
 .utab-btn[aria-selected="true"] {
   border-bottom-color: var(--primary);
   color: var(--ink);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .report-cards-grid {
@@ -1608,7 +1617,7 @@ svg {
 .report-item h3 {
   margin: 0;
   font-size: 0.96rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -1691,7 +1700,7 @@ svg {
 .hecaton-panel-head h1 {
   margin: 0;
   font-size: 0.98rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
   letter-spacing: -0.015em;
 }
@@ -1721,7 +1730,7 @@ svg {
 
 .hecaton-tab strong {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .hecaton-tab:hover {
@@ -1838,7 +1847,7 @@ svg {
 .hecaton-card-title {
   margin: 0;
   font-size: 0.85rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
   line-height: 1.3;
 }
@@ -2043,7 +2052,7 @@ svg {
   background: var(--surface);
   color: var(--ink);
   font-size: 0.96rem;
-  font-weight: 800;
+  font-weight: 700;
   display: grid;
   place-items: center;
 }
@@ -2090,7 +2099,7 @@ svg {
   flex-direction: column;
   gap: 1px;
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -2200,7 +2209,7 @@ svg {
   color: #ffffff;
   font-family: var(--font-mono);
   font-size: 0.64rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .consul-body {
@@ -2213,10 +2222,10 @@ svg {
 
 .consul-body h3 {
   margin: 0;
-  font-size: 1.04rem;
-  font-weight: 800;
+  font-size: 0.98rem;
+  font-weight: 700;
   color: var(--ink);
-  line-height: 1.3;
+  line-height: 1.35;
 }
 
 .consul-meta {
@@ -2283,13 +2292,13 @@ svg {
 
 .consul-bar-pct {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   color: #b45309;
 }
 
 .consul-support-num {
   font-size: 0.94rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
 }
 
@@ -2315,7 +2324,7 @@ svg {
 .consul-aside-box h2 {
   margin: 0;
   font-size: 0.82rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: var(--ink);
@@ -2323,25 +2332,52 @@ svg {
 
 .consul-cat-cloud {
   display: flex;
-  flex-wrap: wrap;
+  flex-direction: column;
   gap: 6px;
 }
 
 .consul-cat-chip {
-  border: 1px solid #dbeafe;
-  background: #eff6ff;
-  color: var(--primary);
-  border-radius: var(--r-sm);
-  padding: 5px 10px;
-  font-size: 0.75rem;
-  font-weight: 600;
+  width: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  text-align: left;
+  border: 1px solid var(--border);
+  background: var(--surface);
+  color: var(--ink);
+  border-radius: var(--r-md);
+  padding: 7px 11px;
+  font-size: 0.8rem;
+  font-weight: 500;
+  transition: border-color 0.14s ease, background-color 0.14s ease, color 0.14s ease;
 }
 
 .consul-cat-chip:hover {
   border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.consul-cat-count {
+  padding: 1px 7px;
+  border-radius: var(--r-sm);
+  background: var(--surface-muted);
+  border: 1px solid var(--border);
+  color: var(--ink-subtle);
+  font-size: 0.72rem;
+  font-weight: 600;
+  flex-shrink: 0;
 }
 
 .consul-cat-chip[aria-pressed="true"] {
+  background: var(--primary-soft);
+  border-color: var(--primary);
+  color: var(--primary);
+  font-weight: 600;
+}
+
+.consul-cat-chip[aria-pressed="true"] .consul-cat-count {
   background: var(--primary);
   border-color: var(--primary);
   color: #ffffff;
@@ -2420,7 +2456,7 @@ svg {
   display: grid;
   place-items: center;
   font-size: 0.7rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .compare-range {
@@ -2452,7 +2488,7 @@ svg {
 .kpi-value {
   margin-top: 6px;
   font-size: 1.75rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
   letter-spacing: -0.02em;
 }
@@ -2616,7 +2652,7 @@ svg {
   align-items: center;
   justify-content: space-between;
   font-size: 0.78rem;
-  font-weight: 800;
+  font-weight: 700;
   color: var(--ink);
   padding-bottom: 8px;
   border-bottom: 1px solid var(--border);
@@ -2692,7 +2728,7 @@ dialog.civora-dialog::backdrop {
 .dialog-head h2 {
   margin: 0;
   font-size: 1.08rem;
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .dialog-sub {
@@ -2943,7 +2979,7 @@ body.is-compact .kpi-card {
 
 .map-side-title {
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.06em;
   text-transform: uppercase;
   color: #94a3b8;
@@ -3013,7 +3049,7 @@ body.is-compact .kpi-card {
   padding: 2px 9px;
   border-radius: 99px;
   font-size: 0.72rem;
-  font-weight: 800;
+  font-weight: 700;
   border: 1px solid currentColor;
   background: rgba(15, 23, 42, 0.75);
 }
@@ -3107,7 +3143,7 @@ body.is-compact .kpi-card {
   justify-content: space-between;
   padding: 9px 12px;
   font-size: 0.76rem;
-  font-weight: 800;
+  font-weight: 700;
   letter-spacing: 0.04em;
   text-transform: uppercase;
   color: #93c5fd;
@@ -3229,7 +3265,7 @@ body.is-compact .kpi-card {
   border: 1.5px solid #93c5fd;
   color: #ffffff;
   font-size: 0.74rem;
-  font-weight: 800;
+  font-weight: 700;
   display: grid;
   place-items: center;
 }
@@ -3266,7 +3302,7 @@ body.is-compact .kpi-card {
 .float-card-title {
   margin: 0;
   font-size: 0.86rem;
-  font-weight: 800;
+  font-weight: 700;
   line-height: 1.3;
   color: #ffffff;
 }
@@ -3484,7 +3520,7 @@ body.is-compact .kpi-card {
 .mode-btn[aria-pressed="true"] {
   background: var(--primary-soft);
   color: var(--ink);
-  font-weight: 800;
+  font-weight: 700;
 }
 
 .coord-bar {

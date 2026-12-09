@@ -1590,9 +1590,13 @@
         '<div class="consul-aside-box">' +
         "<h2>Kategori</h2>" +
         '<div class="consul-cat-cloud">' +
+        '<button type="button" class="consul-cat-chip" data-voice-cat="all" aria-pressed="' + (state.voiceCategory === "all" ? "true" : "false") + '"><span>Semua Kategori</span><span class="consul-cat-count tabular">' + state.proposals.length + "</span></button>" +
         cats
           .map(function (c) {
-            return '<button type="button" class="consul-cat-chip" data-voice-cat="' + esc(c) + '" aria-pressed="' + (state.voiceCategory === c ? "true" : "false") + '">' + esc(c) + "</button>";
+            var cCount = state.proposals.filter(function (pr) {
+              return pr.category === c;
+            }).length;
+            return '<button type="button" class="consul-cat-chip" data-voice-cat="' + esc(c) + '" aria-pressed="' + (state.voiceCategory === c ? "true" : "false") + '"><span>' + esc(c) + '</span><span class="consul-cat-count tabular">' + cCount + "</span></button>";
           })
           .join("") +
         "</div>" +
