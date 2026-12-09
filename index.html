@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>CIVORA | Portal Layanan Digital &amp; Aksi Warga Semarang</title>
+    <link
+      rel="icon"
+      type="image/svg+xml"
+      href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231D4ED8'/%3E%3Cpath d='M16 5l8 3.2v6.4c0 5.4-3.4 9.8-8 11.9-4.6-2.1-8-6.5-8-11.9V8.2L16 5z' fill='none' stroke='%23ffffff' stroke-width='2.2'/%3E%3Cpath d='m12.5 15.8 2.3 2.3 4.7-4.7' fill='none' stroke='%2393C5FD' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E"
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
+      rel="stylesheet"
+    />
+    <link rel="stylesheet" href="assets/styles.css" />
+    <script defer src="assets/data.js"></script>
+    <script defer src="assets/app.js"></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main-content">Langsung ke konten utama</a>
+
+    <div class="app-shell">
+      <div id="sidebar-backdrop" class="sidebar-backdrop" hidden></div>
+
+      <aside id="app-sidebar" class="sidebar" aria-label="Sidebar CIVORA">
+        <div class="sidebar-brand">
+          <div class="brand-lockup">
+            <div class="brand-emblem" aria-hidden="true">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+                <path d="m9 12 2 2 4-4" />
+              </svg>
+            </div>
+            <div>
+              <div class="brand-title">CIVORA</div>
+              <div class="brand-sub">Pemerintahan &amp; Aksi Warga</div>
+            </div>
+          </div>
+          <button
+            id="sidebar-close-btn"
+            class="sidebar-close-btn"
+            type="button"
+            aria-label="Tutup menu navigasi"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M18 6 6 18" />
+              <path d="m6 6 12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <nav class="sidebar-scroll" aria-label="Navigasi Utama CIVORA">
+          <!-- 1. Dashboard -->
+          <details class="nav-group" data-group="dashboard" open>
+            <summary>
+              <span class="group-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect width="7" height="9" x="3" y="3" rx="1" />
+                  <rect width="7" height="5" x="14" y="3" rx="1" />
+                  <rect width="7" height="9" x="14" y="12" rx="1" />
+                  <rect width="7" height="5" x="3" y="16" rx="1" />
+                </svg>
+                <span>Dashboard</span>
+              </span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="nav-list">
+              <li><button type="button" class="nav-btn" data-route="dashboard/overview"><span class="nav-btn-main">Overview</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="dashboard/activity"><span class="nav-btn-main">My Activity</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="dashboard/notifications"><span class="nav-btn-main">Notifications</span><span id="nav-notif-pill" class="nav-pill tabular">2</span></button></li>
+            </ul>
+          </details>
+
+          <!-- 2. Report -->
+          <details class="nav-group" data-group="report" open>
+            <summary>
+              <span class="group-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                  <path d="M14 2v6h6" />
+                  <path d="M16 13H8" />
+                  <path d="M16 17H8" />
+                </svg>
+                <span>Report</span>
+              </span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="nav-list">
+              <li><button type="button" class="nav-btn" data-route="report/explore"><span class="nav-btn-main">Explore Reports</span><span id="nav-report-pill" class="nav-pill tabular">5</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="report/create"><span class="nav-btn-main">Create Report</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="report/mine"><span class="nav-btn-main">My Reports</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="report/details"><span class="nav-btn-main">Report Details</span></button></li>
+            </ul>
+          </details>
+
+          <!-- 3. Voice -->
+          <details class="nav-group" data-group="voice">
+            <summary>
+              <span class="group-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="m3 11 18-5v12L3 13v-2z" />
+                  <path d="M11.6 16.8a3 3 0 1 1-5.8-1.6" />
+                </svg>
+                <span>Voice</span>
+              </span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="nav-list">
+              <li><button type="button" class="nav-btn" data-route="voice/explore"><span class="nav-btn-main">Explore Aspirations</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="voice/create"><span class="nav-btn-main">Create Proposal</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="voice/voting"><span class="nav-btn-main">Voting</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="voice/discussions"><span class="nav-btn-main">Discussions</span></button></li>
+            </ul>
+          </details>
+
+          <!-- 4. Community -->
+          <details class="nav-group" data-group="community">
+            <summary>
+              <span class="group-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                  <circle cx="9" cy="7" r="4" />
+                  <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                  <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                </svg>
+                <span>Community</span>
+              </span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="nav-list">
+              <li><button type="button" class="nav-btn" data-route="community/discover"><span class="nav-btn-main">Discover</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="community/mine"><span class="nav-btn-main">My Communities</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="community/feed"><span class="nav-btn-main">Community Feed</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="community/events"><span class="nav-btn-main">Events</span></button></li>
+            </ul>
+          </details>
+
+          <!-- 5. Action -->
+          <details class="nav-group" data-group="action">
+            <summary>
+              <span class="group-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 22c5.523 0 10-4.477 10-10S17.523 2 12 2 2 6.477 2 12s4.477 10 10 10z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+                <span>Action</span>
+              </span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="nav-list">
+              <li><button type="button" class="nav-btn" data-route="action/campaigns"><span class="nav-btn-main">Campaigns</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="action/volunteers"><span class="nav-btn-main">Volunteer Opportunities</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="action/my-activities"><span class="nav-btn-main">My Activities</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="action/impact"><span class="nav-btn-main">Impact</span></button></li>
+            </ul>
+          </details>
+
+          <!-- 6. Explore -->
+          <details class="nav-group" data-group="explore" open>
+            <summary>
+              <span class="group-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="10" />
+                  <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+                </svg>
+                <span>Explore</span>
+              </span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="nav-list">
+              <li><button type="button" class="nav-btn" data-route="explore/map"><span class="nav-btn-main">Public Map</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="explore/services"><span class="nav-btn-main">Public Services</span></button></li>
+            </ul>
+          </details>
+
+          <!-- 7. Insights -->
+          <details class="nav-group" data-group="insights">
+            <summary>
+              <span class="group-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M3 3v18h18" />
+                  <path d="m19 9-5 5-4-4-3 3" />
+                </svg>
+                <span>Insights</span>
+              </span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="nav-list">
+              <li><button type="button" class="nav-btn" data-route="insights/analytics"><span class="nav-btn-main">Analytics</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="insights/regional"><span class="nav-btn-main">Regional Insights</span></button></li>
+            </ul>
+          </details>
+
+          <!-- 8. Transparency -->
+          <details class="nav-group" data-group="transparency">
+            <summary>
+              <span class="group-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6" />
+                </svg>
+                <span>Transparency</span>
+              </span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="nav-list">
+              <li><button type="button" class="nav-btn" data-route="transparency/projects"><span class="nav-btn-main">Public Projects</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="transparency/monitoring"><span class="nav-btn-main">Project Monitoring</span></button></li>
+            </ul>
+          </details>
+
+          <!-- 9. Settings -->
+          <details class="nav-group" data-group="settings">
+            <summary>
+              <span class="group-label">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <circle cx="12" cy="12" r="3" />
+                  <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.04 1.51 1.15H21a2 2 0 0 1 0 4h-.09c-.74.11-1.25.55-1.51 1.15z" />
+                </svg>
+                <span>Settings</span>
+              </span>
+              <svg class="chev" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m6 9 6 6 6-6" />
+              </svg>
+            </summary>
+            <ul class="nav-list">
+              <li><button type="button" class="nav-btn" data-route="settings/profile"><span class="nav-btn-main">Profile</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="settings/preferences"><span class="nav-btn-main">Preferences</span></button></li>
+              <li><button type="button" class="nav-btn" data-route="settings/security"><span class="nav-btn-main">Security</span></button></li>
+            </ul>
+          </details>
+        </nav>
+
+        <div class="sidebar-footer">
+          <button id="help-sidebar-btn" type="button" class="sidebar-footer-btn">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <circle cx="12" cy="12" r="10" />
+              <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+              <path d="M12 17h.01" />
+            </svg>
+            <span>Help Center</span>
+          </button>
+          <button id="role-sidebar-btn" type="button" class="sidebar-footer-btn role-switch">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+              <path d="M16 3h5v5" />
+              <path d="M4 20 21 3" />
+              <path d="M21 16v5h-5" />
+              <path d="M15 15 21 21" />
+            </svg>
+            <span>Switch Demo Role</span>
+          </button>
+        </div>
+      </aside>
+
+      <div id="shell-main" class="shell-main">
+        <header class="topbar">
+          <div class="topbar-left">
+            <button
+              id="menu-open-btn"
+              class="icon-btn menu-toggle-btn"
+              type="button"
+              aria-label="Buka menu navigasi"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <line x1="3" y1="6" x2="21" y2="6" />
+                <line x1="3" y1="12" x2="21" y2="12" />
+                <line x1="3" y1="18" x2="21" y2="18" />
+              </svg>
+            </button>
+            <button id="back-overview-btn" class="back-btn" type="button" hidden>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="m15 18-6-6 6-6" />
+              </svg>
+              <span>Kembali ke Overview</span>
+            </button>
+          </div>
+
+          <search class="topbar-search">
+            <form id="global-search-form" class="search-field" role="search">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="11" cy="11" r="8" />
+                <path d="m21 21-4.3-4.3" />
+              </svg>
+              <label for="global-search-input" class="visually-hidden">Cari layanan, laporan, atau usulan</label>
+              <input
+                id="global-search-input"
+                type="search"
+                placeholder="Cari layanan, kode CVR, atau jalan..."
+              />
+            </form>
+          </search>
+
+          <div class="topbar-right">
+            <button id="quick-create-btn" type="button" class="btn btn-primary">
+              + Create Report
+            </button>
+            <button
+              id="help-topbar-btn"
+              type="button"
+              class="icon-btn"
+              aria-label="Bantuan & Panduan"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <circle cx="12" cy="12" r="10" />
+                <path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3" />
+                <path d="M12 17h.01" />
+              </svg>
+            </button>
+            <button
+              id="notif-topbar-btn"
+              type="button"
+              class="icon-btn"
+              aria-label="Buka notifikasi"
+            >
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+                <path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9" />
+                <path d="M13.73 21a2 2 0 0 1-3.46 0" />
+              </svg>
+              <span id="topbar-notif-badge" class="notif-count tabular">2</span>
+            </button>
+            <button id="profile-topbar-btn" type="button" class="profile-btn">
+              <div class="profile-meta">
+                <span id="topbar-role-name" class="profile-name">Farid Ma'ruf</span>
+                <span id="topbar-role-sub" class="profile-sub">Warga Pilot</span>
+              </div>
+              <span id="topbar-role-avatar" class="profile-avatar">FM</span>
+            </button>
+          </div>
+        </header>
+
+        <main id="main-content" class="workspace">
+          <div id="view-root" class="stack-lg"></div>
+        </main>
+
+        <footer class="workspace-footer">
+          <span>Transparansi Data Pilot: skenario aktif Kota Semarang · Mockup HTML Rebuild CIVORA</span>
+          <span>9 Modul · 27 Rute Terstruktur</span>
+        </footer>
+      </div>
+    </div>
+
+    <nav class="mobile-bottom-nav" aria-label="Navigasi Cepat Mobile">
+      <button type="button" class="mobile-tab-btn" data-route="dashboard/overview">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <rect width="7" height="9" x="3" y="3" rx="1" />
+          <rect width="7" height="5" x="14" y="3" rx="1" />
+          <rect width="7" height="9" x="14" y="12" rx="1" />
+          <rect width="7" height="5" x="3" y="16" rx="1" />
+        </svg>
+        <span>Overview</span>
+      </button>
+      <button type="button" class="mobile-tab-btn" data-route="report/explore">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+          <path d="M16 13H8" />
+        </svg>
+        <span>Report</span>
+      </button>
+      <button type="button" class="mobile-tab-btn" data-route="voice/explore">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <path d="m3 11 18-5v12L3 13v-2z" />
+        </svg>
+        <span>Voice</span>
+      </button>
+      <button type="button" class="mobile-tab-btn" data-route="explore/map">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="12" r="10" />
+          <polygon points="16.24 7.76 14.12 14.12 7.76 16.24 9.88 9.88 16.24 7.76" />
+        </svg>
+        <span>Map</span>
+      </button>
+      <button type="button" class="mobile-tab-btn" data-route="settings/profile">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20a8 8 0 0 1 16 0" />
+        </svg>
+        <span>Settings</span>
+      </button>
+    </nav>
+
+    <dialog id="civora-dialog" class="civora-dialog" closedby="any" aria-labelledby="dialog-title">
+      <div class="dialog-shell">
+        <div class="dialog-head">
+          <div>
+            <h2 id="dialog-title">Detail</h2>
+            <div id="dialog-sub" class="dialog-sub"></div>
+          </div>
+          <form method="dialog">
+            <button type="submit" class="icon-btn" aria-label="Tutup dialog">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true">
+                <path d="M18 6 6 18" />
+                <path d="m6 6 12 12" />
+              </svg>
+            </button>
+          </form>
+        </div>
+        <div id="dialog-body" class="dialog-body"></div>
+        <div id="dialog-foot" class="dialog-foot"></div>
+      </div>
+    </dialog>
+
+    <div id="sr-announcer" aria-live="polite" class="visually-hidden"></div>
+  </body>
+</html>
