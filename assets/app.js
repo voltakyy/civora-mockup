@@ -17,6 +17,14 @@
     warning: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><path d="M12 9v4"/><path d="M12 17h.01"/></svg>',
     drain: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="3"/><path d="M8 8v8M12 8v8M16 8v8M6 12h12"/></svg>',
     curb: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M3 16h10l8-8H11l-8 8z"/><path d="M3 16v3h10v-3"/></svg>',
+    thumbUp: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M7 10v12"/><path d="M15 5.88 14 10h5.83a2 2 0 0 1 1.92 2.56l-2.33 8A2 2 0 0 1 17.5 22H4a2 2 0 0 1-2-2v-8a2 2 0 0 1 2-2h2.76a2 2 0 0 0 1.79-1.11L12 2a3.13 3.13 0 0 1 3 3.88Z"/></svg>',
+    chat: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>',
+    camera: '<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3l-2.5-3z"/><circle cx="12" cy="13" r="3"/></svg>',
+    crosshair: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8"/><line x1="22" y1="12" x2="18" y2="12"/><line x1="6" y1="12" x2="2" y2="12"/><line x1="12" y1="6" x2="12" y2="2"/><line x1="12" y1="22" x2="12" y2="18"/></svg>',
+    layers: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>',
+    close: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>',
+    chevDown: '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>',
+    arrowsH: '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m8 9-4 3 4 3"/><path d="m16 9 4 3-4 3"/></svg>',
   };
 
   var state = {
@@ -202,13 +210,34 @@
     return (
       '<header class="page-head">' +
       '<div class="page-head-copy">' +
-      '<span class="page-crumb">' + esc(chipText) + "</span>" +
       "<h1>" + esc(title) + "</h1>" +
       "<p>" + esc(subtitle) + "</p>" +
       "</div>" +
-      (actionHtml ? '<div class="page-actions">' + actionHtml + "</div>" : "") +
+      '<div class="page-actions">' +
+      (chipText ? '<span class="page-meta-chip">' + esc(chipText) + "</span>" : "") +
+      (actionHtml || "") +
+      "</div>" +
       "</header>"
     );
+  }
+
+  function reportPhotosFor(rep) {
+    if (rep.status === "Selesai") {
+      return [
+        { src: "assets/img/impact-before.jpg", cap: "Dokumentasi awal lapangan (" + rep.code + ")" },
+        { src: "assets/img/impact-after.jpg", cap: "Bukti sesudah penanganan terverifikasi" },
+      ];
+    }
+    if (rep.mapCat === "jalan" || rep.mapCat === "rambu") {
+      return [
+        { src: "assets/img/report-pju.jpg", cap: "Kondisi lokasi " + rep.address },
+        { src: "assets/img/prop-mobility.jpg", cap: "Koridor jalan & fasilitas sekitar " + rep.district },
+      ];
+    }
+    return [
+      { src: "assets/img/impact-before.jpg", cap: "Kondisi titik laporan di " + rep.district },
+      { src: "assets/img/prop-green.jpg", cap: "Area pemulihan & saluran sekitar lokasi" },
+    ];
   }
 
   function bannerBlock() {
@@ -391,7 +420,7 @@
       '<div class="float-card-sub">' + esc(rep.address) + "</div>" +
       "</div>" +
       "</div>" +
-      '<button type="button" class="float-close-btn" data-map-action="close-card" aria-label="Tutup kartu laporan">&#10005;</button>' +
+      '<button type="button" class="float-close-btn" data-map-action="close-card" aria-label="Tutup kartu laporan">' + iconSvg("close") + "</button>" +
       "</div>" +
       '<div style="font-size:0.8rem;color:#e2e8f0;line-height:1.4;">' + esc(rep.title) + "</div>" +
       '<div class="float-card-meta">' +
@@ -400,9 +429,9 @@
       "</div>" +
       '<div class="float-card-foot">' +
       '<div class="float-metrics">' +
-      '<button type="button" class="float-vote-btn' + (rep.voted ? " is-voted" : "") + '" data-map-vote="' + esc(rep.id) + '">&#128077; ' + rep.supports + "</button>" +
-      "<span>&#128172; " + (rep.comments ? rep.comments.length : 0) + "</span>" +
-      "<span>&#128247; " + (rep.photos || 1) + "</span>" +
+      '<button type="button" class="float-vote-btn' + (rep.voted ? " is-voted" : "") + '" data-map-vote="' + esc(rep.id) + '" style="display:inline-flex;align-items:center;gap:4px;">' + iconSvg("thumbUp") + "<span>" + rep.supports + "</span></button>" +
+      '<span style="display:inline-flex;align-items:center;gap:4px;">' + iconSvg("chat") + "<span>" + (rep.comments ? rep.comments.length : 0) + "</span></span>" +
+      '<span style="display:inline-flex;align-items:center;gap:4px;">' + iconSvg("camera") + "<span>" + (rep.photos || 1) + "</span></span>" +
       "</div>" +
       '<button type="button" class="btn btn-primary" style="min-height:28px;padding:4px 10px;font-size:0.74rem;" data-open-report="' + esc(rep.id) + '">Detail</button>' +
       "</div>" +
@@ -910,7 +939,7 @@
       "</div>" +
       "</div>" +
       '<details class="adv-filter-details">' +
-      '<summary><span>Filter Lanjutan</span><span>&#9662;</span></summary>' +
+      '<summary><span>Filter Lanjutan</span><span>' + iconSvg("chevDown") + "</span></summary>" +
       '<div class="adv-filter-body">' +
       '<div><div class="map-side-title" style="margin-bottom:6px;">Urgensi</div><div class="adv-chip-row">' +
       ["all", "Kritis", "Tinggi", "Sedang"]
@@ -934,10 +963,10 @@
       '<canvas id="semarang-heat-canvas" aria-hidden="true"></canvas>' +
       '<div id="map-float-card-slot">' + renderFloatingInspectionCard(findReport(state.selectedReportId)) + "</div>" +
       '<div class="map-controls-dock" aria-label="Kontrol zoom dan layer peta">' +
-      '<button type="button" class="dock-btn" data-map-action="recenter" title="Pusatkan ke Kota Semarang" aria-label="Pusatkan ke Kota Semarang">&#8982;</button>' +
+      '<button type="button" class="dock-btn" data-map-action="recenter" title="Pusatkan ke Kota Semarang" aria-label="Pusatkan ke Kota Semarang">' + iconSvg("crosshair") + "</button>" +
       '<button type="button" class="dock-btn" data-map-action="zoom-in" title="Perbesar peta" aria-label="Perbesar peta">+</button>' +
       '<button type="button" class="dock-btn" data-map-action="zoom-out" title="Perkecil peta" aria-label="Perkecil peta">-</button>' +
-      '<button type="button" class="dock-btn" data-map-action="toggle-heat" aria-pressed="' + (state.mapShowHeatmap ? "true" : "false") + '" title="Tampilkan atau sembunyikan peta panas" aria-label="Toggle heatmap">&#9783;</button>' +
+      '<button type="button" class="dock-btn" data-map-action="toggle-heat" aria-pressed="' + (state.mapShowHeatmap ? "true" : "false") + '" title="Tampilkan atau sembunyikan peta panas" aria-label="Toggle heatmap">' + iconSvg("layers") + "</button>" +
       "</div>" +
       '<div class="map-scale-bar"><div class="map-scale-line"></div><div class="map-scale-nums"><span>0</span><span>1</span><span>2 km</span></div></div>' +
       '<div class="map-minimap" aria-hidden="true"><div class="minimap-box"></div></div>' +
@@ -1233,8 +1262,8 @@
         '<div class="hecaton-tool-stack" aria-label="Kontrol peta">' +
         '<button type="button" class="hecaton-tool-btn" data-hecaton-tool="zoom-in" title="Perbesar peta" aria-label="Perbesar peta">+</button>' +
         '<button type="button" class="hecaton-tool-btn" data-hecaton-tool="zoom-out" title="Perkecil peta" aria-label="Perkecil peta">-</button>' +
-        '<button type="button" class="hecaton-tool-btn" data-hecaton-tool="halo" aria-pressed="' + (state.hecatonShowHalo ? "true" : "false") + '" title="Toggle halo kepadatan" aria-label="Toggle halo">&#9678;</button>' +
-        '<button type="button" class="hecaton-tool-btn" data-hecaton-tool="recenter" title="Pusatkan Semarang" aria-label="Pusatkan Semarang">&#8982;</button>' +
+        '<button type="button" class="hecaton-tool-btn" data-hecaton-tool="halo" aria-pressed="' + (state.hecatonShowHalo ? "true" : "false") + '" title="Toggle halo kepadatan" aria-label="Toggle halo">' + iconSvg("layers") + "</button>" +
+        '<button type="button" class="hecaton-tool-btn" data-hecaton-tool="recenter" title="Pusatkan Semarang" aria-label="Pusatkan Semarang">' + iconSvg("crosshair") + "</button>" +
         "</div>" +
         "</div>" +
         '<div class="hecaton-timeline-card" aria-label="Filter rentang waktu laporan">' +
@@ -1434,6 +1463,14 @@
         '<div><strong>Kategori</strong><div>' + esc(rep.category) + "</div></div>" +
         '<div><strong>Koordinat GPS</strong><div class="mono">' + esc(rep.lat) + ", " + esc(rep.lng) + "</div></div>" +
         "</div>" +
+        '<h3 style="margin:2px 0 0;font-size:0.9rem;">Dokumentasi Bukti Lapangan</h3>' +
+        '<div class="report-photo-grid">' +
+        reportPhotosFor(rep)
+          .map(function (ph) {
+            return '<figure class="report-photo-card"><img src="' + esc(ph.src) + '" alt="' + esc(ph.cap) + '" loading="lazy" /><figcaption>' + esc(ph.cap) + "</figcaption></figure>";
+          })
+          .join("") +
+        "</div>" +
         '<div class="picker-map-wrap detail-map-wrap">' +
         '<div class="map-mode-toggle" role="group" aria-label="Pilih mode peta lokasi laporan">' +
         '<button type="button" class="mode-btn" data-detail-layer="map" aria-pressed="' + (state.detailLayer === "map" ? "true" : "false") + '">Map</button>' +
@@ -1547,9 +1584,9 @@
                 var pct = Math.min(100, Math.round((p.supports / target) * 100));
                 return (
                   '<article class="consul-card">' +
-                  '<div class="consul-thumb" style="background:' + esc(p.thumbBg || "#eff6ff") + ';">' +
-                  '<div style="width:42px;height:42px;border-radius:8px;background:#fff;border:1px solid var(--border);display:grid;place-items:center;color:var(--primary);">' + iconSvg(p.thumbIcon || "megaphone") + "</div>" +
-                  '<span class="consul-sdg" style="background:' + esc(p.sdgColor || "#1d4ed8") + ';">' + esc(p.sdgCode || "SDG 11") + "</span>" +
+                  '<div class="consul-thumb">' +
+                  '<img src="' + esc(p.photo || "assets/img/prop-green.jpg") + '" alt="' + esc(p.title) + '" loading="lazy" />' +
+                  '<span class="consul-sdg" style="background:' + esc(p.sdgColor || "#163a70") + ';">' + esc(p.sdgCode || "SDG 11") + "</span>" +
                   "</div>" +
                   '<div class="consul-body">' +
                   "<h3>" + esc(p.title) + "</h3>" +
@@ -1670,9 +1707,10 @@
             var pct = Math.min(100, Math.round((p.supports / target) * 100));
             return (
               '<article class="consul-card">' +
-              '<div class="consul-thumb" style="background:' + esc(p.thumbBg || "#eff6ff") + ';">' +
-              '<span class="code-stamp tabular">#' + (idx + 1) + "</span>" +
-              '<span class="consul-sdg" style="background:' + esc(p.sdgColor || "#1d4ed8") + ';">' + esc(p.sdgCode || "SDG 11") + "</span>" +
+              '<div class="consul-thumb">' +
+              '<img src="' + esc(p.photo || "assets/img/prop-mobility.jpg") + '" alt="' + esc(p.title) + '" loading="lazy" />' +
+              '<span class="consul-rank-pill tabular">#' + (idx + 1) + "</span>" +
+              '<span class="consul-sdg" style="background:' + esc(p.sdgColor || "#163a70") + ';">' + esc(p.sdgCode || "SDG 11") + "</span>" +
               "</div>" +
               '<div class="consul-body">' +
               "<h3>" + esc(p.title) + "</h3>" +
@@ -1978,12 +2016,14 @@
         '<div class="tab-row"><div><h2 style="margin:0;font-size:1.05rem;">Aksi Bersih &amp; Revitalisasi Taman RW 04 Tembalang</h2><span class="field-hint">420 kg sampah plastik terangkut · 24 Relawan · CVR-2027-0001</span></div><span class="badge badge-success">Terverifikasi Selesai</span></div>' +
         '<div id="compare-stage" class="compare-stage" style="--split:' + state.compareSplit + '%;">' +
         '<div class="compare-layer compare-after">' +
-        '<svg viewBox="0 0 800 450" preserveAspectRatio="none" width="100%" height="100%" aria-label="Kondisi Taman RW 04 sesudah dibersihkan">' +
-        '<rect width="800" height="450" fill="#ECFDF5"/><rect y="285" width="800" height="165" fill="#10B981" opacity="0.28"/><circle cx="170" cy="215" r="52" fill="#047857"/><circle cx="630" cy="210" r="56" fill="#065F46"/><rect x="330" y="255" width="140" height="24" rx="6" fill="#1D4ED8"/><text x="768" y="46" text-anchor="end" font-size="22" font-weight="800" fill="#065F46">SESUDAH AKSI (TERVERIFIKASI)</text></svg></div>' +
+        '<img src="assets/img/impact-after.jpg" alt="Kondisi Taman RW 04 Tembalang sesudah dibersihkan relawan" />' +
+        '<span class="compare-tag compare-tag-after">Sesudah Aksi · Terverifikasi</span>' +
+        "</div>" +
         '<div class="compare-layer compare-before">' +
-        '<svg viewBox="0 0 800 450" preserveAspectRatio="none" width="100%" height="100%" aria-label="Kondisi Taman RW 04 sebelum aksi">' +
-        '<rect width="800" height="450" fill="#F1F5F9"/><rect y="285" width="800" height="165" fill="#94A3B8"/><circle cx="240" cy="330" r="24" fill="#B91C1C"/><circle cx="295" cy="345" r="20" fill="#D97706"/><circle cx="345" cy="336" r="18" fill="#475569"/><text x="32" y="46" font-size="22" font-weight="800" fill="#0F172A">SEBELUM AKSI (CVR-2027-0001)</text></svg></div>' +
-        '<div class="compare-divider"><div class="compare-handle" aria-hidden="true">&#8596;</div></div>' +
+        '<img src="assets/img/impact-before.jpg" alt="Kondisi Taman RW 04 Tembalang sebelum aksi pembersihan" />' +
+        '<span class="compare-tag compare-tag-before">Sebelum Aksi · CVR-2027-0001</span>' +
+        "</div>" +
+        '<div class="compare-divider"><div class="compare-handle" aria-hidden="true">' + iconSvg("arrowsH") + "</div></div>" +
         "</div>" +
         '<label for="impact-range" class="field-hint">Geser pembanding Before / After (<span id="impact-split-pct" class="tabular">' + state.compareSplit + "%</span>)</label>" +
         '<input id="impact-range" class="compare-range" type="range" min="10" max="90" value="' + state.compareSplit + '">' +
@@ -3107,6 +3147,7 @@
         tags: ["usulan-warga"],
         sdgCode: "SDG 11",
         sdgColor: "#fd9d24",
+        photo: "assets/img/prop-community.jpg",
         thumbBg: "#eff6ff",
         thumbIcon: "megaphone",
         solution: String(fd.get("solution")),

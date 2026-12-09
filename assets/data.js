@@ -867,6 +867,7 @@
         tags: ["lingkungan", "resapan-hujan", "tembalang"],
         sdgCode: "SDG 13",
         sdgColor: "#3f7e44",
+        photo: "assets/img/prop-green.jpg",
         thumbBg: "#ecfdf5",
         thumbIcon: "leaf",
         solution:
@@ -899,6 +900,7 @@
         tags: ["keselamatan", "pandanaran", "marka"],
         sdgCode: "SDG 11",
         sdgColor: "#fd9d24",
+        photo: "assets/img/prop-mobility.jpg",
         thumbBg: "#fffbeb",
         thumbIcon: "shield",
         solution:
@@ -926,6 +928,7 @@
         tags: ["komposter", "pasar-rasamala", "banyumanik"],
         sdgCode: "SDG 12",
         sdgColor: "#bf8b2e",
+        photo: "assets/img/impact-after.jpg",
         thumbBg: "#fefce8",
         thumbIcon: "drain",
         solution:
@@ -947,6 +950,7 @@
         tags: ["mobilitas", "difabel", "simpang-lima"],
         sdgCode: "SDG 11",
         sdgColor: "#fd9d24",
+        photo: "assets/img/prop-mobility.jpg",
         thumbBg: "#eff6ff",
         thumbIcon: "car",
         solution:
@@ -974,6 +978,7 @@
         tags: ["literasi", "digital", "pedurungan"],
         sdgCode: "SDG 4",
         sdgColor: "#c5192d",
+        photo: "assets/img/prop-community.jpg",
         thumbBg: "#fef2f2",
         thumbIcon: "school",
         solution:
