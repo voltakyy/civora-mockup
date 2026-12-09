@@ -167,6 +167,23 @@
     return D.roles[state.roleIndex] || D.roles[0];
   }
 
+  function syncProfileWithRole() {
+    var r = currentRole();
+    state.profile.name = r.name;
+    state.profile.email = r.email;
+  }
+
+  function formatLocation(address, district) {
+    var addr = String(address || "").trim();
+    var dist = String(district || "").trim();
+    if (!dist) return addr;
+    if (!addr) return dist;
+    if (addr.toLowerCase().indexOf(dist.toLowerCase()) !== -1) {
+      return addr;
+    }
+    return addr + ", " + dist;
+  }
+
   function announce(msg) {
     if (!announcer) return;
     announcer.textContent = "";
@@ -428,7 +445,7 @@
       "</aside>" +
       '<main id="main-content" class="auth-main">' +
       '<section class="auth-card">' +
-      '<div><h2>Masuk ke Ruang Kerja CIVORA</h2><p style="margin:4px 0 0;font-size:0.84rem;color:var(--ink-muted);">Masukkan kredensial akun atau pilih peran demo RBAC di bawah.</p></div>' +
+      '<div><h2>Masuk ke Ruang Kerja CIVORA</h2><p style="margin:4px 0 0;font-size:0.84rem;color:var(--ink-muted);">Masukkan kredensial akun Anda atau pilih akun simulasi pilot di bawah.</p></div>' +
       bannerBlock() +
       '<form id="login-form" class="stack-lg" style="gap:12px;" novalidate>' +
       '<div class="field">' +
@@ -442,7 +459,7 @@
       '<div id="login-pass-err" class="error-msg">Error: Kata sandi minimal 6 karakter.</div>' +
       "</div>" +
       '<div class="field">' +
-      '<label for="login-role-select">Peran Akses Sesi (RBAC)</label>' +
+      '<label for="login-role-select">Peran Akses Sesi</label>' +
       '<select id="login-role-select" name="roleIndex">' +
       D.roles
         .map(function (r, idx) {
@@ -1240,7 +1257,6 @@
       '<button type="button" class="dock-btn" data-map-action="toggle-heat" aria-pressed="' + (state.mapShowHeatmap ? "true" : "false") + '" title="Tampilkan atau sembunyikan peta panas" aria-label="Toggle heatmap">' + iconSvg("layers") + "</button>" +
       "</div>" +
       '<div class="map-scale-bar"><div class="map-scale-line"></div><div class="map-scale-nums"><span>0</span><span>1</span><span>2 km</span></div></div>' +
-      '<div class="map-minimap" aria-hidden="true"><div class="minimap-box"></div></div>' +
       "</div>" +
       "</div>" +
       "</section>";
@@ -1328,7 +1344,7 @@
       "<h3>" + esc(rep.title) + "</h3>" +
       "<p>" + esc(rep.description) + "</p>" +
       '<div class="report-foot">' +
-      "<span>" + esc(rep.address) + ", " + esc(rep.district) + " &middot; " + esc(rep.date) + "</span>" +
+      "<span>" + esc(formatLocation(rep.address, rep.district)) + " &middot; " + esc(rep.date) + "</span>" +
       '<div class="row-actions">' +
       '<button type="button" class="inline-action-btn" data-focus-map-report="' + esc(rep.id) + '">Lihat di Peta</button>' +
       '<button type="button" class="inline-action-btn" data-vote-report="' + esc(rep.id) + '">Dukung &middot; ' + rep.supports + "</button>" +
@@ -1724,7 +1740,7 @@
       return (
         heroBlock(
           rep.title,
-          rep.address + ", " + rep.district + " · Koordinat " + rep.lat + ", " + rep.lng,
+          formatLocation(rep.address, rep.district) + " · Koordinat " + rep.lat + ", " + rep.lng,
           rep.code + " · " + rep.status,
           '<button type="button" class="btn ' +
             (rep.voted ? "btn-outline" : "btn-primary") +
@@ -2289,7 +2305,7 @@
       return (
         heroBlock(
           "Volunteer Opportunities",
-          "Pas kegiatan relawan aktif di Kota Semarang lengkap dengan lokasi dan sisa kursi.",
+          "Pilih kegiatan relawan aktif di Kota Semarang lengkap dengan lokasi dan sisa kursi.",
           state.activities.length + " Aksi Terbuka",
           '<button type="button" class="btn btn-ghost" data-go="action/my-activities">My Activities</button>'
         ) +
@@ -2411,13 +2427,19 @@
       var resolved = state.reports.filter(function (r) {
         return r.status === "Selesai";
       }).length;
-      var rate = Math.round((resolved / state.reports.length) * 100);
-      var cats = [
-        ["Lingkungan & Kebersihan", 2],
-        ["Infrastruktur & PJU", 1],
-        ["Ruang Terbuka Hijau", 1],
-        ["Drainase & Genangan", 1],
-      ];
+      var rate = state.reports.length ? Math.round((resolved / state.reports.length) * 100) : 0;
+      var catCounts = {};
+      state.reports.forEach(function (r) {
+        var key = r.category || "Lainnya";
+        catCounts[key] = (catCounts[key] || 0) + 1;
+      });
+      var cats = Object.keys(catCounts)
+        .map(function (k) {
+          return [k, catCounts[k]];
+        })
+        .sort(function (a, b) {
+          return b[1] - a[1];
+        });
       return (
         heroBlock(
           "Analytics & Metrik Operasional",
@@ -3073,6 +3095,7 @@
     if (quickRoleBtn) {
       state.roleIndex = Number(quickRoleBtn.getAttribute("data-quick-role")) || 0;
       state.loginRoleIndex = state.roleIndex;
+      syncProfileWithRole();
       var targetRoute = quickRoleBtn.getAttribute("data-target-route") || "dashboard/overview";
       logRbac("Login sesi RBAC ke #" + targetRoute, "Diizinkan");
       state.bannerMsg = "Masuk sebagai " + currentRole().name + " (" + currentRole().title + ").";
@@ -3657,6 +3680,7 @@
     if (form.id === "login-form") {
       state.roleIndex = Number(fd.get("roleIndex")) || 0;
       state.loginRoleIndex = state.roleIndex;
+      syncProfileWithRole();
       logRbac("Autentikasi berhasil lewat formulir login", "Diizinkan");
       state.bannerMsg = "Selamat datang, " + currentRole().name + " (" + currentRole().title + ").";
       navigate("dashboard/overview", true);
