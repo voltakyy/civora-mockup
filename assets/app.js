@@ -29,6 +29,13 @@
     reportDistrictFilter: "all",
     reportCategoryFilter: "all",
     reportMapLayer: "map",
+    hecatonTab: "all",
+    hecatonFiltersOpen: false,
+    hecatonPeriodDays: 30,
+    hecatonShowHalo: true,
+    voiceSort: "active",
+    voiceCategory: "all",
+    voiceTag: "",
     selectedReportId: "rep-4",
     activityFilter: "all",
     activeProposalId: "prop-1",
@@ -433,6 +440,8 @@
   function cleanupLeafletMaps() {
     if (activeMap) {
       try {
+        activeMap.stop();
+        activeMap.off();
         activeMap.remove();
       } catch (e) {}
     }
@@ -586,6 +595,8 @@
       center: [-7.012, 110.422],
       zoom: 12,
       zoomControl: false,
+      zoomAnimation: false,
+      markerZoomAnimation: false,
     });
     activeTileLayer = window.L.tileLayer(tileLayerUrl("map"), {
       className: "dark-osm-tiles",
@@ -623,6 +634,8 @@
       center: [lat, lng],
       zoom: interactivePicker ? 15 : 15,
       zoomControl: false,
+      zoomAnimation: false,
+      markerZoomAnimation: false,
     });
     window.L.control.zoom({ position: "bottomright" }).addTo(activeMap);
     activeTileLayer = window.L.tileLayer(tileLayerUrl(mode), {
@@ -661,9 +674,9 @@
       }).addTo(activeMap);
       if (detailRep) {
         activePickerMarker.bindPopup(
-          '<div style="font-family:Inter,sans-serif;min-width:190px;">' +
-            '<div style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;color:#1d4ed8;">' + esc(detailRep.code) + "</div>" +
-            '<div style="font-weight:700;font-size:12.5px;margin:2px 0;">' + esc(detailRep.title) + "</div>" +
+          '<div style="font-family:Poppins,sans-serif;font-feature-settings:\'zero\' 0;min-width:190px;">' +
+            '<div style="display:inline-block;font-size:11px;font-weight:600;background:#ecfdf5;border:1px solid #86efac;color:#15803d;border-radius:4px;padding:1px 7px;">' + esc(detailRep.code) + "</div>" +
+            '<div style="font-weight:700;font-size:12.5px;margin:4px 0 2px;">' + esc(detailRep.title) + "</div>" +
             '<div style="font-size:11px;color:#475569;">' + esc(detailRep.address) + ", " + esc(detailRep.district) + "</div>" +
             "</div>"
         );
@@ -713,7 +726,39 @@
     );
   }
 
-  function mountReportOverviewMap(canvasId, items, layerMode) {
+  function drawHecatonHalo(items) {
+    var canvas = document.getElementById("hecaton-halo-canvas");
+    if (!canvas || !activeMap) return;
+    var size = activeMap.getSize();
+    if (!size.x || !size.y) return;
+    canvas.width = size.x;
+    canvas.height = size.y;
+    var ctx = canvas.getContext("2d");
+    ctx.clearRect(0, 0, size.x, size.y);
+    if (!state.hecatonShowHalo) return;
+
+    items.forEach(function (rep) {
+      if (typeof rep.lat !== "number" || typeof rep.lng !== "number") return;
+      var pt = activeMap.latLngToContainerPoint([rep.lat, rep.lng]);
+      var radius = rep.urgency === "Kritis" ? 46 : 36;
+      var grad = ctx.createRadialGradient(pt.x, pt.y, 4, pt.x, pt.y, radius);
+      if (rep.urgency === "Kritis") {
+        grad.addColorStop(0, "rgba(220, 38, 38, 0.24)");
+        grad.addColorStop(0.55, "rgba(15, 118, 110, 0.14)");
+        grad.addColorStop(1, "rgba(15, 118, 110, 0)");
+      } else {
+        grad.addColorStop(0, "rgba(15, 118, 110, 0.26)");
+        grad.addColorStop(0.65, "rgba(14, 165, 233, 0.12)");
+        grad.addColorStop(1, "rgba(14, 165, 233, 0)");
+      }
+      ctx.fillStyle = grad;
+      ctx.beginPath();
+      ctx.arc(pt.x, pt.y, radius, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  }
+
+  function mountReportOverviewMap(canvasId, items, layerMode, isHecaton) {
     var el = document.getElementById(canvasId);
     if (!el || typeof window.L === "undefined") return;
     cleanupLeafletMaps();
@@ -724,6 +769,9 @@
       zoom: 12,
       minZoom: 11,
       maxZoom: 18,
+      zoomControl: !isHecaton,
+      zoomAnimation: false,
+      markerZoomAnimation: false,
     });
     activeTileLayer = window.L.tileLayer(tileLayerUrl(layerMode || "map"), {
       maxZoom: 19,
@@ -736,18 +784,36 @@
       if (typeof rep.lat !== "number" || typeof rep.lng !== "number") return;
       bounds.push([rep.lat, rep.lng]);
       var col = statusPinColor(rep.status);
-      var icon = window.L.divIcon({
-        className: "civora-dot-icon-wrap",
-        html: '<span class="status-dot-pin" style="background:' + esc(col) + ';"></span>',
-        iconSize: [16, 16],
-        iconAnchor: [8, 8],
-        popupAnchor: [0, -10],
-      });
+      var icon;
+      if (isHecaton) {
+        var catInfo = getMapCategory(rep.mapCat || "jalan");
+        var pinColor = rep.status === "Selesai" ? "#15803d" : rep.status === "Diteruskan" ? "#1d4ed8" : catInfo.color;
+        var hasAlert = rep.urgency === "Kritis" || rep.urgency === "Tinggi";
+        icon = window.L.divIcon({
+          className: "hecaton-pin-wrap",
+          html:
+            '<div class="hecaton-pin" style="border-color:' + esc(pinColor) + ";color:" + esc(pinColor) + ';">' +
+            iconSvg(catInfo.icon) +
+            (hasAlert ? '<span class="hecaton-pin-dot"></span>' : "") +
+            "</div>",
+          iconSize: [30, 30],
+          iconAnchor: [15, 15],
+          popupAnchor: [0, -16],
+        });
+      } else {
+        icon = window.L.divIcon({
+          className: "civora-dot-icon-wrap",
+          html: '<span class="status-dot-pin" style="background:' + esc(col) + ';"></span>',
+          iconSize: [16, 16],
+          iconAnchor: [8, 8],
+          popupAnchor: [0, -10],
+        });
+      }
       var m = window.L.marker([rep.lat, rep.lng], { icon: icon }).addTo(activeMarkerGroup);
       m.bindPopup(
-        '<div style="font-family:Inter,sans-serif;min-width:210px;">' +
-          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:4px;">' +
-          '<span style="font-family:JetBrains Mono,monospace;font-size:11px;font-weight:700;background:#0f172a;color:#fff;padding:1px 6px;border-radius:2px;">' + esc(rep.code) + "</span>" +
+        '<div style="font-family:Poppins,sans-serif;font-feature-settings:\'zero\' 0;min-width:215px;">' +
+          '<div style="display:flex;justify-content:space-between;gap:8px;align-items:center;margin-bottom:5px;">' +
+          '<span style="font-size:11px;font-weight:600;background:#ecfdf5;border:1px solid #86efac;color:#15803d;padding:1px 7px;border-radius:4px;">' + esc(rep.code) + "</span>" +
           '<span style="font-size:11px;font-weight:700;color:' + esc(col) + ';">' + esc(rep.status) + "</span>" +
           "</div>" +
           '<div style="font-weight:700;font-size:13px;color:#0f172a;line-height:1.35;margin-bottom:4px;">' + esc(rep.title) + "</div>" +
@@ -758,13 +824,27 @@
       reportMarkersById[rep.id] = m;
     });
 
+    var fitOpts =
+      isHecaton && window.innerWidth > 1023
+        ? { paddingTopLeft: [376, 36], paddingBottomRight: [44, 124], maxZoom: 14 }
+        : { padding: [32, 32], maxZoom: 14 };
+
     if (bounds.length === 1) {
-      activeMap.setView(bounds[0], 15);
+      activeMap.setView(bounds[0], 14);
     } else if (bounds.length > 1) {
-      activeMap.fitBounds(bounds, { padding: [32, 32], maxZoom: 14 });
+      activeMap.fitBounds(bounds, fitOpts);
+    }
+
+    if (isHecaton) {
+      activeMap.on("move zoom resize", function () {
+        drawHecatonHalo(items);
+      });
     }
     setTimeout(function () {
-      if (activeMap) activeMap.invalidateSize();
+      if (activeMap) {
+        activeMap.invalidateSize();
+        if (isHecaton) drawHecatonHalo(items);
+      }
     }, 180);
   }
 
@@ -867,18 +947,68 @@
     return html;
   }
 
-  function filteredReports() {
+  function filteredReports(tabOverride) {
     var q = state.searchQuery.trim().toLowerCase();
+    var tab = typeof tabOverride === "string" ? tabOverride : state.hecatonTab;
     return state.reports.filter(function (rep) {
       if (state.reportStatusFilter !== "all" && rep.status !== state.reportStatusFilter) return false;
       if (state.reportDistrictFilter !== "all" && rep.district !== state.reportDistrictFilter) return false;
       if (state.reportCategoryFilter !== "all" && rep.category !== state.reportCategoryFilter) return false;
+      if (typeof rep.daysAgo === "number" && rep.daysAgo > state.hecatonPeriodDays) return false;
+      if (tab === "new" && rep.status !== "Terverifikasi") return false;
+      if (tab === "progress" && rep.status !== "Diproses" && rep.status !== "Diteruskan") return false;
+      if (tab === "resolved" && rep.status !== "Selesai") return false;
+      if (tab === "mine" && !rep.mine) return false;
       if (q) {
         var hay = (rep.code + " " + rep.title + " " + rep.address + " " + rep.district + " " + rep.category).toLowerCase();
         if (hay.indexOf(q) === -1) return false;
       }
       return true;
     });
+  }
+
+  function renderUrgencyBars(urgency) {
+    var cls = urgency === "Kritis" ? "tone-high" : urgency === "Tinggi" ? "tone-med" : "tone-low";
+    var barCls = urgency === "Kritis" ? "is-high" : urgency === "Tinggi" ? "is-med" : "is-low";
+    return (
+      '<span class="hecaton-urgency ' + cls + '">' +
+      "<span>" + esc(urgency) + "</span>" +
+      '<span class="signal-bars ' + barCls + '" aria-hidden="true"><i></i><i></i><i></i></span>' +
+      "</span>"
+    );
+  }
+
+  function hecatonStatusPillClass(status) {
+    if (status === "Selesai") return "st-done";
+    if (status === "Diproses") return "st-process";
+    if (status === "Diteruskan") return "st-forward";
+    return "st-verify";
+  }
+
+  function renderHecatonCard(rep) {
+    var selected = state.selectedReportId === rep.id;
+    return (
+      '<article class="hecaton-card' + (selected ? " is-selected" : "") + '" data-report-card="' + esc(rep.id) + '">' +
+      '<div class="hecaton-card-top">' +
+      '<div>' +
+      '<h2 class="hecaton-card-title">' + esc(rep.title) + "</h2>" +
+      '<div class="hecaton-card-meta">' +
+      '<span class="tabular">' + esc(rep.date) + "</span>" +
+      "<span>" + esc(rep.category) + "</span>" +
+      "</div>" +
+      "</div>" +
+      renderUrgencyBars(rep.urgency) +
+      "</div>" +
+      '<p class="hecaton-card-desc">' + esc(rep.description) + "</p>" +
+      '<div class="hecaton-card-foot">' +
+      '<span class="hecaton-status-pill ' + hecatonStatusPillClass(rep.status) + '">' + esc(rep.status) + "</span>" +
+      '<div style="display:flex;align-items:center;gap:6px;">' +
+      '<button type="button" class="inline-action-btn" data-focus-map-report="' + esc(rep.id) + '">Peta</button>' +
+      '<button type="button" class="inline-action-btn" data-open-report="' + esc(rep.id) + '">Detail</button>' +
+      "</div>" +
+      "</div>" +
+      "</article>"
+    );
   }
 
   function renderReportCard(rep) {
@@ -1035,58 +1165,104 @@
       state.reports.forEach(function (r) {
         if (categories.indexOf(r.category) === -1) categories.push(r.category);
       });
+      var tabs = [
+        { id: "all", label: "Semua", count: filteredReports("all").length },
+        { id: "new", label: "Baru", count: filteredReports("new").length },
+        { id: "progress", label: "Proses", count: filteredReports("progress").length },
+        { id: "resolved", label: "Selesai", count: filteredReports("resolved").length },
+        { id: "mine", label: "Milikku", count: filteredReports("mine").length },
+      ];
+      var pctData = state.reports.length ? Math.round((list.length / state.reports.length) * 100) : 0;
+
       return (
-        heroBlock(
-          "Peta Laporan Warga Semarang",
-          "Dari lampu jalan mati di Jl. Pandanaran hingga sumbatan saluran Banyumanik, klik pin untuk melihat titik akurat dan tindak lanjut.",
-          "Kota Semarang · " + list.length + " Titik Aktif",
-          '<button type="button" class="btn btn-primary" data-go="report/create">Laporkan Masalah</button>'
-        ) +
-        renderReportMapBox(
-          "report-explore-map",
-          state.reportMapLayer,
-          list.length + " titik tampil",
-          "Klik pin pada peta atau tombol Lihat di Peta untuk fokus ke koordinat laporan."
-        ) +
-        '<div class="report-filter-bar">' +
-        '<input id="report-explore-search" type="search" class="filter-input" value="' + esc(state.searchQuery) + '" placeholder="Cari jalan (Jl. Pandanaran, Tembalang...) atau kode CVR" aria-label="Cari jalan atau kode laporan" />' +
-        '<select id="report-category-select" class="filter-select" aria-label="Filter kategori laporan">' +
-        '<option value="all">Semua Kategori</option>' +
-        categories
-          .map(function (c) {
-            return '<option value="' + esc(c) + '"' + (state.reportCategoryFilter === c ? " selected" : "") + ">" + esc(c) + "</option>";
-          })
-          .join("") +
-        "</select>" +
-        '<select id="report-district-select" class="filter-select" aria-label="Filter kecamatan">' +
-        '<option value="all">Semua Kecamatan</option>' +
-        ["Semarang Tengah", "Tembalang", "Pedurungan", "Banyumanik"]
-          .map(function (d) {
-            return (
-              '<option value="' + esc(d) + '"' + (state.reportDistrictFilter === d ? " selected" : "") + ">" + esc(d) + "</option>"
-            );
-          })
-          .join("") +
-        "</select>" +
+        '<div class="hecaton-stage" aria-label="Peta Pengelolaan Laporan Warga Semarang">' +
+        '<div id="report-explore-map" class="hecaton-map-canvas" aria-label="Peta titik laporan Semarang"></div>' +
+        '<canvas id="hecaton-halo-canvas" class="hecaton-halo-canvas" aria-hidden="true"></canvas>' +
+        '<aside class="hecaton-panel" aria-label="Daftar dan filter laporan warga">' +
+        '<div class="hecaton-panel-head">' +
+        '<div><h1>Daftar Laporan Semarang</h1></div>' +
+        '<button type="button" class="btn btn-primary" style="min-height:30px;padding:4px 10px;font-size:0.74rem;" data-go="report/create">+ Buat</button>' +
         "</div>" +
-        '<div class="underline-tabs" role="tablist" aria-label="Filter status laporan">' +
-        ["all", "Terverifikasi", "Diproses", "Diteruskan", "Selesai"]
-          .map(function (st) {
+        '<div class="hecaton-tabs" role="tablist" aria-label="Filter tab status laporan">' +
+        tabs
+          .map(function (tb) {
             return (
-              '<button type="button" class="utab-btn" role="tab" data-report-status="' +
-              st +
-              '" aria-selected="' +
-              (state.reportStatusFilter === st ? "true" : "false") +
-              '">' +
-              (st === "all" ? "Semua" : st) +
+              '<button type="button" class="hecaton-tab" role="tab" data-hecaton-tab="' + tb.id + '" aria-selected="' + (state.hecatonTab === tb.id ? "true" : "false") + '">' +
+              "<span>" + esc(tb.label) + "</span>" +
+              '<strong class="tabular">(' + tb.count + ")</strong>" +
               "</button>"
             );
           })
           .join("") +
         "</div>" +
+        '<div class="hecaton-search-row">' +
+        '<input id="report-explore-search" type="search" value="' + esc(state.searchQuery) + '" placeholder="Cari jalan atau kode..." aria-label="Cari laporan" />' +
+        '<button type="button" class="hecaton-filter-toggle" data-action="toggle-hecaton-filters" aria-expanded="' + (state.hecatonFiltersOpen ? "true" : "false") + '">Filter</button>' +
+        "</div>" +
+        (state.hecatonFiltersOpen
+          ? '<div class="hecaton-filter-drawer">' +
+            '<select id="report-category-select" aria-label="Filter kategori">' +
+            '<option value="all">Semua Kategori</option>' +
+            categories
+              .map(function (c) {
+                return '<option value="' + esc(c) + '"' + (state.reportCategoryFilter === c ? " selected" : "") + ">" + esc(c) + "</option>";
+              })
+              .join("") +
+            "</select>" +
+            '<select id="report-district-select" aria-label="Filter kecamatan">' +
+            '<option value="all">Semua Kecamatan</option>' +
+            ["Semarang Tengah", "Tembalang", "Pedurungan", "Banyumanik"]
+              .map(function (d) {
+                return '<option value="' + esc(d) + '"' + (state.reportDistrictFilter === d ? " selected" : "") + ">" + esc(d) + "</option>";
+              })
+              .join("") +
+            "</select>" +
+            "</div>"
+          : "") +
+        '<div class="hecaton-list">' +
         (list.length === 0
-          ? '<div class="empty-box"><h2>Tidak ada laporan yang cocok</h2><p>Reset filter status, kategori, atau kecamatan untuk menampilkan semua laporan Semarang.</p><button type="button" class="btn btn-primary" data-action="reset-report-filters">Reset Filter</button></div>'
-          : '<section class="report-cards-grid">' + list.map(renderReportCard).join("") + "</section>")
+          ? '<div class="empty-box" style="padding:20px 12px;"><h2>Nihil Laporan</h2><p>Reset filter atau rentang hari.</p><button type="button" class="btn btn-primary" data-action="reset-report-filters">Reset</button></div>'
+          : list.map(renderHecatonCard).join("")) +
+        "</div>" +
+        "</aside>" +
+        '<div class="hecaton-map-tools">' +
+        '<div class="map-mode-toggle" style="position:static;" role="group" aria-label="Mode tampilan peta">' +
+        '<button type="button" class="mode-btn" data-report-map-layer="map" aria-pressed="' + (state.reportMapLayer === "map" ? "true" : "false") + '">Map</button>' +
+        '<button type="button" class="mode-btn" data-report-map-layer="satellite" aria-pressed="' + (state.reportMapLayer === "satellite" ? "true" : "false") + '">Satellite</button>' +
+        "</div>" +
+        '<div class="hecaton-tool-stack" aria-label="Kontrol peta">' +
+        '<button type="button" class="hecaton-tool-btn" data-hecaton-tool="zoom-in" title="Perbesar peta" aria-label="Perbesar peta">+</button>' +
+        '<button type="button" class="hecaton-tool-btn" data-hecaton-tool="zoom-out" title="Perkecil peta" aria-label="Perkecil peta">-</button>' +
+        '<button type="button" class="hecaton-tool-btn" data-hecaton-tool="halo" aria-pressed="' + (state.hecatonShowHalo ? "true" : "false") + '" title="Toggle halo kepadatan" aria-label="Toggle halo">&#9678;</button>' +
+        '<button type="button" class="hecaton-tool-btn" data-hecaton-tool="recenter" title="Pusatkan Semarang" aria-label="Pusatkan Semarang">&#8982;</button>' +
+        "</div>" +
+        "</div>" +
+        '<div class="hecaton-timeline-card" aria-label="Filter rentang waktu laporan">' +
+        '<div class="hecaton-tl-head">' +
+        '<div class="hecaton-tl-title">' +
+        "<strong>04/11/26 - 03/12/26</strong>" +
+        '<span class="tabular">' + list.length + " laporan tampil</span>" +
+        "</div>" +
+        '<div class="hecaton-period-pills" role="group" aria-label="Preset rentang waktu">' +
+        [
+          [1, "Hari ini"],
+          [7, "7 hari"],
+          [30, "30 hari"],
+          [90, "Semua"],
+        ]
+          .map(function (pr) {
+            return '<button type="button" class="hecaton-period-btn" data-hecaton-period="' + pr[0] + '" aria-pressed="' + (state.hecatonPeriodDays === pr[0] ? "true" : "false") + '">' + pr[1] + "</button>";
+          })
+          .join("") +
+        "</div>" +
+        "</div>" +
+        '<input id="hecaton-period-range" class="hecaton-tl-slider" type="range" min="1" max="90" value="' + state.hecatonPeriodDays + '" aria-label="Slider rentang hari laporan" />' +
+        '<div class="hecaton-tl-foot">' +
+        "<span>Rentang " + state.hecatonPeriodDays + " hari terakhir</span>" +
+        '<span class="code-stamp tabular">' + pctData + "% data tampil</span>" +
+        "</div>" +
+        "</div>" +
+        "</div>"
       );
     },
 
@@ -1314,38 +1490,115 @@
     },
 
     "voice/explore": function () {
+      var cats = [];
+      state.proposals.forEach(function (pr) {
+        if (cats.indexOf(pr.category) === -1) cats.push(pr.category);
+      });
+      var list = state.proposals.filter(function (pr) {
+        if (state.voiceCategory !== "all" && pr.category !== state.voiceCategory) return false;
+        if (state.voiceTag && (!pr.tags || pr.tags.indexOf(state.voiceTag) === -1)) return false;
+        return true;
+      });
+      if (state.voiceSort === "supports") {
+        list = list.slice().sort(function (a, b) {
+          return b.supports - a.supports;
+        });
+      } else if (state.voiceSort === "active") {
+        list = list.slice().sort(function (a, b) {
+          return b.supports + b.comments.length * 4 - (a.supports + a.comments.length * 4);
+        });
+      }
+      var picked = state.proposals.slice().sort(function (a, b) {
+        return b.supports - a.supports;
+      }).slice(0, 2);
+
       return (
         heroBlock(
-          "Explore Aspirations",
-          "Gagasan peningkatan ruang publik dan infrastruktur warga Kota Semarang.",
-          state.proposals.length + " Usulan Terbuka",
-          '<button type="button" class="btn btn-primary" data-go="voice/create">+ Create Proposal</button>'
+          "Aspirasi & Proposal Warga",
+          "Diskusi terbuka dan penggalangan dukungan gagasan pembangunan Kota Semarang ala musyawarah partisipatif.",
+          list.length + " Proposal Terbuka",
+          ""
         ) +
         bannerBlock() +
-        '<section class="report-list">' +
-        state.proposals
-          .map(function (p) {
-            return (
-              '<article class="report-item">' +
-              '<div class="report-badges">' +
-              '<span class="badge badge-info">' + esc(p.code) + "</span>" +
-              '<span class="badge badge-neutral">' + esc(p.category) + "</span>" +
-              '<span class="badge badge-success">' + esc(p.status) + "</span>" +
-              "</div>" +
-              "<h3>" + esc(p.title) + "</h3>" +
-              "<p>" + esc(p.solution) + "</p>" +
-              '<div class="report-foot">' +
-              "<span>" + esc(p.location) + " · Oleh " + esc(p.author) + "</span>" +
-              '<div class="row-actions">' +
-              '<button type="button" class="btn ' + (p.voted ? "btn-primary" : "btn-outline") + '" data-vote-proposal="' + esc(p.id) + '">Vote (' + p.supports + ")</button>" +
-              '<button type="button" class="btn btn-outline" data-open-discussion="' + esc(p.id) + '">Discussions (' + p.comments.length + ")</button>" +
-              "</div>" +
-              "</div>" +
-              "</article>"
-            );
+        '<div class="consul-layout">' +
+        '<div class="consul-main">' +
+        '<div class="consul-sort-row">' +
+        '<div class="underline-tabs" role="tablist" aria-label="Urutkan proposal warga">' +
+        [
+          ["active", "Paling Aktif"],
+          ["supports", "Dukungan Tertinggi"],
+          ["newest", "Terbaru"],
+        ]
+          .map(function (s) {
+            return '<button type="button" class="utab-btn" role="tab" data-voice-sort="' + s[0] + '" aria-selected="' + (state.voiceSort === s[0] ? "true" : "false") + '">' + s[1] + "</button>";
           })
           .join("") +
-        "</section>"
+        "</div>" +
+        (state.voiceCategory !== "all" || state.voiceTag
+          ? '<button type="button" class="inline-action-btn" data-voice-cat="all">Reset Filter (' + esc(state.voiceCategory !== "all" ? state.voiceCategory : "#" + state.voiceTag) + ")</button>"
+          : "") +
+        "</div>" +
+        (list.length === 0
+          ? '<div class="empty-box"><h2>Tidak ada proposal yang cocok</h2><p>Reset kategori atau tag untuk melihat semua proposal.</p><button type="button" class="btn btn-primary" data-voice-cat="all">Semua Kategori</button></div>'
+          : '<div class="consul-cards-stack">' +
+            list
+              .map(function (p) {
+                var target = p.targetSupports || 40;
+                var pct = Math.min(100, Math.round((p.supports / target) * 100));
+                return (
+                  '<article class="consul-card">' +
+                  '<div class="consul-thumb" style="background:' + esc(p.thumbBg || "#eff6ff") + ';">' +
+                  '<div style="width:42px;height:42px;border-radius:8px;background:#fff;border:1px solid var(--border);display:grid;place-items:center;color:var(--primary);">' + iconSvg(p.thumbIcon || "megaphone") + "</div>" +
+                  '<span class="consul-sdg" style="background:' + esc(p.sdgColor || "#1d4ed8") + ';">' + esc(p.sdgCode || "SDG 11") + "</span>" +
+                  "</div>" +
+                  '<div class="consul-body">' +
+                  "<h3>" + esc(p.title) + "</h3>" +
+                  '<div class="consul-meta tabular">' + p.comments.length + " komentar &middot; " + esc(p.date) + " &middot; " + esc(p.author) + "</div>" +
+                  "<p>" + esc(p.solution) + "</p>" +
+                  '<div class="consul-tags">' +
+                  (p.tags || [])
+                    .map(function (tg) {
+                      return '<button type="button" class="consul-tag-btn" data-voice-tag="' + esc(tg) + '" aria-pressed="' + (state.voiceTag === tg ? "true" : "false") + '">' + esc(tg) + "</button>";
+                    })
+                    .join("") +
+                  "</div>" +
+                  "</div>" +
+                  '<div class="consul-support-col">' +
+                  '<div class="consul-bar-track" aria-hidden="true"><div class="consul-bar-fill" style="width:' + pct + '%;"></div></div>' +
+                  '<div class="consul-bar-pct tabular">' + pct + "% / 100%</div>" +
+                  '<div class="consul-support-num tabular">' + p.supports + " dukungan</div>" +
+                  '<div class="consul-support-need tabular">' + target + " target kuorum</div>" +
+                  '<button type="button" class="btn ' + (p.voted ? "btn-outline" : "btn-primary") + '" style="width:100%;" data-vote-proposal="' + esc(p.id) + '">' + (p.voted ? "Didukung" : "Dukung") + "</button>" +
+                  '<button type="button" class="inline-action-btn" data-open-discussion="' + esc(p.id) + '">Diskusi (' + p.comments.length + ")</button>" +
+                  "</div>" +
+                  "</article>"
+                );
+              })
+              .join("") +
+            "</div>") +
+        "</div>" +
+        '<aside class="consul-aside" aria-label="Aksi dan filter kategori proposal">' +
+        '<button type="button" class="btn btn-primary" style="width:100%;min-height:42px;" data-go="voice/create">Buat Proposal</button>' +
+        '<div class="consul-aside-box">' +
+        "<h2>Proposal Terpilih</h2>" +
+        picked
+          .map(function (pk) {
+            return '<button type="button" class="inline-action-btn" style="justify-content:flex-start;text-align:left;padding:4px 0;" data-open-discussion="' + esc(pk.id) + '">' + esc(pk.title) + "</button>";
+          })
+          .join("") +
+        "</div>" +
+        '<div class="consul-aside-box">' +
+        "<h2>Kategori</h2>" +
+        '<div class="consul-cat-cloud">' +
+        cats
+          .map(function (c) {
+            return '<button type="button" class="consul-cat-chip" data-voice-cat="' + esc(c) + '" aria-pressed="' + (state.voiceCategory === c ? "true" : "false") + '">' + esc(c) + "</button>";
+          })
+          .join("") +
+        "</div>" +
+        "</div>" +
+        "</aside>" +
+        "</div>"
       );
     },
 
@@ -1393,39 +1646,46 @@
     },
 
     "voice/voting": function () {
-      var totalVotes = state.proposals.reduce(function (sum, p) {
-        return sum + p.supports;
-      }, 0) || 1;
       var sorted = state.proposals.slice().sort(function (a, b) {
         return b.supports - a.supports;
       });
+      var totalVotes = state.proposals.reduce(function (sum, p) {
+        return sum + p.supports;
+      }, 0) || 1;
       return (
         heroBlock(
-          "Voting Aspirasi Warga",
-          "Peringkat dukungan warga secara real-time untuk menentukan prioritas pembahasan musyawarah.",
-          totalVotes + " Total Suara",
-          '<button type="button" class="btn btn-primary" data-go="voice/create">+ Create Proposal</button>'
+          "Voting & Kuorum Aspirasi",
+          "Peringkat dukungan warga secara real-time menuju target kuorum pembahasan musyawarah Kota Semarang.",
+          totalVotes + " Total Dukungan",
+          '<button type="button" class="btn btn-primary" data-go="voice/create">Buat Proposal</button>'
         ) +
-        '<section class="card-panel">' +
-        '<div class="bar-list">' +
+        '<div class="consul-cards-stack">' +
         sorted
           .map(function (p, idx) {
-            var pct = Math.round((p.supports / totalVotes) * 100);
+            var target = p.targetSupports || 40;
+            var pct = Math.min(100, Math.round((p.supports / target) * 100));
             return (
-              '<div class="bar-row">' +
-              '<div class="bar-meta">' +
-              "<span>#" + (idx + 1) + " · " + esc(p.title) + " (" + esc(p.category) + ")</span>" +
-              '<span class="tabular">' + p.supports + " suara (" + pct + "%)</span>" +
+              '<article class="consul-card">' +
+              '<div class="consul-thumb" style="background:' + esc(p.thumbBg || "#eff6ff") + ';">' +
+              '<span class="code-stamp tabular">#' + (idx + 1) + "</span>" +
+              '<span class="consul-sdg" style="background:' + esc(p.sdgColor || "#1d4ed8") + ';">' + esc(p.sdgCode || "SDG 11") + "</span>" +
               "</div>" +
-              '<div class="progress-track"><div class="progress-fill" style="width:' + pct + '%;"></div></div>' +
-              '<div style="display:flex;justify-content:flex-end;margin-top:4px;">' +
-              '<button type="button" class="btn ' + (p.voted ? "btn-primary" : "btn-outline") + '" data-vote-proposal="' + esc(p.id) + '">' + (p.voted ? "Suara Tercatat" : "Beri Dukungan") + "</button>" +
+              '<div class="consul-body">' +
+              "<h3>" + esc(p.title) + "</h3>" +
+              '<div class="consul-meta tabular">' + esc(p.category) + " &middot; " + esc(p.location) + "</div>" +
+              "<p>" + esc(p.solution) + "</p>" +
               "</div>" +
-              "</div>"
+              '<div class="consul-support-col">' +
+              '<div class="consul-bar-track" aria-hidden="true"><div class="consul-bar-fill" style="width:' + pct + '%;"></div></div>' +
+              '<div class="consul-bar-pct tabular">' + pct + "% kuorum</div>" +
+              '<div class="consul-support-num tabular">' + p.supports + " / " + target + " dukungan</div>" +
+              '<button type="button" class="btn ' + (p.voted ? "btn-outline" : "btn-primary") + '" style="width:100%;" data-vote-proposal="' + esc(p.id) + '">' + (p.voted ? "Suara Tercatat" : "Beri Dukungan") + "</button>" +
+              "</div>" +
+              "</article>"
             );
           })
           .join("") +
-        "</div></section>"
+        "</div>"
       );
     },
 
@@ -2001,14 +2261,15 @@
       if (state.route === "explore/map") {
         mountPublicMonitoringMap();
       } else if (state.route === "report/explore") {
-        mountReportOverviewMap("report-explore-map", filteredReports(), state.reportMapLayer);
+        mountReportOverviewMap("report-explore-map", filteredReports(), state.reportMapLayer, true);
       } else if (state.route === "report/mine") {
         mountReportOverviewMap(
           "report-mine-map",
           state.reports.filter(function (r) {
             return r.mine;
           }),
-          state.reportMapLayer
+          state.reportMapLayer,
+          false
         );
       } else if (state.route === "report/create") {
         mountSingleLeafletMap("report-picker-map", state.pickerLat, state.pickerLng, state.pickerLayer, true);
@@ -2258,8 +2519,13 @@
         state.reportStatusFilter = "all";
         state.reportDistrictFilter = "all";
         state.reportCategoryFilter = "all";
+        state.hecatonTab = "all";
+        state.hecatonPeriodDays = 90;
         state.searchQuery = "";
         if (globalSearchInput) globalSearchInput.value = "";
+        renderCurrentView();
+      } else if (act === "toggle-hecaton-filters") {
+        state.hecatonFiltersOpen = !state.hecatonFiltersOpen;
         renderCurrentView();
       } else if (act === "mark-all-read") {
         state.notifications.forEach(function (n) {
@@ -2287,7 +2553,7 @@
           card.classList.toggle("is-selected", card.getAttribute("data-report-card") === frep.id);
         });
         if (activeMap) {
-          activeMap.flyTo([frep.lat, frep.lng], 15, { duration: 0.45 });
+          activeMap.setView([frep.lat, frep.lng], 15, { animate: false });
           var fmarker = reportMarkersById[frep.id];
           if (fmarker) fmarker.openPopup();
           var mapContainer = activeMap.getContainer();
@@ -2313,6 +2579,59 @@
           attribution: state.reportMapLayer === "satellite" ? "Esri World Imagery" : "&copy; OpenStreetMap",
         }).addTo(activeMap);
       }
+      return;
+    }
+
+    var hecTab = target.closest("[data-hecaton-tab]");
+    if (hecTab) {
+      state.hecatonTab = hecTab.getAttribute("data-hecaton-tab");
+      renderCurrentView();
+      return;
+    }
+
+    var hecPer = target.closest("[data-hecaton-period]");
+    if (hecPer) {
+      state.hecatonPeriodDays = Number(hecPer.getAttribute("data-hecaton-period")) || 30;
+      renderCurrentView();
+      return;
+    }
+
+    var hecTool = target.closest("[data-hecaton-tool]");
+    if (hecTool) {
+      var ht = hecTool.getAttribute("data-hecaton-tool");
+      if (ht === "zoom-in" && activeMap) activeMap.zoomIn();
+      else if (ht === "zoom-out" && activeMap) activeMap.zoomOut();
+      else if (ht === "halo") {
+        state.hecatonShowHalo = !state.hecatonShowHalo;
+        hecTool.setAttribute("aria-pressed", state.hecatonShowHalo ? "true" : "false");
+        drawHecatonHalo(filteredReports());
+      } else if (ht === "recenter" && activeMap) {
+        activeMap.flyTo([-7.015, 110.422], 12);
+      }
+      return;
+    }
+
+    var vSort = target.closest("[data-voice-sort]");
+    if (vSort) {
+      state.voiceSort = vSort.getAttribute("data-voice-sort");
+      renderCurrentView();
+      return;
+    }
+
+    var vCat = target.closest("[data-voice-cat]");
+    if (vCat) {
+      var pickedCat = vCat.getAttribute("data-voice-cat");
+      state.voiceCategory = pickedCat === "all" ? "all" : state.voiceCategory === pickedCat ? "all" : pickedCat;
+      if (pickedCat === "all") state.voiceTag = "";
+      renderCurrentView();
+      return;
+    }
+
+    var vTag = target.closest("[data-voice-tag]");
+    if (vTag) {
+      var tg = vTag.getAttribute("data-voice-tag");
+      state.voiceTag = state.voiceTag === tg ? "" : tg;
+      renderCurrentView();
       return;
     }
 
@@ -2588,6 +2907,12 @@
       return;
     }
 
+    if (t.id === "hecaton-period-range") {
+      state.hecatonPeriodDays = Number(t.value) || 30;
+      renderCurrentView();
+      return;
+    }
+
     if (t.id === "impact-range") {
       state.compareSplit = Number(t.value);
       var stage = document.getElementById("compare-stage");
@@ -2728,6 +3053,7 @@
         voted: true,
         mine: true,
         date: "Hari ini",
+        daysAgo: 0,
         timeLabel: "03/12/2026 Baru saja",
         actionability: urg === "Kritis" ? "Kewenangan Instansi" : "Aksi Komunitas",
         description: String(fd.get("description")),
@@ -2772,7 +3098,13 @@
         date: "Hari ini",
         status: "Terbuka",
         supports: 1,
+        targetSupports: 30,
         voted: true,
+        tags: ["usulan-warga"],
+        sdgCode: "SDG 11",
+        sdgColor: "#fd9d24",
+        thumbBg: "#eff6ff",
+        thumbIcon: "megaphone",
         solution: String(fd.get("solution")),
         comments: [],
       });

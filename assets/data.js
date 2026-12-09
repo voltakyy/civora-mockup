@@ -399,6 +399,7 @@
         voted: false,
         mine: true,
         date: "2 Des 2026",
+        daysAgo: 1,
         timeLabel: "02/12/2026 19:40",
         actionability: "Kewenangan Instansi",
         description:
@@ -435,6 +436,7 @@
         voted: true,
         mine: true,
         date: "2 Des 2026",
+        daysAgo: 4,
         timeLabel: "02/12/2026 16:15",
         actionability: "Aksi Komunitas",
         description:
@@ -470,6 +472,7 @@
         voted: false,
         mine: false,
         date: "2 Des 2026",
+        daysAgo: 2,
         timeLabel: "02/12/2026 09:15",
         actionability: "Aksi Komunitas",
         description:
@@ -502,6 +505,7 @@
         voted: false,
         mine: false,
         date: "1 Des 2026",
+        daysAgo: 6,
         timeLabel: "01/12/2026 14:20",
         actionability: "Kolaborasi Hybrid",
         description:
@@ -533,6 +537,7 @@
         voted: false,
         mine: true,
         date: "3 Des 2026",
+        daysAgo: 0,
         timeLabel: "03/12/2026 09:10",
         actionability: "Kewenangan Instansi",
         description:
@@ -564,6 +569,7 @@
         voted: false,
         mine: false,
         date: "3 Des 2026",
+        daysAgo: 0,
         timeLabel: "03/12/2026 11:05",
         actionability: "Kewenangan Instansi",
         description:
@@ -595,6 +601,7 @@
         voted: false,
         mine: false,
         date: "2 Des 2026",
+        daysAgo: 3,
         timeLabel: "02/12/2026 13:47",
         actionability: "Kewenangan Instansi",
         description:
@@ -626,6 +633,7 @@
         voted: false,
         mine: false,
         date: "1 Des 2026",
+        daysAgo: 12,
         timeLabel: "01/12/2026 10:15",
         actionability: "Kewenangan Instansi",
         description:
@@ -657,6 +665,7 @@
         voted: false,
         mine: false,
         date: "2 Des 2026",
+        daysAgo: 5,
         timeLabel: "02/12/2026 15:20",
         actionability: "Kewenangan Instansi",
         description:
@@ -688,6 +697,7 @@
         voted: false,
         mine: false,
         date: "1 Des 2026",
+        daysAgo: 15,
         timeLabel: "01/12/2026 13:02",
         actionability: "Kolaborasi Hybrid",
         description:
@@ -719,6 +729,7 @@
         voted: false,
         mine: false,
         date: "30 Nov 2026",
+        daysAgo: 22,
         timeLabel: "30/11/2026 16:40",
         actionability: "Aksi Komunitas",
         description:
@@ -750,6 +761,7 @@
         voted: false,
         mine: false,
         date: "2 Des 2026",
+        daysAgo: 19,
         timeLabel: "02/12/2026 20:10",
         actionability: "Kewenangan Instansi",
         description:
@@ -850,7 +862,13 @@
         date: "2 Des 2026",
         status: "Dalam Tinjauan Mitra",
         supports: 34,
+        targetSupports: 40,
         voted: true,
+        tags: ["lingkungan", "resapan-hujan", "tembalang"],
+        sdgCode: "SDG 13",
+        sdgColor: "#3f7e44",
+        thumbBg: "#ecfdf5",
+        thumbIcon: "leaf",
         solution:
           "Penanaman pohon peneduh bertajuk sempit di sepanjang koridor kos mahasiswa dilengkapi 12 titik biopori penyerap limpasan hujan.",
         comments: [
@@ -876,7 +894,13 @@
         date: "1 Des 2026",
         status: "Terbuka",
         supports: 21,
+        targetSupports: 30,
         voted: false,
+        tags: ["keselamatan", "pandanaran", "marka"],
+        sdgCode: "SDG 11",
+        sdgColor: "#fd9d24",
+        thumbBg: "#fffbeb",
+        thumbIcon: "shield",
         solution:
           "Pengecatan ulang zebra cross reflektif dan lampu peringatan kuning berkedip menjelang area penyeberangan pejalan kaki.",
         comments: [
@@ -897,9 +921,63 @@
         date: "30 Nov 2026",
         status: "Terbuka",
         supports: 16,
+        targetSupports: 25,
         voted: false,
+        tags: ["komposter", "pasar-rasamala", "banyumanik"],
+        sdgCode: "SDG 12",
+        sdgColor: "#bf8b2e",
+        thumbBg: "#fefce8",
+        thumbIcon: "drain",
         solution:
           "Penempatan 4 unit komposter tertutup khusus limbah sayur pasar guna menekan volume angkut harian ke TPA Jatibarang.",
+        comments: [],
+      },
+      {
+        id: "prop-4",
+        code: "#04 Prioritas Inklusi",
+        category: "Mobilitas & Difabel",
+        title: "Jalur Sepeda & Trotoar Ramah Difabel Koridor Simpang Lima - Tugu Muda",
+        location: "Koridor Jl. Pandanaran & Pemuda, Semarang Tengah",
+        author: "Anisa Kusuma",
+        date: "3 Des 2026",
+        status: "Proposal Terpilih",
+        supports: 42,
+        targetSupports: 50,
+        voted: false,
+        tags: ["mobilitas", "difabel", "simpang-lima"],
+        sdgCode: "SDG 11",
+        sdgColor: "#fd9d24",
+        thumbBg: "#eff6ff",
+        thumbIcon: "car",
+        solution:
+          "Perbaikan ubin pemandu tunanetra (guiding block), kelandaian ram sudut persimpangan, dan pemisahan jalur sepeda aman di jalan protokol.",
+        comments: [
+          {
+            author: "Forum Pejalan Kaki Pandanaran",
+            official: false,
+            text: "Ramp sudut pertigaan Mugassari perlu diprioritaskan lebih dulu sebelum musim hujan puncak.",
+          },
+        ],
+      },
+      {
+        id: "prop-5",
+        code: "#05 Inisiatif Wilayah",
+        category: "Literasi & Digital",
+        title: "Akses Wi-Fi Publik & Pojok Baca Balai RW Pedurungan",
+        location: "Balai RW 09 Tlogosari Kulon, Pedurungan",
+        author: "Budi Santoso",
+        date: "4 Des 2026",
+        status: "Terbuka",
+        supports: 28,
+        targetSupports: 30,
+        voted: false,
+        tags: ["literasi", "digital", "pedurungan"],
+        sdgCode: "SDG 4",
+        sdgColor: "#c5192d",
+        thumbBg: "#fef2f2",
+        thumbIcon: "school",
+        solution:
+          "Penyediaan titik akses internet gratis jam belajar sore beserta rak koleksi buku bacaan anak dan pelatihan literasi digital lansia.",
         comments: [],
       },
     ],
