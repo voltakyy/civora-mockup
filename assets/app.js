@@ -1560,15 +1560,28 @@
       return true;
     });
 
-    const catTint = (catId) => {
-      const map = {
-        jalan: "#F3F5F8",
-        drainase: "#EEF4F8",
-        pju: "#FBF5EC",
-        lingkungan: "#EDF6F4",
-        fasum: "#F4F3F7",
+    const getCoverImg = (r) => {
+      if (r.afterPhoto) return r.afterPhoto;
+      if (r.beforePhoto) return r.beforePhoto;
+      const byId = {
+        "CVR-001": "assets/img/impact-after.jpg",
+        "CVR-002": "assets/img/report-pju.jpg",
+        "CVR-003": "assets/img/prop-mobility.jpg",
+        "CVR-004": "assets/img/impact-before.jpg",
+        "CVR-005": "assets/img/prop-community.jpg",
+        "CVR-006": "assets/img/prop-green.jpg",
+        "CVR-007": "assets/img/prop-mobility.jpg",
+        "CVR-008": "assets/img/svc-admin.jpg",
       };
-      return map[catId] || "#F5F6F7";
+      if (byId[r.id]) return byId[r.id];
+      const byCat = {
+        jalan: "assets/img/prop-mobility.jpg",
+        drainase: "assets/img/impact-before.jpg",
+        pju: "assets/img/report-pju.jpg",
+        lingkungan: "assets/img/prop-green.jpg",
+        fasum: "assets/img/prop-community.jpg",
+      };
+      return byCat[r.category] || "assets/img/prop-community.jpg";
     };
 
     const statusChoices = [
@@ -1695,14 +1708,15 @@
                     const urgLabel = r.urgency === "kritis" ? "Kritis" : r.urgency === "tinggi" ? "Tinggi" : "Normal";
                     return `
                       <a href="#laporan/${esc(r.id)}" class="dash-card">
-                        <div class="dash-card-top" style="background:${catTint(r.category)};">
-                          <div class="dash-card-top-row">
-                            <span class="dash-card-idx">${num}</span>
-                            <span class="dash-card-urg ${r.urgency === "kritis" ? "is-kritis" : ""}">${urgLabel}</span>
+                        <div class="dash-card-media">
+                          <img src="${esc(getCoverImg(r))}" alt="Dokumentasi ${esc(r.title)}" width="360" height="202" loading="lazy" />
+                          <div class="dash-card-overlay-top">
+                            <span class="dash-card-chip">${num}</span>
+                            <span class="dash-card-chip ${r.urgency === "kritis" ? "is-kritis" : "is-light"}">${urgLabel}</span>
                           </div>
-                          <div class="dash-card-top-row">
-                            <span class="dossier-code">${esc(r.id)}</span>
-                            <span style="color:${getCategoryColor(r.category)};" aria-hidden="true">${getCategoryIcon(r.category, 18)}</span>
+                          <div class="dash-card-overlay-bot">
+                            <span class="dash-card-chip is-light">${esc(r.id)}</span>
+                            <span class="dash-card-chip is-light" style="color:${getCategoryColor(r.category)};" aria-hidden="true">${getCategoryIcon(r.category, 14)}</span>
                           </div>
                         </div>
                         <div class="dash-card-body">
