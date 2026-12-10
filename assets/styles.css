@@ -903,3 +903,239 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
   .sticky-col { position: sticky; top: calc(var(--topbar-h) + 20px); }
   .grid-cards-3 { grid-template-columns: repeat(3, 1fr); }
 }
+
+/* ---------- Editorial Banners, Varied Card Shapes & Illustrations ---------- */
+.editorial-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  padding: var(--s-5);
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: var(--s-5);
+  align-items: center;
+  margin-bottom: var(--s-5);
+  box-shadow: var(--shadow-sm);
+}
+.editorial-banner-art {
+  border-radius: 14px 14px 14px 4px;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  aspect-ratio: 16 / 9;
+  background: var(--surface-subtle);
+}
+.editorial-banner-art img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.section-kicker {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 0.72rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: var(--teal-700);
+  margin-bottom: 6px;
+}
+
+/* Tipe B: Featured Horizontal Media Card (Formulir Digital) */
+.svc-card-digital {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-top: 3px solid var(--teal-600);
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.svc-card-digital:hover {
+  border-color: var(--teal-600);
+  box-shadow: var(--shadow-md);
+}
+.svc-card-media {
+  position: relative;
+  aspect-ratio: 16 / 10;
+  background: var(--surface-subtle);
+  overflow: hidden;
+}
+.svc-card-media img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.svc-card-body {
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+/* Tipe A: Ticket / Directory Card (Katalog & Loket) */
+.svc-card-loket {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--navy-700);
+  border-radius: 6px 14px 14px 6px;
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 12px;
+  transition: border-color var(--dur-fast) var(--ease), box-shadow var(--dur-fast) var(--ease);
+}
+.svc-card-loket:hover {
+  border-color: var(--navy-700);
+  box-shadow: var(--shadow-sm);
+}
+.svc-loket-top {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+.svc-loket-thumb {
+  width: 84px;
+  height: 64px;
+  border-radius: 10px 10px 4px 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+}
+.svc-loket-thumb img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+.svc-ticket-foot {
+  border-top: 1px dashed var(--border);
+  padding-top: 12px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+
+/* Musyawarah Familiar Thread Card (Left Rail + Content) */
+.thread-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  overflow: hidden;
+  display: grid;
+  grid-template-columns: 1fr;
+  transition: border-color var(--dur-fast) var(--ease);
+}
+.thread-card:hover { border-color: var(--navy-700); }
+.thread-rail {
+  background: var(--surface-subtle);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 10px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.thread-count-box {
+  display: inline-flex;
+  align-items: baseline;
+  gap: 5px;
+  color: var(--navy-700);
+}
+.thread-count-num { font-size: 1.15rem; font-weight: 800; line-height: 1; }
+.thread-count-lbl { font-size: 0.72rem; font-weight: 600; color: var(--ink-500); }
+.thread-body {
+  padding: var(--s-4);
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.thread-main-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+}
+.thread-thumb {
+  width: 78px;
+  height: 78px;
+  border-radius: 10px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+}
+.thread-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Map Card Row with Category Accent & Thumbnail */
+.report-card-accent { border-left-width: 4px; border-radius: 6px 10px 10px 6px; }
+.report-card-body {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 10px;
+}
+.report-thumb {
+  width: 52px;
+  height: 52px;
+  border-radius: 8px;
+  overflow: hidden;
+  flex-shrink: 0;
+  border: 1px solid var(--border-subtle);
+  background: var(--surface-subtle);
+}
+.report-thumb img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+/* Account Navy Profile Banner */
+.profile-banner {
+  background: var(--navy-700);
+  color: #fff;
+  border-radius: 16px;
+  padding: var(--s-5);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--s-4);
+  margin-bottom: var(--s-4);
+}
+.profile-banner h1, .profile-banner h2 { color: #fff; }
+.profile-banner p { color: rgba(255, 255, 255, 0.84); font-size: var(--text-sm); margin-top: 4px; max-width: 600px; }
+.profile-avatar-lg {
+  width: 52px;
+  height: 52px;
+  border-radius: 14px;
+  background: var(--orange-500);
+  color: var(--navy-900);
+  font-size: 1.25rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  flex-shrink: 0;
+}
+
+@media (min-width: 768px) {
+  .editorial-banner { grid-template-columns: 1.25fr 0.75fr; padding: var(--s-6); }
+  .svc-card-digital { grid-template-columns: 210px 1fr; }
+  .svc-card-media { aspect-ratio: auto; height: 100%; min-height: 185px; }
+  .thread-card { grid-template-columns: 112px 1fr; }
+  .thread-rail {
+    border-bottom: 0;
+    border-right: 1px solid var(--border-subtle);
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: var(--s-4) 10px;
+  }
+  .thread-count-box { flex-direction: column; align-items: center; gap: 2px; }
+  .thread-count-num { font-size: 1.45rem; }
+}

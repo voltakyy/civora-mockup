@@ -120,6 +120,11 @@
       .replace(/'/g, "&#39;");
   }
 
+  function getCategoryColor(catId) {
+    const found = DATA.CATEGORIES.find((c) => c.id === catId);
+    return found ? found.color : "#475569";
+  }
+
   function getCategoryLabel(catId) {
     const found = DATA.CATEGORIES.find((c) => c.id === catId);
     return found ? found.label : catId;
@@ -1109,7 +1114,7 @@
                   : filtered
                       .map(
                         (r) => `
-                        <article class="report-card ${ui.selectedReportId === r.id ? "is-selected" : ""}" data-report-id="${esc(r.id)}">
+                        <article class="report-card report-card-accent ${ui.selectedReportId === r.id ? "is-selected" : ""}" style="border-left-color:${getCategoryColor(r.category)};" data-report-id="${esc(r.id)}">
                           <div class="report-card-top">
                             <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
                               ${renderStatusBadge(r.status)}
@@ -1117,7 +1122,10 @@
                             </div>
                             <span class="tag-subtle tabular">${esc(r.id)}</span>
                           </div>
-                          <h3 class="report-card-title">${esc(r.title)}</h3>
+                          <div class="report-card-body">
+                            <h3 class="report-card-title">${esc(r.title)}</h3>
+                            ${r.beforePhoto ? `<div class="report-thumb"><img src="${esc(r.afterPhoto || r.beforePhoto)}" alt="" loading="lazy" /></div>` : ""}
+                          </div>
                           <div class="report-card-meta">
                             <span>${esc(r.district)} &middot; ${esc(getCategoryLabel(r.category))}</span>
                             <a href="#laporan/${esc(r.id)}" class="btn btn-ghost btn-sm" style="min-height:30px; padding:0 6px; color:var(--navy-700); font-weight:700;">Detail &rarr;</a>
@@ -1794,48 +1802,117 @@
       if (q && !`${s.title} ${s.category} ${s.summary} ${s.agency}`.toLowerCase().includes(q)) return false;
       return true;
     });
+    const digitalList = list.filter((s) => s.type === "formulir_digital");
+    const loketList = list.filter((s) => s.type === "katalog_loket");
 
     main.innerHTML = `
       <div class="container">
-        <div class="page-head">
+        <section class="editorial-banner" aria-label="Pengantar Layanan Harian">
           <div>
-            <h1>Layanan Harian Satu Pintu</h1>
-            <p>Fase awal mencakup katalog syarat dan lokasi loket resmi, serta formulir digital dengan pelacakan untuk dinas yang sudah siap.</p>
+            <span class="section-kicker">Portal Satu Pintu &middot; Kota Semarang</span>
+            <h1 style="margin-bottom:8px;">Layanan Harian Warga</h1>
+            <p style="margin-bottom:16px;">Akses formulir digital dengan nomor lacak untuk dinas yang sudah siap, serta katalog syarat dan lokasi loket resmi tanpa perlu mencari situs terpisah.</p>
+            <div style="display:flex; flex-wrap:wrap; gap:10px; align-items:center;">
+              <input type="search" class="input" id="svc-search" style="max-width:300px;" placeholder="Cari layanan harian..." value="${esc(ui.serviceFilters.q)}" aria-label="Cari layanan harian" />
+              <a href="#akun" class="btn btn-outline">Lacak Pengajuan Saya</a>
+            </div>
           </div>
-          <a href="#akun" class="btn btn-outline btn-sm">Lacak Pengajuan Saya</a>
+          <div class="editorial-banner-art">
+            <img src="assets/img/svc-hero.jpg" alt="Ilustrasi layanan publik Kota Semarang" />
+          </div>
+        </section>
+
+        <div class="chip-group" style="margin-bottom:22px;">
+          <button type="button" class="chip-btn ${ui.serviceFilters.type === "all" ? "is-active" : ""}" data-stype="all">Semua Layanan (${DATA.SERVICES.length})</button>
+          <button type="button" class="chip-btn ${ui.serviceFilters.type === "formulir_digital" ? "is-active" : ""}" data-stype="formulir_digital">Formulir Digital</button>
+          <button type="button" class="chip-btn ${ui.serviceFilters.type === "katalog_loket" ? "is-active" : ""}" data-stype="katalog_loket">Katalog &amp; Loket</button>
         </div>
 
-        <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
-          <input type="search" class="input" id="svc-search" style="max-width:340px;" placeholder="Cari layanan harian..." value="${esc(ui.serviceFilters.q)}" aria-label="Cari layanan harian" />
-          <div class="chip-group">
-            <button type="button" class="chip-btn ${ui.serviceFilters.type === "all" ? "is-active" : ""}" data-stype="all">Semua</button>
-            <button type="button" class="chip-btn ${ui.serviceFilters.type === "formulir_digital" ? "is-active" : ""}" data-stype="formulir_digital">Formulir Digital</button>
-            <button type="button" class="chip-btn ${ui.serviceFilters.type === "katalog_loket" ? "is-active" : ""}" data-stype="katalog_loket">Katalog &amp; Loket</button>
-          </div>
-        </div>
+        ${
+          list.length === 0
+            ? `<div class="empty-state"><h3>Layanan tidak ditemukan</h3><p>Coba kata kunci lain atau tampilkan semua kategori layanan.</p></div>`
+            : `
+              ${
+                digitalList.length > 0
+                  ? `
+                    <div style="margin-bottom:28px;">
+                      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+                        <h2 style="font-size:1.1rem;">Pengajuan Daring &amp; Pelacakan</h2>
+                        <span class="tag-subtle">Langsung diajukan dari akun CIVORA</span>
+                      </div>
+                      <div class="grid-cards">
+                        ${digitalList
+                          .map(
+                            (s) => `
+                            <article class="svc-card-digital">
+                              <div class="svc-card-media">
+                                <img src="${esc(s.illustration || "assets/img/svc-admin.jpg")}" alt="${esc(s.title)}" loading="lazy" />
+                              </div>
+                              <div class="svc-card-body">
+                                <div>
+                                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                                    <span class="badge badge-tuntas">${esc(s.typeLabel)}</span>
+                                    <span class="tag-subtle">${esc(s.agency)}</span>
+                                  </div>
+                                  <h3 style="font-size:1.02rem; margin-bottom:6px; line-height:1.35;">${esc(s.title)}</h3>
+                                  <p style="font-size:0.86rem;">${esc(s.summary)}</p>
+                                </div>
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid var(--border-subtle); padding-top:10px;">
+                                  <span class="tag-subtle">${esc(s.sla)}</span>
+                                  <a href="#layanan/${esc(s.slug)}" class="btn btn-primary btn-sm">Ajukan Daring &rarr;</a>
+                                </div>
+                              </div>
+                            </article>
+                          `
+                          )
+                          .join("")}
+                      </div>
+                    </div>
+                  `
+                  : ""
+              }
 
-        <div class="grid-cards">
-          ${list
-            .map(
-              (s) => `
-              <article class="card" style="display:flex; flex-direction:column; justify-content:space-between; gap:12px;">
-                <div>
-                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
-                    <span class="badge ${s.type === "formulir_digital" ? "badge-tuntas" : "badge-diverifikasi"}">${esc(s.typeLabel)}</span>
-                    <span class="tag-subtle">${esc(s.agency)}</span>
-                  </div>
-                  <h2 style="font-size:1.05rem; margin-bottom:6px;">${esc(s.title)}</h2>
-                  <p style="font-size:0.875rem;">${esc(s.summary)}</p>
-                </div>
-                <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid var(--border-subtle); padding-top:12px;">
-                  <span class="tag-subtle">${esc(s.sla)}</span>
-                  <a href="#layanan/${esc(s.slug)}" class="btn btn-primary btn-sm">${s.type === "formulir_digital" ? "Ajukan Daring" : "Lihat Syarat & Loket"}</a>
-                </div>
-              </article>
+              ${
+                loketList.length > 0
+                  ? `
+                    <div>
+                      <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+                        <h2 style="font-size:1.1rem;">Katalog Syarat &amp; Loket Resmi</h2>
+                        <span class="tag-subtle">Panduan dokumen dan titik peta loket</span>
+                      </div>
+                      <div class="grid-cards">
+                        ${loketList
+                          .map(
+                            (s) => `
+                            <article class="svc-card-loket">
+                              <div class="svc-loket-top">
+                                <div>
+                                  <div style="display:flex; align-items:center; gap:8px; margin-bottom:8px; flex-wrap:wrap;">
+                                    <span class="badge badge-diverifikasi">${esc(s.typeLabel)}</span>
+                                    <span class="tag-subtle">${esc(s.agency)}</span>
+                                  </div>
+                                  <h3 style="font-size:1.02rem; margin-bottom:6px; line-height:1.35;">${esc(s.title)}</h3>
+                                  <p style="font-size:0.86rem;">${esc(s.summary)}</p>
+                                </div>
+                                <div class="svc-loket-thumb">
+                                  <img src="${esc(s.illustration || "assets/img/svc-health.jpg")}" alt="" loading="lazy" />
+                                </div>
+                              </div>
+                              <div class="svc-ticket-foot">
+                                <span class="tag-subtle" style="max-width:240px; white-space:nowrap; overflow:hidden; text-overflow:ellipsis;">${esc(s.loketAddress)}</span>
+                                <a href="#layanan/${esc(s.slug)}" class="btn btn-outline btn-sm">Lihat Syarat &amp; Peta</a>
+                              </div>
+                            </article>
+                          `
+                          )
+                          .join("")}
+                      </div>
+                    </div>
+                  `
+                  : ""
+              }
             `
-            )
-            .join("")}
-        </div>
+        }
       </div>
     `;
 
@@ -1866,23 +1943,26 @@
 
         <div class="grid-12">
           <div class="col-7" style="display:flex; flex-direction:column; gap:18px;">
-            <article class="card">
-              <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
-                <span class="badge ${s.type === "formulir_digital" ? "badge-tuntas" : "badge-diverifikasi"}">${esc(s.typeLabel)}</span>
-                <span class="tag-subtle">${esc(s.agency)}</span>
-              </div>
-              <h1 style="font-size:1.4rem; margin-bottom:10px;">${esc(s.title)}</h1>
-              <p style="margin-bottom:16px;">${esc(s.summary)}</p>
+            <article class="card" style="padding:0; overflow:hidden;">
+              ${s.illustration ? `<div style="aspect-ratio:16/7; background:var(--surface-subtle); border-bottom:1px solid var(--border-subtle); overflow:hidden;"><img src="${esc(s.illustration)}" alt="${esc(s.title)}" style="width:100%; height:100%; object-fit:cover; display:block;" /></div>` : ""}
+              <div style="padding:var(--s-5);">
+                <div style="display:flex; gap:8px; align-items:center; margin-bottom:10px; flex-wrap:wrap;">
+                  <span class="badge ${s.type === "formulir_digital" ? "badge-tuntas" : "badge-diverifikasi"}">${esc(s.typeLabel)}</span>
+                  <span class="tag-subtle">${esc(s.agency)}</span>
+                </div>
+                <h1 style="font-size:1.4rem; margin-bottom:10px;">${esc(s.title)}</h1>
+                <p style="margin-bottom:16px;">${esc(s.summary)}</p>
 
-              <h2 style="font-size:1rem; margin-bottom:8px;">Syarat &amp; Ketentuan</h2>
-              <ul style="margin:0 0 16px 18px; padding:0; color:var(--ink-700); font-size:0.9rem; display:flex; flex-direction:column; gap:6px;">
-                ${s.requirements.map((req) => `<li>${esc(req)}</li>`).join("")}
-              </ul>
+                <h2 style="font-size:1rem; margin-bottom:8px;">Syarat &amp; Ketentuan</h2>
+                <ul style="margin:0 0 16px 18px; padding:0; color:var(--ink-700); font-size:0.9rem; display:flex; flex-direction:column; gap:6px;">
+                  ${s.requirements.map((req) => `<li>${esc(req)}</li>`).join("")}
+                </ul>
 
-              <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; border-top:1px solid var(--border-subtle); padding-top:14px; font-size:0.85rem;">
-                <div><span class="tag-subtle">Estimasi Waktu</span><br/><strong>${esc(s.sla)}</strong></div>
-                <div><span class="tag-subtle">Biaya</span><br/><strong>${esc(s.fee)}</strong></div>
-                <div><span class="tag-subtle">Jam Operasional</span><br/><strong>${esc(s.hours)}</strong></div>
+                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(170px, 1fr)); gap:10px; border-top:1px solid var(--border-subtle); padding-top:14px; font-size:0.85rem;">
+                  <div><span class="tag-subtle">Estimasi Waktu</span><br/><strong>${esc(s.sla)}</strong></div>
+                  <div><span class="tag-subtle">Biaya</span><br/><strong>${esc(s.fee)}</strong></div>
+                  <div><span class="tag-subtle">Jam Operasional</span><br/><strong>${esc(s.hours)}</strong></div>
+                </div>
               </div>
             </article>
 
@@ -2005,30 +2085,45 @@
             visible.length === 0
               ? `<div class="empty-state"><h3>Belum ada topik di wilayah ini</h3><p>Mulai diskusi warga untuk membahas kebutuhan bersama di lingkungan Anda.</p></div>`
               : visible
-                  .map(
-                    (d) => `
-                    <article class="card">
-                      <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; margin-bottom:8px;">
-                        <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                          <span class="badge badge-diverifikasi">${esc(d.district)}</span>
-                          ${d.linkedReportId ? `<a href="#laporan/${esc(d.linkedReportId)}" class="badge badge-diterima">Terkait ${esc(d.linkedReportId)}</a>` : ""}
+                  .map((d) => {
+                    const linked = d.linkedReportId ? findReport(d.linkedReportId) : null;
+                    const thumb = linked ? (linked.afterPhoto || linked.beforePhoto) : null;
+                    return `
+                    <article class="thread-card">
+                      <div class="thread-rail">
+                        <div class="thread-count-box">
+                          <span class="thread-count-num tabular">${d.comments.length}</span>
+                          <span class="thread-count-lbl">Tanggapan</span>
                         </div>
-                        <span class="tag-subtle tabular">${esc(d.createdAt)}</span>
+                        <span class="badge badge-diverifikasi" style="font-size:0.68rem;">${esc(d.district.replace("Kec. ", ""))}</span>
                       </div>
-                      <h2 style="font-size:1.1rem; margin-bottom:6px;">
-                        <a href="#musyawarah/${esc(d.id)}">${esc(d.title)}</a>
-                      </h2>
-                      <p style="font-size:0.9rem; margin-bottom:12px;">${esc(d.body)}</p>
-                      <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--border-subtle); padding-top:10px; flex-wrap:wrap;">
-                        <span class="tag-subtle">${esc(d.authorLabel)} &middot; <strong class="tabular">${d.comments.length}</strong> tanggapan</span>
-                        <div style="display:flex; gap:8px;">
-                          <button type="button" class="btn btn-ghost btn-sm" data-flag-topic="${esc(d.id)}">${d.flagged ? "Sudah Dilaporkan" : "Laporkan"}</button>
-                          <a href="#musyawarah/${esc(d.id)}" class="btn btn-outline btn-sm">Buka Diskusi &rarr;</a>
+                      <div class="thread-body">
+                        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                            ${d.linkedReportId ? `<a href="#laporan/${esc(d.linkedReportId)}" class="badge badge-diterima">Laporan Terkait: ${esc(d.linkedReportId)}</a>` : `<span class="tag-subtle">Musyawarah Wilayah</span>`}
+                          </div>
+                          <span class="tag-subtle tabular">${esc(d.createdAt)}</span>
+                        </div>
+                        <div class="thread-main-row">
+                          <div>
+                            <h2 style="font-size:1.08rem; margin-bottom:6px; line-height:1.35;">
+                              <a href="#musyawarah/${esc(d.id)}">${esc(d.title)}</a>
+                            </h2>
+                            <p style="font-size:0.88rem;">${esc(d.body)}</p>
+                          </div>
+                          ${thumb ? `<div class="thread-thumb"><img src="${esc(thumb)}" alt="" loading="lazy" /></div>` : ""}
+                        </div>
+                        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--border-subtle); padding-top:10px; flex-wrap:wrap;">
+                          <span class="tag-subtle">${esc(d.authorLabel)}</span>
+                          <div style="display:flex; gap:8px;">
+                            <button type="button" class="btn btn-ghost btn-sm" data-flag-topic="${esc(d.id)}">${d.flagged ? "Sudah Dilaporkan" : "Laporkan"}</button>
+                            <a href="#musyawarah/${esc(d.id)}" class="btn btn-outline btn-sm">Buka Diskusi &rarr;</a>
+                          </div>
                         </div>
                       </div>
                     </article>
-                  `
-                  )
+                  `;
+                  })
                   .join("")
           }
         </div>
@@ -2214,22 +2309,26 @@
 
     main.innerHTML = `
       <div class="container">
-        <div class="page-head">
-          <div>
-            <h1>${u.role === "guest" || u.role === "warga" ? "Akun & Aktivitas Saya" : `Ruang Tugas: ${esc(u.shortRole)}`}</h1>
-            <p>${esc(u.description)}</p>
+        <section class="profile-banner" aria-label="Profil dan peran aktif">
+          <div style="display:flex; align-items:center; gap:14px;">
+            <div class="profile-avatar-lg" aria-hidden="true">${esc(u.avatar)}</div>
+            <div>
+              <span style="font-size:0.74rem; font-weight:700; color:var(--orange-500); text-transform:uppercase; letter-spacing:0.04em;">${esc(u.shortRole)}</span>
+              <h1 style="font-size:1.45rem;">${esc(u.name)}</h1>
+              <p>${esc(u.description)}</p>
+            </div>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${u.role === "guest" ? `<button type="button" class="btn btn-primary btn-sm" id="btn-otp-login">Masuk via OTP</button>` : ""}
-            <button type="button" class="btn btn-outline btn-sm" id="btn-reset-demo">Reset Data Mockup</button>
+            ${u.role === "guest" ? `<button type="button" class="btn btn-action btn-sm" id="btn-otp-login">Masuk via OTP</button>` : ""}
+            <button type="button" class="btn btn-outline btn-sm" id="btn-reset-demo" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.28);">Reset Data Mockup</button>
           </div>
-        </div>
+        </section>
 
         <!-- Role Switcher (For Mockup Testing of All 4 Roles + Public Read) -->
-        <section class="card" style="margin-bottom:20px;" aria-label="Pemilih peran mockup">
+        <section class="card" style="margin-bottom:20px; padding:14px 18px;" aria-label="Pemilih peran mockup">
           <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-bottom:10px; flex-wrap:wrap;">
-            <strong style="font-size:0.875rem;">Simulasi Peran Mockup (4 Peran + Tamu)</strong>
-            <span class="tag-subtle">Aktif: <strong>${esc(u.name)}</strong></span>
+            <strong style="font-size:0.85rem;">Ganti Peran Simulasi (4 Peran + Tamu)</strong>
+            <span class="tag-subtle">Uji kewenangan &amp; alur tiap peran</span>
           </div>
           <div class="chip-group">
             ${["guest", "warga", "komunitas", "petugas", "admin"]

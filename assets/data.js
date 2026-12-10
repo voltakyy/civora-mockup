@@ -441,6 +441,7 @@ window.CIVORA_DATA = {
     {
       slug: "pengantar-domisili",
       title: "[LAYANAN HARIAN A] Pengajuan Surat Keterangan & Pengantar",
+      illustration: "assets/img/svc-admin.jpg",
       type: "formulir_digital",
       typeLabel: "Formulir Digital",
       category: "Administrasi Warga",
@@ -461,6 +462,7 @@ window.CIVORA_DATA = {
     {
       slug: "angkut-sampah-wilayah",
       title: "[LAYANAN HARIAN B] Permintaan Jadwal Angkut Sampah Lingkungan",
+      illustration: "assets/img/svc-waste.jpg",
       type: "formulir_digital",
       typeLabel: "Formulir Digital",
       category: "Kebersihan & Lingkungan",
@@ -481,6 +483,7 @@ window.CIVORA_DATA = {
     {
       slug: "loket-kependudukan",
       title: "[LAYANAN HARIAN C] Informasi & Lokasi Loket Layanan Kependudukan",
+      illustration: "assets/img/svc-hero.jpg",
       type: "katalog_loket",
       typeLabel: "Katalog & Loket",
       category: "Kependudukan",
@@ -502,6 +505,7 @@ window.CIVORA_DATA = {
     {
       slug: "layanan-kesehatan-dasar",
       title: "[LAYANAN HARIAN D] Direktori Layanan Kesehatan Dasar & Sanitasi",
+      illustration: "assets/img/svc-health.jpg",
       type: "katalog_loket",
       typeLabel: "Katalog & Loket",
       category: "Kesehatan & Sanitasi",
