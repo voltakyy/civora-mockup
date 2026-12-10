@@ -534,6 +534,7 @@ window.CIVORA_DATA = {
       authorLabel: "Warga Terverifikasi (Tembalang)",
       createdAt: "2026-12-08 18:20",
       body: "Beberapa titik saluran di Jl. Mulawarman Selatan cepat tersumbat saat hujan deras. Bagaimana jika RT/RW menyepakati jadwal pembersihan berkala bersama [NAMA DINAS B]?",
+      supportCount: 28,
       flagged: false,
       hiddenByModerator: false,
       comments: [
@@ -561,6 +562,7 @@ window.CIVORA_DATA = {
       authorLabel: "Warga Terverifikasi (Semarang Tengah)",
       createdAt: "2026-12-07 20:05",
       body: "Selain tiga tiang padam pada laporan CVR-002, ada dua titik penyeberangan yang minim pencahayaan saat malam. Mari kumpulkan lokasi pastinya di sini.",
+      supportCount: 34,
       flagged: false,
       hiddenByModerator: false,
       comments: [
@@ -581,6 +583,7 @@ window.CIVORA_DATA = {
       authorLabel: "Warga Terverifikasi (Pedurungan)",
       createdAt: "2026-12-09 10:00",
       body: "Setelah pembersihan semak di Balai RW 09 selesai, warga mengusulkan penataan bangku dan tanaman peneduh agar area bisa dipakai pagi dan sore.",
+      supportCount: 19,
       flagged: false,
       hiddenByModerator: false,
       comments: []
@@ -604,5 +607,85 @@ window.CIVORA_DATA = {
     { at: "2026-12-09 15:40", actor: "Petugas [NAMA DINAS A]", action: "Menutup CVR-001 sebagai Tuntas dengan foto bukti." },
     { at: "2026-12-08 11:30", actor: "Admin / Moderator", action: "Menggabungkan CVR-007 ke laporan induk CVR-003." },
     { at: "2026-12-08 09:45", actor: "Admin / Moderator", action: "Menolak CVR-008 dengan alasan tertulis (properti pribadi)." }
+  ],
+
+  COMMUNITY_EVENTS: [
+    {
+      id: "EVT-01",
+      month: "Des",
+      day: "14",
+      time: "07.00 WIB",
+      title: "Kerja Bakti Pembersihan Saluran Jl. Mulawarman",
+      district: "Kec. Tembalang",
+      location: "Simpang Jl. Mulawarman Selatan, RW 04",
+      organizer: "Komunitas Lapangan (RW 04 Tembalang)",
+      linkedReportId: "CVR-004",
+      participants: 16,
+      quota: 30,
+      photo: "assets/img/prop-green.jpg"
+    },
+    {
+      id: "EVT-02",
+      month: "Des",
+      day: "18",
+      time: "08.00 WIB",
+      title: "Penataan Ruang Terbuka & Kebersihan Balai RW 09",
+      district: "Kec. Pedurungan",
+      location: "Balai RW 09, Tlogosari Kulon",
+      organizer: "Komunitas Lapangan Pedurungan",
+      linkedReportId: "CVR-005",
+      participants: 12,
+      quota: 25,
+      photo: "assets/img/prop-community.jpg"
+    }
+  ],
+
+  PUBLIC_PROJECTS: [
+    {
+      id: "PRJ-01",
+      title: "Perbaikan Berkala Penerangan Jalan Koridor Pusat Kota",
+      agency: "[NAMA DINAS A]",
+      district: "Kec. Semarang Tengah",
+      budgetLabel: "[ANGGARAN: diverifikasi Pemkot]",
+      scheduleLabel: "Tahap Pelaksanaan",
+      progress: 65,
+      linkedReportId: "CVR-002",
+      photo: "assets/img/report-pju.jpg",
+      summary: "Pemeriksaan panel, penggantian lampu padam, dan penataan kabel penerangan di koridor pejalan kaki."
+    },
+    {
+      id: "PRJ-02",
+      title: "Normalisasi Saluran Drainase Wilayah Tembalang - Banyumanik",
+      agency: "[NAMA DINAS B]",
+      district: "Kec. Tembalang",
+      budgetLabel: "[ANGGARAN: diverifikasi Pemkot]",
+      scheduleLabel: "Tahap Persiapan Lapangan",
+      progress: 35,
+      linkedReportId: "CVR-004",
+      photo: "assets/img/prop-green.jpg",
+      summary: "Pengerukan sedimen saluran sekunder dan perbaikan penutup grill untuk mencegah genangan saat hujan deras."
+    },
+    {
+      id: "PRJ-03",
+      title: "Pemeliharaan Permukaan Jalan & Keselamatan Simpang Lima",
+      agency: "[NAMA DINAS A]",
+      district: "Kec. Semarang Tengah",
+      budgetLabel: "[ANGGARAN: diverifikasi Pemkot]",
+      scheduleLabel: "Survei Teknis Selesai",
+      progress: 45,
+      linkedReportId: "CVR-003",
+      photo: "assets/img/prop-mobility.jpg",
+      summary: "Penambalan lubang jalan prioritas keselamatan pengendara dan perapian marka penyeberangan."
+    }
+  ],
+
+  RBAC_MATRIX: [
+    { capability: "Lihat peta, bukti tuntas, layanan, transparansi", guest: "Ya", warga: "Ya", komunitas: "Ya", petugas: "Ya", admin: "Ya" },
+    { capability: "Buat laporan baru, ajukan layanan, ikut kerja bakti", guest: "OTP", warga: "Ya", komunitas: "Ya", petugas: "Tidak", admin: "Tidak" },
+    { capability: "Sanggah Tuntas & ajukan banding 1x (Ditolak)", guest: "Tidak", warga: "Ya", komunitas: "Tidak", petugas: "Tidak", admin: "Tidak" },
+    { capability: "Verifikasi lapangan & gabungkan duplikat", guest: "Tidak", warga: "Tidak", komunitas: "Ya", petugas: "Tidak", admin: "Ya" },
+    { capability: "Tindaklanjuti & alihkan dinas (maks. 2x)", guest: "Tidak", warga: "Tidak", komunitas: "Tidak", petugas: "Ya", admin: "Ya" },
+    { capability: "Tutup Tuntas (wajib foto bukti)", guest: "Tidak", warga: "Tidak", komunitas: "Terbatas*", petugas: "Ya", admin: "Tidak" },
+    { capability: "Pisahkan (Unmerge), tinjau banding, eskalasi & moderasi", guest: "Tidak", warga: "Tidak", komunitas: "Tidak", petugas: "Tidak", admin: "Ya" }
   ]
 };

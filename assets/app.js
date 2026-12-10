@@ -7,8 +7,8 @@
   "use strict";
 
   const DATA = window.CIVORA_DATA;
-  const STATE_KEY = "civora_mockup_state_v3";
-  const DRAFT_KEY = "civora_report_draft_v3";
+  const STATE_KEY = "civora_mockup_state_v4";
+  const DRAFT_KEY = "civora_report_draft_v4";
   const SEMARANG_CENTER = [-7.0051, 110.4381];
 
   let activeMaps = [];
@@ -18,8 +18,10 @@
     orientDismissed: false,
     sheetExpanded: false,
     selectedReportId: null,
-    mapFilters: { q: "", category: "all", status: "all" },
+    mapLayer: "standard",
+    mapFilters: { q: "", category: "all", status: "all", urgency: "all" },
     serviceFilters: { q: "", type: "all" },
+    discussionTab: "topik",
     discussionDistrict: "all",
     akunTab: "default",
     petugasSelectedId: null,
@@ -32,9 +34,12 @@
       currentRole: "guest",
       reports: JSON.parse(JSON.stringify(DATA.REPORTS)),
       discussions: JSON.parse(JSON.stringify(DATA.DISCUSSIONS)),
+      events: JSON.parse(JSON.stringify(DATA.COMMUNITY_EVENTS)),
       serviceTickets: JSON.parse(JSON.stringify(DATA.INITIAL_SERVICE_TICKETS)),
       auditLog: JSON.parse(JSON.stringify(DATA.INITIAL_AUDIT_LOG)),
       followedIds: ["CVR-001", "CVR-003"],
+      supportedDiscussionIds: ["MSW-01"],
+      joinedEventIds: [],
       notifications: [
         {
           id: "n-1",
@@ -888,15 +893,17 @@
     activeMaps = [];
   }
 
-  function createLeafletMap(containerId, center, zoom) {
+  function createLeafletMap(containerId, center, zoom, layerMode) {
     if (typeof window.L === "undefined") return null;
     const el = document.getElementById(containerId);
     if (!el) return null;
     const map = window.L.map(el, { zoomControl: true }).setView(center, zoom);
-    window.L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
-      attribution: "&copy; OpenStreetMap",
-      maxZoom: 19
-    }).addTo(map);
+    const tileUrl =
+      layerMode === "satellite"
+        ? "https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"
+        : "https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png";
+    const tileAttr = layerMode === "satellite" ? "&copy; Esri World Imagery" : "&copy; OpenStreetMap";
+    window.L.tileLayer(tileUrl, { attribution: tileAttr, maxZoom: 19 }).addTo(map);
     activeMaps.push(map);
     setTimeout(() => {
       try {
@@ -986,6 +993,7 @@
     if (head === "layanan") return { name: "layanan" };
     if (head === "musyawarah" && parts[1]) return { name: "musyawarah-detail", param: parts[1] };
     if (head === "musyawarah") return { name: "musyawarah" };
+    if (head === "transparansi") return { name: "transparansi" };
     if (head === "akun") return { name: "akun" };
     return { name: "peta" };
   }
@@ -1018,6 +1026,9 @@
       case "musyawarah-detail":
         renderDiscussionDetailView(main, route.param);
         break;
+      case "transparansi":
+        renderTransparencyView(main);
+        break;
       case "akun":
         renderAccountView(main);
         break;
@@ -1027,15 +1038,78 @@
     window.scrollTo({ top: 0, behavior: "auto" });
   }
 
+  /* ---------- Global Quick Search Modal (Ctrl+K) ---------- */
+  function openGlobalSearchModal() {
+    openModal(
+      "Pencarian Cepat CIVORA",
+      "Cari kode laporan (CVR), layanan harian, topik musyawarah, atau proyek transparansi.",
+      `
+        <div class="field" style="gap:12px;">
+          <input type="search" class="input" id="gs-input" placeholder="Ketik kata kunci: Pandanaran, CVR-003, sampah, loket..." autofocus />
+          <div id="gs-results" class="search-result-list"></div>
+        </div>
+      `,
+      (root) => {
+        const input = root.querySelector("#gs-input");
+        const box = root.querySelector("#gs-results");
+        function updateResults() {
+          const q = input.value.trim().toLowerCase();
+          const items = [];
+          state.reports.forEach((r) => {
+            if (!q || `${r.id} ${r.title} ${r.address} ${r.district}`.toLowerCase().includes(q)) {
+              items.push({ kind: "Laporan", title: `${r.id} - ${r.title}`, sub: `${r.district} · ${DATA.STATUS_META[r.status].label}`, hash: `#laporan/${r.id}` });
+            }
+          });
+          DATA.SERVICES.forEach((s) => {
+            if (!q || `${s.title} ${s.summary} ${s.agency}`.toLowerCase().includes(q)) {
+              items.push({ kind: "Layanan", title: s.title, sub: `${s.typeLabel} · ${s.agency}`, hash: `#layanan/${s.slug}` });
+            }
+          });
+          state.discussions.filter((d) => !d.hiddenByModerator).forEach((d) => {
+            if (!q || `${d.title} ${d.district} ${d.body}`.toLowerCase().includes(q)) {
+              items.push({ kind: "Musyawarah", title: d.title, sub: `${d.district} · ${d.comments.length} tanggapan`, hash: `#musyawarah/${d.id}` });
+            }
+          });
+          DATA.PUBLIC_PROJECTS.forEach((p) => {
+            if (!q || `${p.title} ${p.district} ${p.agency}`.toLowerCase().includes(q)) {
+              items.push({ kind: "Transparansi", title: p.title, sub: `${p.district} · Progres ${p.progress}%`, hash: "#transparansi" });
+            }
+          });
+          const top = items.slice(0, 8);
+          box.innerHTML =
+            top.length === 0
+              ? `<p class="field-hint">Tidak ada hasil yang cocok dengan "${esc(q)}".</p>`
+              : top
+                  .map(
+                    (it) => `
+                    <a href="${esc(it.hash)}" class="search-result-item" data-gs-link>
+                      <div>
+                        <div style="font-size:0.86rem; font-weight:700; color:var(--ink-900);">${esc(it.title)}</div>
+                        <div style="font-size:0.75rem; color:var(--ink-500);">${esc(it.sub)}</div>
+                      </div>
+                      <span class="badge badge-diterima">${esc(it.kind)}</span>
+                    </a>
+                  `
+                  )
+                  .join("");
+          box.querySelectorAll("[data-gs-link]").forEach((a) => a.addEventListener("click", closeModal));
+        }
+        input.addEventListener("input", updateResults);
+        updateResults();
+      }
+    );
+  }
+
   /* ========================================================================
      VIEW 1: PETA LAPORAN (#peta)
      ======================================================================== */
   function getFilteredReports() {
-    const { q, category, status } = ui.mapFilters;
+    const { q, category, status, urgency } = ui.mapFilters;
     const query = q.trim().toLowerCase();
     return state.reports.filter((r) => {
       if (category !== "all" && r.category !== category) return false;
       if (status !== "all" && r.status !== status) return false;
+      if (urgency !== "all" && (r.urgency || "normal") !== urgency) return false;
       if (query) {
         const hay = `${r.id} ${r.title} ${r.address} ${r.district}`.toLowerCase();
         if (!hay.includes(query)) return false;
@@ -1076,8 +1150,14 @@
                 .join("")}
             </optgroup>
           </select>
+          <select class="select" id="map-urgency" aria-label="Filter urgensi">
+            <option value="all">Semua Urgensi</option>
+            <option value="kritis" ${ui.mapFilters.urgency === "kritis" ? "selected" : ""}>Urgensi Kritis</option>
+            <option value="tinggi" ${ui.mapFilters.urgency === "tinggi" ? "selected" : ""}>Urgensi Tinggi</option>
+            <option value="normal" ${ui.mapFilters.urgency === "normal" ? "selected" : ""}>Urgensi Normal</option>
+          </select>
           ${
-            ui.mapFilters.q || ui.mapFilters.category !== "all" || ui.mapFilters.status !== "all"
+            ui.mapFilters.q || ui.mapFilters.category !== "all" || ui.mapFilters.status !== "all" || ui.mapFilters.urgency !== "all"
               ? `<button type="button" class="btn btn-outline btn-sm" id="map-reset-filter">Reset Filter</button>`
               : ""
           }
@@ -1092,6 +1172,10 @@
 
         <div class="map-body">
           <div class="map-stage">
+            <div class="map-layer-toggle" role="group" aria-label="Mode tampilan peta">
+              <button type="button" class="map-layer-btn ${ui.mapLayer === "standard" ? "is-active" : ""}" data-map-layer="standard">Peta</button>
+              <button type="button" class="map-layer-btn ${ui.mapLayer === "satellite" ? "is-active" : ""}" data-map-layer="satellite">Satelit</button>
+            </div>
             <div id="main-map" aria-label="Peta interaktif OpenStreetMap Semarang"></div>
           </div>
 
@@ -1160,10 +1244,20 @@
       ui.mapFilters.status = e.target.value;
       renderRoute();
     });
+    document.getElementById("map-urgency").addEventListener("change", (e) => {
+      ui.mapFilters.urgency = e.target.value;
+      renderRoute();
+    });
+    document.querySelectorAll("[data-map-layer]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ui.mapLayer = btn.getAttribute("data-map-layer");
+        renderRoute();
+      });
+    });
     const resetBtn = document.getElementById("map-reset-filter") || document.getElementById("empty-reset-btn");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
-        ui.mapFilters = { q: "", category: "all", status: "all" };
+        ui.mapFilters = { q: "", category: "all", status: "all", urgency: "all" };
         renderRoute();
       });
     }
@@ -1175,7 +1269,7 @@
       if (sheet) sheet.classList.toggle("is-expanded", ui.sheetExpanded);
     });
 
-    const map = createLeafletMap("main-map", SEMARANG_CENTER, 12);
+    const map = createLeafletMap("main-map", SEMARANG_CENTER, 12, ui.mapLayer);
     const markers = {};
     if (map) {
       filtered.forEach((r) => {
@@ -2057,20 +2151,30 @@
      VIEW 5: MUSYAWARAH WARGA (#musyawarah & #musyawarah/:id)
      ======================================================================== */
   function renderDiscussionsView(main) {
+    const u = getUser();
     const visible = state.discussions.filter((d) => {
       if (d.hiddenByModerator) return false;
       if (ui.discussionDistrict !== "all" && d.district !== ui.discussionDistrict) return false;
       return true;
     });
+    const visibleEvents = (state.events || []).filter(
+      (ev) => ui.discussionDistrict === "all" || ev.district === ui.discussionDistrict
+    );
+    const isStaffOnly = u.role === "petugas" || u.role === "admin";
 
     main.innerHTML = `
       <div class="container">
         <div class="page-head">
           <div>
-            <h1>Musyawarah Warga</h1>
-            <p>Ruang diskusi terbuka per wilayah dan isu laporan. Warga dapat membuat topik langsung dengan moderasi setelah tayang.</p>
+            <h1>Musyawarah &amp; Aksi Warga</h1>
+            <p>Ruang diskusi terbuka per wilayah (moderasi setelah tayang) serta jadwal kerja bakti lapangan bersama komunitas.</p>
           </div>
           <button type="button" class="btn btn-primary" id="btn-new-topic">Buat Topik Baru</button>
+        </div>
+
+        <div class="tabs" role="tablist">
+          <button type="button" class="tab-btn ${ui.discussionTab === "topik" ? "is-active" : ""}" data-mtab="topik">Topik Musyawarah (${visible.length})</button>
+          <button type="button" class="tab-btn ${ui.discussionTab === "aksi" ? "is-active" : ""}" data-mtab="aksi">Jadwal Kerja Bakti (${visibleEvents.length})</button>
         </div>
 
         <div class="chip-group" style="margin-bottom:20px;">
@@ -2080,55 +2184,148 @@
           ).join("")}
         </div>
 
-        <div style="display:flex; flex-direction:column; gap:14px;">
-          ${
-            visible.length === 0
-              ? `<div class="empty-state"><h3>Belum ada topik di wilayah ini</h3><p>Mulai diskusi warga untuk membahas kebutuhan bersama di lingkungan Anda.</p></div>`
-              : visible
-                  .map((d) => {
-                    const linked = d.linkedReportId ? findReport(d.linkedReportId) : null;
-                    const thumb = linked ? (linked.afterPhoto || linked.beforePhoto) : null;
-                    return `
-                    <article class="thread-card">
-                      <div class="thread-rail">
-                        <div class="thread-count-box">
-                          <span class="thread-count-num tabular">${d.comments.length}</span>
-                          <span class="thread-count-lbl">Tanggapan</span>
-                        </div>
-                        <span class="badge badge-diverifikasi" style="font-size:0.68rem;">${esc(d.district.replace("Kec. ", ""))}</span>
-                      </div>
-                      <div class="thread-body">
-                        <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
-                          <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
-                            ${d.linkedReportId ? `<a href="#laporan/${esc(d.linkedReportId)}" class="badge badge-diterima">Laporan Terkait: ${esc(d.linkedReportId)}</a>` : `<span class="tag-subtle">Musyawarah Wilayah</span>`}
-                          </div>
-                          <span class="tag-subtle tabular">${esc(d.createdAt)}</span>
-                        </div>
-                        <div class="thread-main-row">
-                          <div>
-                            <h2 style="font-size:1.08rem; margin-bottom:6px; line-height:1.35;">
-                              <a href="#musyawarah/${esc(d.id)}">${esc(d.title)}</a>
-                            </h2>
-                            <p style="font-size:0.88rem;">${esc(d.body)}</p>
-                          </div>
-                          ${thumb ? `<div class="thread-thumb"><img src="${esc(thumb)}" alt="" loading="lazy" /></div>` : ""}
-                        </div>
-                        <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--border-subtle); padding-top:10px; flex-wrap:wrap;">
-                          <span class="tag-subtle">${esc(d.authorLabel)}</span>
-                          <div style="display:flex; gap:8px;">
-                            <button type="button" class="btn btn-ghost btn-sm" data-flag-topic="${esc(d.id)}">${d.flagged ? "Sudah Dilaporkan" : "Laporkan"}</button>
-                            <a href="#musyawarah/${esc(d.id)}" class="btn btn-outline btn-sm">Buka Diskusi &rarr;</a>
-                          </div>
-                        </div>
-                      </div>
-                    </article>
-                  `;
-                  })
-                  .join("")
-          }
-        </div>
+        ${
+          ui.discussionTab === "aksi"
+            ? `<div class="grid-cards">
+                ${
+                  visibleEvents.length === 0
+                    ? `<div class="empty-state"><h3>Belum ada jadwal kerja bakti di wilayah ini</h3></div>`
+                    : visibleEvents
+                        .map((ev) => {
+                          const joined = (state.joinedEventIds || []).includes(ev.id);
+                          return `
+                            <article class="event-card">
+                              <div class="event-date-box">
+                                <span class="event-month">${esc(ev.month)}</span>
+                                <span class="event-day tabular">${esc(ev.day)}</span>
+                                <span class="event-time tabular">${esc(ev.time)}</span>
+                              </div>
+                              <div style="display:flex; flex-direction:column; gap:8px;">
+                                <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap;">
+                                  <span class="badge badge-tuntas">${esc(ev.district)}</span>
+                                  ${ev.linkedReportId ? `<a href="#laporan/${esc(ev.linkedReportId)}" class="badge badge-diterima">Terkait ${esc(ev.linkedReportId)}</a>` : ""}
+                                </div>
+                                <h2 style="font-size:1.05rem; line-height:1.35;">${esc(ev.title)}</h2>
+                                <p style="font-size:0.85rem;">${esc(ev.location)} &middot; Penyelenggara: ${esc(ev.organizer)}</p>
+                                <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; border-top:1px solid var(--border-subtle); padding-top:10px;">
+                                  <span class="tag-subtle tabular"><strong>${ev.participants}</strong>/${ev.quota} warga bergabung</span>
+                                  ${
+                                    isStaffOnly
+                                      ? `<span class="tag-subtle">Khusus Warga &amp; Komunitas</span>`
+                                      : `<button type="button" class="btn ${joined ? "btn-teal" : "btn-primary"} btn-sm" data-join-evt="${esc(ev.id)}">${joined ? "Terdaftar Ikut" : "Daftar Kerja Bakti"}</button>`
+                                  }
+                                </div>
+                              </div>
+                            </article>
+                          `;
+                        })
+                        .join("")
+                }
+               </div>`
+            : `<div style="display:flex; flex-direction:column; gap:14px;">
+                ${
+                  visible.length === 0
+                    ? `<div class="empty-state"><h3>Belum ada topik di wilayah ini</h3><p>Mulai diskusi warga untuk membahas kebutuhan bersama di lingkungan Anda.</p></div>`
+                    : visible
+                        .map((d) => {
+                          const linked = d.linkedReportId ? findReport(d.linkedReportId) : null;
+                          const thumb = linked ? (linked.afterPhoto || linked.beforePhoto) : null;
+                          const supported = (state.supportedDiscussionIds || []).includes(d.id);
+                          return `
+                          <article class="thread-card">
+                            <div class="thread-rail">
+                              <div class="thread-count-box">
+                                <span class="thread-count-num tabular">${d.comments.length}</span>
+                                <span class="thread-count-lbl">Tanggapan</span>
+                              </div>
+                              <span class="badge badge-diverifikasi" style="font-size:0.68rem;">${esc(d.district.replace("Kec. ", ""))}</span>
+                            </div>
+                            <div class="thread-body">
+                              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px;">
+                                <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap;">
+                                  ${d.linkedReportId ? `<a href="#laporan/${esc(d.linkedReportId)}" class="badge badge-diterima">Laporan Terkait: ${esc(d.linkedReportId)}</a>` : `<span class="tag-subtle">Musyawarah Wilayah</span>`}
+                                </div>
+                                <span class="tag-subtle tabular">${esc(d.createdAt)}</span>
+                              </div>
+                              <div class="thread-main-row">
+                                <div>
+                                  <h2 style="font-size:1.08rem; margin-bottom:6px; line-height:1.35;">
+                                    <a href="#musyawarah/${esc(d.id)}">${esc(d.title)}</a>
+                                  </h2>
+                                  <p style="font-size:0.88rem;">${esc(d.body)}</p>
+                                </div>
+                                ${thumb ? `<div class="thread-thumb"><img src="${esc(thumb)}" alt="" loading="lazy" /></div>` : ""}
+                              </div>
+                              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; border-top:1px solid var(--border-subtle); padding-top:10px; flex-wrap:wrap;">
+                                <span class="tag-subtle">${esc(d.authorLabel)}</span>
+                                <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                                  <button type="button" class="btn ${supported ? "btn-teal" : "btn-outline"} btn-sm" data-support-topic="${esc(d.id)}">
+                                    ${supported ? "Didukung" : "Dukung"} (<span class="tabular">${d.supportCount || 0}</span>)
+                                  </button>
+                                  <button type="button" class="btn btn-ghost btn-sm" data-flag-topic="${esc(d.id)}">${d.flagged ? "Dilaporkan" : "Laporkan"}</button>
+                                  <a href="#musyawarah/${esc(d.id)}" class="btn btn-primary btn-sm">Buka Diskusi &rarr;</a>
+                                </div>
+                              </div>
+                            </div>
+                          </article>
+                        `;
+                        })
+                        .join("")
+                }
+              </div>`
+        }
       </div>
     `;
+
+    document.querySelectorAll("[data-mtab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ui.discussionTab = btn.getAttribute("data-mtab");
+        renderRoute();
+      });
+    });
+
+    document.querySelectorAll("[data-support-topic]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-support-topic");
+        const topic = state.discussions.find((x) => x.id === id);
+        if (!topic) return;
+        state.supportedDiscussionIds = state.supportedDiscussionIds || [];
+        if (state.supportedDiscussionIds.includes(id)) {
+          state.supportedDiscussionIds = state.supportedDiscussionIds.filter((x) => x !== id);
+          topic.supportCount = Math.max(0, (topic.supportCount || 1) - 1);
+          showToast("Dukungan dibatalkan.");
+        } else {
+          state.supportedDiscussionIds.push(id);
+          topic.supportCount = (topic.supportCount || 0) + 1;
+          showToast("Dukungan warga tercatat.");
+        }
+        saveState();
+        renderRoute();
+      });
+    });
+
+    document.querySelectorAll("[data-join-evt]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        const id = btn.getAttribute("data-join-evt");
+        const ev = (state.events || []).find((x) => x.id === id);
+        if (!ev) return;
+        requireLoginOrRun("mendaftar kegiatan kerja bakti", () => {
+          state.joinedEventIds = state.joinedEventIds || [];
+          if (state.joinedEventIds.includes(id)) {
+            state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
+            ev.participants = Math.max(0, ev.participants - 1);
+            showToast(`Pendaftaran ${ev.title} dibatalkan.`);
+          } else {
+            state.joinedEventIds.push(id);
+            ev.participants += 1;
+            addNotification(`Anda terdaftar pada kegiatan: ${ev.title} (${ev.day} ${ev.month}).`, "#akun");
+            showToast(`Berhasil mendaftar: ${ev.title}.`);
+          }
+          saveState();
+          renderRoute();
+        });
+      });
+    });
 
     document.querySelectorAll("[data-dist]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -2302,6 +2499,195 @@
   }
 
   /* ========================================================================
+     VIEW 5B: TRANSPARANSI & KINERJA WILAYAH (#transparansi)
+     ======================================================================== */
+  function renderTransparencyView(main) {
+    const total = state.reports.length;
+    const tuntasList = state.reports.filter((r) => r.status === "tuntas");
+    const activeList = state.reports.filter((r) => ["diterima", "diverifikasi", "ditindaklanjuti", "dialihkan", "dibuka_kembali"].includes(r.status));
+    const criticalActive = activeList.filter((r) => r.urgency === "kritis");
+
+    const statusCounts = Object.keys(DATA.STATUS_META).map((k) => ({
+      meta: DATA.STATUS_META[k],
+      count: state.reports.filter((r) => r.status === k).length
+    }));
+    const catCounts = DATA.CATEGORIES.map((c) => ({
+      cat: c,
+      count: state.reports.filter((r) => r.category === c.id).length
+    }));
+
+    main.innerHTML = `
+      <div class="container">
+        <div class="page-head">
+          <div>
+            <span class="section-kicker">Data Terbuka &middot; Dihitung Langsung dari Laporan Aktif</span>
+            <h1>Transparansi &amp; Bukti Tuntas</h1>
+            <p>Pantau sebaran 8 status laporan, kategori isu, bukti penanganan Sebelum/Sesudah, serta pemantauan proyek wilayah secara terbuka.</p>
+          </div>
+          <a href="#peta" class="btn btn-primary btn-sm">Buka Peta Laporan</a>
+        </div>
+
+        <section class="stat-grid" aria-label="Ringkasan data laporan">
+          <div class="stat-tile">
+            <span class="stat-label">Total Laporan Tercatat</span>
+            <span class="stat-num tabular">${total}</span>
+            <span class="stat-sub">Seluruh data demo aktif</span>
+          </div>
+          <div class="stat-tile stat-tile-orange">
+            <span class="stat-label">Sedang Diproses</span>
+            <span class="stat-num tabular">${activeList.length}</span>
+            <span class="stat-sub">Diterima s.d. Ditindaklanjuti</span>
+          </div>
+          <div class="stat-tile stat-tile-teal">
+            <span class="stat-label">Tuntas dengan Bukti</span>
+            <span class="stat-num tabular">${tuntasList.length}</span>
+            <span class="stat-sub">Disertai foto terbuka</span>
+          </div>
+          <div class="stat-tile stat-tile-danger">
+            <span class="stat-label">Urgensi Kritis Aktif</span>
+            <span class="stat-num tabular">${criticalActive.length}</span>
+            <span class="stat-sub">Ditandai berkedip di peta</span>
+          </div>
+        </section>
+
+        <div class="grid-12" style="margin-bottom:24px;">
+          <section class="card col-7">
+            <h2 style="font-size:1.05rem; margin-bottom:14px;">Distribusi 8 Status Laporan (Klik untuk Filter Peta)</h2>
+            <div class="bar-list">
+              ${statusCounts
+                .map(({ meta, count }) => {
+                  const pct = total ? Math.round((count / total) * 100) : 0;
+                  return `
+                    <button type="button" class="bar-row" data-jump-status="${esc(meta.key)}" style="background:none; border:0; padding:4px 0; text-align:left; cursor:pointer; width:100%;">
+                      <div class="bar-row-head">
+                        <span>${esc(meta.label)} <span class="tag-subtle">(${meta.group === "utama" ? "Utama" : "Pengecualian"})</span></span>
+                        <span class="tabular">${count} (${pct}%)</span>
+                      </div>
+                      <div class="bar-track">
+                        <div class="bar-fill" style="width:${pct}%; background:${meta.key === "tuntas" ? "var(--teal-600)" : meta.key === "ditolak" ? "var(--danger)" : "var(--navy-700)"};"></div>
+                      </div>
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+          </section>
+
+          <section class="card col-5">
+            <h2 style="font-size:1.05rem; margin-bottom:14px;">Sebaran per Kategori Kasus</h2>
+            <div class="bar-list">
+              ${catCounts
+                .map(({ cat, count }) => {
+                  const pct = total ? Math.round((count / total) * 100) : 0;
+                  return `
+                    <button type="button" class="bar-row" data-jump-cat="${esc(cat.id)}" style="background:none; border:0; padding:4px 0; text-align:left; cursor:pointer; width:100%;">
+                      <div class="bar-row-head">
+                        <span style="display:inline-flex; align-items:center; gap:6px;"><span class="legend-swatch" style="background:${cat.color};"></span>${esc(cat.label)}</span>
+                        <span class="tabular">${count}</span>
+                      </div>
+                      <div class="bar-track">
+                        <div class="bar-fill" style="width:${pct}%; background:${cat.color};"></div>
+                      </div>
+                    </button>
+                  `;
+                })
+                .join("")}
+            </div>
+          </section>
+        </div>
+
+        <section style="margin-bottom:28px;">
+          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+            <h2 style="font-size:1.15rem;">Papan Bukti Tuntas Terbuka</h2>
+            <span class="tag-subtle">Setiap laporan tuntas dapat dibandingkan dan disanggah dalam [BATAS SANGGAH]</span>
+          </div>
+          <div class="grid-cards">
+            ${
+              tuntasList.length === 0
+                ? `<div class="empty-state"><h3>Belum ada laporan berstatus Tuntas</h3></div>`
+                : tuntasList
+                    .map(
+                      (r) => `
+                      <article class="card" style="padding:0; overflow:hidden;">
+                        ${
+                          r.beforePhoto && r.afterPhoto
+                            ? `<div style="display:grid; grid-template-columns:1fr 1fr; gap:2px; background:var(--border-subtle); aspect-ratio:16/8;">
+                                 <div style="position:relative; overflow:hidden;"><img src="${esc(r.beforePhoto)}" alt="Sebelum" style="width:100%; height:100%; object-fit:cover;" /><span class="compare-label compare-label-left">Sebelum</span></div>
+                                 <div style="position:relative; overflow:hidden;"><img src="${esc(r.afterPhoto)}" alt="Sesudah" style="width:100%; height:100%; object-fit:cover;" /><span class="compare-label compare-label-right">Sesudah</span></div>
+                               </div>`
+                            : ""
+                        }
+                        <div style="padding:var(--s-4);">
+                          <div style="display:flex; justify-content:space-between; gap:8px; margin-bottom:8px;">
+                            ${renderStatusBadge(r.status)}
+                            <span class="tag-subtle tabular">${esc(r.id)}</span>
+                          </div>
+                          <h3 style="font-size:1rem; margin-bottom:6px;">${esc(r.title)}</h3>
+                          <p style="font-size:0.84rem; margin-bottom:12px;">${esc(r.address)} &middot; Ditangani oleh ${esc(r.assignedTo)}</p>
+                          <a href="#laporan/${esc(r.id)}" class="btn btn-outline btn-sm">Buka Slider Bukti &amp; Linimasa &rarr;</a>
+                        </div>
+                      </article>
+                    `
+                    )
+                    .join("")
+            }
+          </div>
+        </section>
+
+        <section>
+          <div style="display:flex; align-items:baseline; justify-content:space-between; gap:8px; margin-bottom:12px; flex-wrap:wrap;">
+            <h2 style="font-size:1.15rem;">Pemantauan Proyek &amp; Program Wilayah</h2>
+            <span class="tag-subtle">Nilai anggaran &amp; dinas menggunakan placeholder terverifikasi</span>
+          </div>
+          <div class="grid-cards grid-cards-3">
+            ${DATA.PUBLIC_PROJECTS.map(
+              (p) => `
+              <article class="project-card">
+                <div class="project-card-img">
+                  <img src="${esc(p.photo)}" alt="${esc(p.title)}" loading="lazy" />
+                </div>
+                <div class="project-card-body">
+                  <div style="display:flex; justify-content:space-between; gap:6px; flex-wrap:wrap;">
+                    <span class="badge badge-diverifikasi">${esc(p.district)}</span>
+                    <span class="tag-subtle">${esc(p.agency)}</span>
+                  </div>
+                  <h3 style="font-size:1rem; line-height:1.35;">${esc(p.title)}</h3>
+                  <p style="font-size:0.84rem;">${esc(p.summary)}</p>
+                  <div class="bar-row">
+                    <div class="bar-row-head">
+                      <span>${esc(p.scheduleLabel)}</span>
+                      <span class="tabular">${p.progress}%</span>
+                    </div>
+                    <div class="bar-track"><div class="bar-fill" style="width:${p.progress}%; background:var(--teal-600);"></div></div>
+                  </div>
+                  <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; border-top:1px solid var(--border-subtle); padding-top:10px; margin-top:auto;">
+                    <span class="tag-subtle">${esc(p.budgetLabel)}</span>
+                    <a href="#laporan/${esc(p.linkedReportId)}" class="btn btn-ghost btn-sm" style="padding:0 6px; color:var(--navy-700); font-weight:700;">Lihat ${esc(p.linkedReportId)} &rarr;</a>
+                  </div>
+                </div>
+              </article>
+            `
+            ).join("")}
+          </div>
+        </section>
+      </div>
+    `;
+
+    main.querySelectorAll("[data-jump-status]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ui.mapFilters = { q: "", category: "all", status: btn.getAttribute("data-jump-status"), urgency: "all" };
+        window.location.hash = "#peta";
+      });
+    });
+    main.querySelectorAll("[data-jump-cat]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ui.mapFilters = { q: "", category: btn.getAttribute("data-jump-cat"), status: "all", urgency: "all" };
+        window.location.hash = "#peta";
+      });
+    });
+  }
+
+  /* ========================================================================
      VIEW 6: AKUN & RUANG TUGAS PER PERAN (#akun)
      ======================================================================== */
   function renderAccountView(main) {
@@ -2378,14 +2764,16 @@
   }
 
   function renderWargaWorkspace(host, u) {
-    const activeTab = ["laporan", "layanan", "draf", "notifikasi"].includes(ui.akunTab) ? ui.akunTab : "laporan";
+    const activeTab = ["laporan", "layanan", "kegiatan", "draf", "notifikasi"].includes(ui.akunTab) ? ui.akunTab : "laporan";
     const myReports = state.reports.filter((r) => r.reporterId === "warga-1" || state.followedIds.includes(r.id));
+    const myEvents = (state.events || []).filter((ev) => (state.joinedEventIds || []).includes(ev.id));
     const draft = loadDraft();
 
     host.innerHTML = `
       <div class="tabs" role="tablist">
         <button type="button" class="tab-btn ${activeTab === "laporan" ? "is-active" : ""}" data-tab="laporan">Laporan &amp; Pantauan (${myReports.length})</button>
         <button type="button" class="tab-btn ${activeTab === "layanan" ? "is-active" : ""}" data-tab="layanan">Layanan Saya (${state.serviceTickets.length})</button>
+        <button type="button" class="tab-btn ${activeTab === "kegiatan" ? "is-active" : ""}" data-tab="kegiatan">Kerja Bakti (${myEvents.length})</button>
         <button type="button" class="tab-btn ${activeTab === "draf" ? "is-active" : ""}" data-tab="draf">Draf Offline (${draft ? 1 : 0})</button>
         <button type="button" class="tab-btn ${activeTab === "notifikasi" ? "is-active" : ""}" data-tab="notifikasi">Notifikasi (${state.notifications.length})</button>
       </div>
@@ -2430,6 +2818,27 @@
                 <h3 style="font-size:1rem; margin-bottom:4px;">${esc(t.serviceTitle)}</h3>
                 <p style="font-size:0.875rem;">${esc(t.note)}</p>
                 <span class="tag-subtle" style="margin-top:6px;">Penanggung jawab: ${esc(t.agency)}</span>
+              </article>
+            `
+            )
+            .join("")}</div>`;
+    } else if (activeTab === "kegiatan") {
+      body.innerHTML = myEvents.length === 0
+        ? `<div class="empty-state"><h3>Belum terdaftar di kegiatan kerja bakti</h3><p>Lihat jadwal kerja bakti lapangan di halaman Musyawarah &amp; Aksi Warga.</p><a href="#musyawarah" class="btn btn-primary btn-sm">Lihat Jadwal Kerja Bakti</a></div>`
+        : `<div class="grid-cards">${myEvents
+            .map(
+              (ev) => `
+              <article class="event-card">
+                <div class="event-date-box">
+                  <span class="event-month">${esc(ev.month)}</span>
+                  <span class="event-day tabular">${esc(ev.day)}</span>
+                  <span class="event-time tabular">${esc(ev.time)}</span>
+                </div>
+                <div>
+                  <span class="badge badge-tuntas" style="margin-bottom:6px;">Terdaftar</span>
+                  <h3 style="font-size:1rem; margin-bottom:4px;">${esc(ev.title)}</h3>
+                  <p style="font-size:0.84rem;">${esc(ev.location)}</p>
+                </div>
               </article>
             `
             )
@@ -2547,27 +2956,83 @@
   }
 
   function renderPetugasWorkspace(host, u) {
+    const activeTab = ["laporan", "layanan"].includes(ui.akunTab) ? ui.akunTab : "laporan";
     const queue = state.reports.filter(
       (r) => r.assignedTo === u.agency && (r.status === "diverifikasi" || r.status === "ditindaklanjuti")
     );
+    const agencyTickets = state.serviceTickets.filter((t) => t.agency === u.agency);
     if (!ui.petugasSelectedId || !queue.some((r) => r.id === ui.petugasSelectedId)) {
       ui.petugasSelectedId = queue[0] ? queue[0].id : null;
     }
     const sel = queue.find((r) => r.id === ui.petugasSelectedId);
 
-    if (queue.length === 0) {
-      host.innerHTML = `<div class="empty-state"><h3>Antrean ${esc(u.agency)} kosong</h3><p>Semua tugas terverifikasi untuk dinas ini telah diselesaikan atau dialihkan.</p></div>`;
+    host.innerHTML = `
+      <div class="tabs">
+        <button type="button" class="tab-btn ${activeTab === "laporan" ? "is-active" : ""}" data-ptab="laporan">Antrean Laporan ${esc(u.agency)} (${queue.length})</button>
+        <button type="button" class="tab-btn ${activeTab === "layanan" ? "is-active" : ""}" data-ptab="layanan">Pengajuan Layanan Digital (${agencyTickets.length})</button>
+      </div>
+      <div id="petugas-tab-body"></div>
+    `;
+
+    host.querySelectorAll("[data-ptab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ui.akunTab = btn.getAttribute("data-ptab");
+        renderPetugasWorkspace(host, u);
+      });
+    });
+
+    const body = host.querySelector("#petugas-tab-body");
+    if (activeTab === "layanan") {
+      body.innerHTML =
+        agencyTickets.length === 0
+          ? `<div class="empty-state"><h3>Tidak ada pengajuan layanan untuk ${esc(u.agency)}</h3></div>`
+          : `<div style="display:flex; flex-direction:column; gap:12px;">${agencyTickets
+              .map(
+                (t) => `
+                <article class="card">
+                  <div style="display:flex; justify-content:space-between; gap:8px; flex-wrap:wrap; margin-bottom:6px;">
+                    <span class="badge ${t.status === "Selesai" ? "badge-tuntas" : "badge-diverifikasi"}">${esc(t.status)}</span>
+                    <span class="tag-subtle tabular">${esc(t.id)} &middot; ${esc(t.createdAt)}</span>
+                  </div>
+                  <h3 style="font-size:1rem; margin-bottom:4px;">${esc(t.serviceTitle)}</h3>
+                  <p style="font-size:0.86rem; margin-bottom:12px;">${esc(t.note)}</p>
+                  <div style="display:flex; gap:8px; flex-wrap:wrap;">
+                    ${t.status === "Diterima" ? `<button type="button" class="btn btn-primary btn-sm" data-svc-step="${esc(t.id)}" data-next="Diproses">Proses Pengajuan</button>` : ""}
+                    ${t.status !== "Selesai" ? `<button type="button" class="btn btn-teal btn-sm" data-svc-step="${esc(t.id)}" data-next="Selesai">Tandai Selesai</button>` : `<span class="tag-subtle">Pengajuan telah selesai diproses.</span>`}
+                  </div>
+                </article>
+              `
+              )
+              .join("")}</div>`;
+      body.querySelectorAll("[data-svc-step]").forEach((b) => {
+        b.addEventListener("click", () => {
+          const id = b.getAttribute("data-svc-step");
+          const next = b.getAttribute("data-next");
+          const tk = state.serviceTickets.find((x) => x.id === id);
+          if (!tk) return;
+          tk.status = next;
+          addAudit(`Memperbarui status layanan ${id} menjadi ${next}.`);
+          addNotification(`Pengajuan layanan ${id} kini berstatus ${next}.`, "#akun");
+          saveState();
+          showToast(`Pengajuan ${id} diperbarui menjadi ${next}.`);
+          renderPetugasWorkspace(host, u);
+        });
+      });
       return;
     }
 
-    host.innerHTML = `
+    if (queue.length === 0) {
+      body.innerHTML = `<div class="empty-state"><h3>Antrean ${esc(u.agency)} kosong</h3><p>Semua tugas terverifikasi untuk dinas ini telah diselesaikan atau dialihkan.</p></div>`;
+      return;
+    }
+
+    body.innerHTML = `
       <div class="grid-12">
         <div class="col-5" style="display:flex; flex-direction:column; gap:10px;">
-          <h2 style="font-size:1rem;">Antrean Tugas ${esc(u.agency)} (${queue.length})</h2>
           ${queue
             .map(
               (r) => `
-              <article class="report-card ${sel && sel.id === r.id ? "is-selected" : ""}" data-p-sel="${esc(r.id)}">
+              <article class="report-card report-card-accent ${sel && sel.id === r.id ? "is-selected" : ""}" style="border-left-color:${getCategoryColor(r.category)};" data-p-sel="${esc(r.id)}">
                 <div class="report-card-top">
                   ${renderStatusBadge(r.status)}
                   ${r.isOverdue ? `<span class="escalate-flag">Lewat [BATAS WAKTU]</span>` : `<span class="tag-subtle tabular">${esc(r.id)}</span>`}
@@ -2607,22 +3072,22 @@
       </div>
     `;
 
-    host.querySelectorAll("[data-p-sel]").forEach((el) => {
+    body.querySelectorAll("[data-p-sel]").forEach((el) => {
       el.addEventListener("click", () => {
         ui.petugasSelectedId = el.getAttribute("data-p-sel");
         renderPetugasWorkspace(host, u);
       });
     });
-    const fBtn = host.querySelector("#p-followup");
+    const fBtn = body.querySelector("#p-followup");
     if (fBtn && sel) fBtn.addEventListener("click", () => actionStartFollowUp(sel.id));
-    const cBtn = host.querySelector("#p-close");
+    const cBtn = body.querySelector("#p-close");
     if (cBtn && sel) cBtn.addEventListener("click", () => actionCloseTuntas(sel.id));
-    const tBtn = host.querySelector("#p-transfer");
+    const tBtn = body.querySelector("#p-transfer");
     if (tBtn && sel) tBtn.addEventListener("click", () => actionTransferReport(sel.id));
   }
 
   function renderAdminWorkspace(host, u) {
-    const activeTab = ["eskalasi", "banding", "duplikat", "musyawarah", "audit"].includes(ui.akunTab) ? ui.akunTab : "eskalasi";
+    const activeTab = ["eskalasi", "banding", "duplikat", "musyawarah", "rbac", "audit"].includes(ui.akunTab) ? ui.akunTab : "eskalasi";
     const escalated = state.reports.filter((r) => r.isOverdue || r.escalatedToAdmin);
     const appeals = state.reports.filter((r) => r.status === "ditolak" && r.appealStatus === "pending");
     const merged = state.reports.filter((r) => r.status === "digabung");
@@ -2634,6 +3099,7 @@
         <button type="button" class="tab-btn ${activeTab === "banding" ? "is-active" : ""}" data-atab="banding">Banding Ditolak (${appeals.length})</button>
         <button type="button" class="tab-btn ${activeTab === "duplikat" ? "is-active" : ""}" data-atab="duplikat">Digabung / Pisahkan (${merged.length})</button>
         <button type="button" class="tab-btn ${activeTab === "musyawarah" ? "is-active" : ""}" data-atab="musyawarah">Moderasi Musyawarah (${flaggedTopics.length})</button>
+        <button type="button" class="tab-btn ${activeTab === "rbac" ? "is-active" : ""}" data-atab="rbac">Matriks Kewenangan</button>
         <button type="button" class="tab-btn ${activeTab === "audit" ? "is-active" : ""}" data-atab="audit">Log Audit (${state.auditLog.length})</button>
       </div>
       <div id="admin-tab-body"></div>
@@ -2765,6 +3231,38 @@
           renderAdminWorkspace(host, u);
         })
       );
+    } else if (activeTab === "rbac") {
+      body.innerHTML = `
+        <div class="rbac-table-wrap">
+          <table class="rbac-table">
+            <thead>
+              <tr>
+                <th>Kewenangan Sistem</th>
+                <th>Tamu</th>
+                <th>Warga</th>
+                <th>Komunitas</th>
+                <th>Petugas Dinas</th>
+                <th>Admin</th>
+              </tr>
+            </thead>
+            <tbody>
+              ${DATA.RBAC_MATRIX.map(
+                (row) => `
+                <tr>
+                  <td><strong>${esc(row.capability)}</strong></td>
+                  <td>${esc(row.guest)}</td>
+                  <td>${esc(row.warga)}</td>
+                  <td>${esc(row.komunitas)}</td>
+                  <td>${esc(row.petugas)}</td>
+                  <td>${esc(row.admin)}</td>
+                </tr>
+              `
+              ).join("")}
+            </tbody>
+          </table>
+        </div>
+        <p class="field-hint" style="margin-top:8px;">*Komunitas Lapangan hanya boleh menutup Tuntas laporan yang ditugaskan kepadanya, dan dilarang menutup laporan yang diverifikasi sendiri (Pemisahan Peran).</p>
+      `;
     } else {
       body.innerHTML = `<div class="card"><ol class="timeline">${state.auditLog
         .map(
@@ -2787,6 +3285,17 @@
       window.location.hash = "#akun";
     });
   }
+
+  const globalSearchBtn = document.getElementById("global-search-btn");
+  if (globalSearchBtn) {
+    globalSearchBtn.addEventListener("click", openGlobalSearchModal);
+  }
+  window.addEventListener("keydown", (e) => {
+    if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "k") {
+      e.preventDefault();
+      openGlobalSearchModal();
+    }
+  });
 
   window.addEventListener("hashchange", renderRoute);
   window.addEventListener("DOMContentLoaded", () => {
