@@ -898,6 +898,7 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
   .grid-12 { grid-template-columns: repeat(12, 1fr); align-items: start; }
   .col-4 { grid-column: span 4; }
   .col-5 { grid-column: span 5; }
+  .col-6 { grid-column: span 6; }
   .col-7 { grid-column: span 7; }
   .col-8 { grid-column: span 8; }
   .sticky-col { position: sticky; top: calc(var(--topbar-h) + 20px); }
@@ -1329,4 +1330,170 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
 .search-result-item:hover {
   border-color: var(--navy-700);
   background: var(--surface-subtle);
+}
+
+/* ---------- Full Portal Sidebar, Drawer & Topbar Enhancements ---------- */
+.topbar-inner { max-width: none; padding: 0 var(--s-4); }
+
+.topbar-search-pill {
+  display: none;
+  align-items: center;
+  gap: 8px;
+  min-height: 40px;
+  padding: 0 12px;
+  border-radius: var(--r-pill);
+  border: 1px solid var(--border);
+  background: var(--surface-subtle);
+  color: var(--ink-500);
+  font-size: var(--text-xs);
+  cursor: pointer;
+  flex: 1;
+  max-width: 380px;
+  transition: border-color var(--dur-fast) var(--ease), background var(--dur-fast) var(--ease);
+}
+.topbar-search-pill:hover { border-color: var(--navy-700); background: var(--surface); color: var(--ink-900); }
+.topbar-search-pill span { flex: 1; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.kbd-hint {
+  font-family: inherit;
+  font-size: 0.68rem;
+  font-weight: 700;
+  padding: 2px 6px;
+  border-radius: 5px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  color: var(--ink-500);
+}
+
+.notif-btn { position: relative; }
+.notif-dot {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  min-width: 17px;
+  height: 17px;
+  padding: 0 4px;
+  border-radius: var(--r-pill);
+  background: var(--danger);
+  color: #fff;
+  font-size: 0.65rem;
+  font-weight: 800;
+  display: grid;
+  place-items: center;
+  line-height: 1;
+}
+
+.portal-shell {
+  display: flex;
+  min-height: calc(100vh - var(--topbar-h));
+}
+
+.portal-sidebar {
+  position: fixed;
+  top: 0;
+  left: 0;
+  bottom: 0;
+  width: 264px;
+  background: var(--surface);
+  border-right: 1px solid var(--border);
+  z-index: 1200;
+  display: flex;
+  flex-direction: column;
+  transform: translateX(-100%);
+  transition: transform var(--dur-base) var(--ease);
+}
+.portal-sidebar.is-open { transform: translateX(0); box-shadow: var(--shadow-md); }
+
+.sidebar-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(16, 32, 48, 0.45);
+  z-index: 1150;
+}
+
+.sidebar-mobile-head {
+  height: var(--topbar-h);
+  padding: 0 var(--s-4);
+  border-bottom: 1px solid var(--border-subtle);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.sidebar-nav {
+  flex: 1;
+  overflow-y: auto;
+  padding: var(--s-3);
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-4);
+}
+.sidebar-group {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.sidebar-group-label {
+  font-size: 0.68rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  color: var(--ink-500);
+  padding: 4px 10px 6px;
+}
+.side-link {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  padding: 7px 11px;
+  border-radius: var(--r-md);
+  font-size: var(--text-sm);
+  font-weight: 600;
+  color: var(--ink-700);
+  transition: background var(--dur-fast) var(--ease), color var(--dur-fast) var(--ease);
+}
+.side-link:hover { background: var(--surface-subtle); color: var(--navy-700); }
+.side-link.is-active {
+  background: var(--navy-100);
+  color: var(--navy-700);
+  font-weight: 700;
+}
+.side-link svg { flex-shrink: 0; }
+
+.sidebar-footer {
+  padding: var(--s-3);
+  border-top: 1px solid var(--border-subtle);
+}
+.sidebar-role-box {
+  background: var(--surface-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--r-md);
+  padding: 10px 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+
+.portal-shell .app-main {
+  flex: 1;
+  min-width: 0;
+}
+
+@media (min-width: 768px) {
+  .topbar-search-pill { display: inline-flex; }
+}
+
+@media (min-width: 1024px) {
+  .portal-sidebar {
+    position: sticky;
+    top: var(--topbar-h);
+    height: calc(100vh - var(--topbar-h));
+    width: 248px;
+    flex-shrink: 0;
+    transform: none !important;
+    box-shadow: none !important;
+    z-index: 40;
+  }
+  .sidebar-mobile-head { display: none; }
+  .sidebar-backdrop { display: none !important; }
 }

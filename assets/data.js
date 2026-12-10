@@ -687,5 +687,69 @@ window.CIVORA_DATA = {
     { capability: "Tindaklanjuti & alihkan dinas (maks. 2x)", guest: "Tidak", warga: "Tidak", komunitas: "Tidak", petugas: "Ya", admin: "Ya" },
     { capability: "Tutup Tuntas (wajib foto bukti)", guest: "Tidak", warga: "Tidak", komunitas: "Terbatas*", petugas: "Ya", admin: "Tidak" },
     { capability: "Pisahkan (Unmerge), tinjau banding, eskalasi & moderasi", guest: "Tidak", warga: "Tidak", komunitas: "Tidak", petugas: "Tidak", admin: "Ya" }
+  ],
+
+  COMMUNITIES: [
+    {
+      id: "COM-01",
+      name: "Penggerak Lingkungan RW 04 Tembalang",
+      district: "Kec. Tembalang",
+      focus: "Drainase & Ruang Hijau",
+      members: 42,
+      verifiedReports: 14,
+      photo: "assets/img/prop-green.jpg",
+      description: "Relawan warga Tembalang yang membantu verifikasi lapangan laporan lingkungan, pembersihan saluran, dan kerja bakti rutin."
+    },
+    {
+      id: "COM-02",
+      name: "Forum Warga Peduli Pedestrian Semarang Tengah",
+      district: "Kec. Semarang Tengah",
+      focus: "Jalan, Trotoar & Penerangan",
+      members: 58,
+      verifiedReports: 21,
+      photo: "assets/img/prop-mobility.jpg",
+      description: "Komunitas pemantau keselamatan pejalan kaki dan penerangan koridor pusat kota sekitar Simpang Lima dan Pandanaran."
+    },
+    {
+      id: "COM-03",
+      name: "Paguyuban Balai Warga Tlogosari Pedurungan",
+      district: "Kec. Pedurungan",
+      focus: "Fasilitas Umum & Sanitasi",
+      members: 35,
+      verifiedReports: 9,
+      photo: "assets/img/prop-community.jpg",
+      description: "Pengurus kampung dan karang taruna yang mengoordinasikan perawatan taman bermain, balai RW, dan bank sampah."
+    }
+  ],
+
+  CAMPAIGNS: [
+    {
+      id: "CMP-01",
+      title: "Gerakan Bebas Saluran Tersumbat Musim Hujan Tembalang",
+      district: "Kec. Tembalang",
+      organizer: "Penggerak Lingkungan RW 04 Tembalang",
+      status: "Sedang Berjalan",
+      targetLabel: "15 titik saluran",
+      progress: 73,
+      volunteers: 22,
+      quota: 30,
+      linkedReportId: "CVR-004",
+      photo: "assets/img/svc-waste.jpg",
+      summary: "Pemetaan dan pembersihan berkala grill drainase di titik rawan genangan bersama warga dan [NAMA DINAS B]."
+    },
+    {
+      id: "CMP-02",
+      title: "Audit Titik Gelap Koridor Pejalan Kaki Pusat Kota",
+      district: "Kec. Semarang Tengah",
+      organizer: "Forum Warga Peduli Pedestrian Semarang Tengah",
+      status: "Terbuka Relawan",
+      targetLabel: "10 koridor jalan",
+      progress: 50,
+      volunteers: 15,
+      quota: 25,
+      linkedReportId: "CVR-002",
+      photo: "assets/img/report-pju.jpg",
+      summary: "Pendataan titik lampu padam dan penyeberangan gelap untuk diteruskan secara terstruktur ke [NAMA DINAS A]."
+    }
   ]
 };
