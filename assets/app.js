@@ -1230,12 +1230,10 @@
   }
 
   /* ========================================================================
-     VIEW -1: LANDING PAGE PUBLIK (#beranda)
+     VIEW -1: LANDING PAGE PUBLIK (#beranda) — Calm, Spacious, Illustrated
      ======================================================================== */
   function renderLandingView(main) {
-    const total = state.reports.length;
     const tuntas = state.reports.filter((r) => r.status === "tuntas");
-    const critical = state.reports.filter((r) => r.urgency === "kritis" && r.status !== "tuntas" && r.status !== "ditolak" && r.status !== "digabung");
     const proofReport = tuntas[0] || state.reports[0];
 
     main.innerHTML = `
@@ -1244,222 +1242,90 @@
           <div class="land-hero-grid">
             <div>
               <h1 class="land-h1">Layanan publik, peta laporan, dan <em>musyawarah warga</em> dalam satu pintu.</h1>
-              <p class="land-lead">CIVORA menghubungkan warga, komunitas lapangan, dan dinas teknis Kota Semarang untuk melaporkan isu geospasial, mengurus layanan harian, dan memantau bukti tuntas secara terbuka.</p>
-              <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
-                <a href="#lapor" class="btn btn-action">Buat Laporan (&lt; 60 dtk)</a>
-                <a href="#dashboard" class="btn btn-primary">Masuk ke Portal Lengkap</a>
-                <a href="#peta" class="btn btn-outline">Lihat Peta Semarang</a>
-              </div>
-              <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:var(--text-xs); color:var(--ink-500); border-top:1px solid var(--border-hairline); padding-top:12px;">
-                <span><strong class="tabular" style="color:var(--ink-900);">${total}</strong> laporan tercatat</span>
-                <span><strong class="tabular" style="color:var(--danger);">${critical.length}</strong> urgensi kritis aktif</span>
-                <span><strong class="tabular" style="color:var(--teal-700);">${tuntas.length}</strong> tuntas disertai foto bukti</span>
+              <p class="land-lead">CIVORA menghubungkan warga, komunitas lapangan, dan dinas teknis Kota Semarang untuk melapor di peta, mengurus layanan harian, dan memantau bukti tuntas secara terbuka.</p>
+              <div class="land-hero-actions">
+                <a href="#lapor" class="btn btn-action">Buat Laporan</a>
+                <a href="#dashboard" class="prose-link">Masuk ke Portal CIVORA</a>
               </div>
             </div>
 
-            <div class="land-map-card" aria-label="Cuplikan peta laporan Semarang">
-              <div class="land-map-stage"><div id="land-map" style="width:100%; height:100%;"></div></div>
-              <div class="land-map-bar">
-                <div style="display:flex; align-items:center; gap:10px;">
-                  <span class="badge badge-tuntas">${statusIconSvg("tuntas")}<span>Bukti Terbuka</span></span>
-                  <div style="font-size:var(--text-xs);">
-                    <strong style="color:var(--ink-900);">${esc(proofReport.id)}</strong> &middot; ${esc(proofReport.district)}
-                  </div>
-                </div>
-                <a href="#laporan/${esc(proofReport.id)}" class="prose-link" style="font-size:var(--text-xs);">Periksa Bukti</a>
-              </div>
+            <div class="land-map-frame" aria-label="Peta laporan warga Kota Semarang">
+              <div class="land-map-stage"><div id="land-map"></div></div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Section 2: Asymmetric 3 Pillars & 4-Party Collaboration -->
-      <section id="sec-pilar" class="land-section" aria-label="Tiga pilar dan kolaborasi">
+      <!-- Section 2: Spacious 3-Column Centered Illustrated Showcase (Zero Box Spam) -->
+      <section id="sec-layanan" class="land-section" aria-label="Tiga layanan utama CIVORA">
         <div class="land-wrap">
-          <div class="section-head" style="margin-bottom:20px;">
+          <div class="land-center-head">
+            <h2>Satu pintu untuk kebutuhan harian warga</h2>
+            <p>Tiga layanan utama yang terhubung langsung ke lokasi dan dinas terkait di Kota Semarang.</p>
+          </div>
+
+          <div class="land-pillars">
+            <div class="land-pillar">
+              <div class="land-pillar-art">
+                <img src="assets/img/svc-waste.jpg" alt="Ilustrasi pelaporan isu lingkungan dan lokasi di peta" width="400" height="300" fetchpriority="high" />
+              </div>
+              <h3>Lapor Isu di Peta</h3>
+              <p>Tandai titik jalan rusak, saluran tersumbat, atau lampu padam langsung pada lokasi sebenarnya.</p>
+            </div>
+
+            <div class="land-pillar">
+              <div class="land-pillar-art">
+                <img src="assets/img/svc-admin.jpg" alt="Ilustrasi pengurusan layanan harian warga secara digital" width="400" height="300" />
+              </div>
+              <h3>Urus Layanan Harian</h3>
+              <p>Ajukan formulir digital berpelacakan atau cek syarat dan lokasi loket resmi tanpa bingung mencari dinas.</p>
+            </div>
+
+            <div class="land-pillar">
+              <div class="land-pillar-art">
+                <img src="assets/img/svc-health.jpg" alt="Ilustrasi musyawarah warga dan kesehatan lingkungan" width="400" height="300" />
+              </div>
+              <h3>Musyawarah &amp; Aksi Warga</h3>
+              <p>Bahas kebutuhan lingkungan bersama pengurus kampung, komunitas lapangan, dan petugas wilayah.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Navy Proof Band (Show, Don't Over-Explain) -->
+      <section id="sec-bukti" class="land-band" aria-label="Bukti tuntas terbuka">
+        <div class="land-wrap">
+          <div class="land-proof-grid">
             <div>
-              <h2>Satu pintu untuk tiga kebutuhan warga</h2>
-              <p style="font-size:var(--text-sm); color:var(--ink-500); margin-top:4px;">Pelaporan geospasial, layanan harian, dan musyawarah wilayah yang terhubung langsung ke dinas teknis.</p>
+              <h2>Setiap laporan berujung bukti terbuka</h2>
+              <p>Setiap tahapan tercatat jujur dari diterima sampai tuntas disertai foto sebelum dan sesudah. Identitas pelapor disembunyikan dari publik dan metadata EXIF foto dihapus otomatis.</p>
+              <a href="#laporan/${esc(proofReport.id)}" class="btn btn-action">Periksa Jejak ${esc(proofReport.id)}</a>
             </div>
-          </div>
 
-          <article class="svc-intro" style="margin-bottom:20px;">
-            <div class="svc-intro-copy">
-              <div class="ledger-top">
-                <span class="badge badge-tuntas">Peta Geospasial</span>
-                <span class="badge badge-diverifikasi">Layanan Harian</span>
-                <span class="badge badge-diterima">Musyawarah</span>
+            <div class="compare-box" id="land-compare-box">
+              <img src="${esc(proofReport.afterPhoto || "assets/img/impact-after.jpg")}" alt="Kondisi sesudah penanganan ${esc(proofReport.id)}" width="720" height="450" loading="lazy" />
+              <div class="compare-before" id="land-compare-before" style="clip-path: inset(0 50% 0 0);">
+                <img src="${esc(proofReport.beforePhoto || "assets/img/impact-before.jpg")}" alt="Kondisi sebelum penanganan ${esc(proofReport.id)}" width="720" height="450" loading="lazy" />
               </div>
-              <h3 style="font-size:var(--text-lg);">Warga tidak perlu menebak dinas mana yang berwenang</h3>
-              <p style="font-size:var(--text-sm);">Tandai titik masalah di peta atau pilih layanan harian yang dibutuhkan. Sistem memeriksa potensi laporan duplikat di sekitar titik, menghapus metadata EXIF foto otomatis, dan mengarahkan disposisi ke instansi terkait.</p>
-              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
-                <a href="#dashboard" class="btn btn-primary btn-sm">Masuk ke Portal CIVORA</a>
-                <a href="#layanan" class="btn btn-outline btn-sm">Lihat Direktori Layanan</a>
+              <div class="compare-divider" id="land-compare-divider" style="left:50%;">
+                <div class="compare-knob" aria-hidden="true">&harr;</div>
               </div>
-            </div>
-            <div class="svc-intro-art">
-              <img src="assets/img/svc-hero.jpg" alt="Ilustrasi pelayanan publik satu pintu Kota Semarang" width="640" height="360" fetchpriority="high" />
-            </div>
-          </article>
-
-          <div class="land-role-grid" aria-label="Kolaborasi empat pihak di CIVORA">
-            <div class="land-role-cell">
-              <div class="land-role-head">
-                <h3 style="font-size:var(--text-base);">Warga Kota Semarang</h3>
-                <span class="dossier-code">Peran 01</span>
-              </div>
-              <p style="font-size:var(--text-sm);">Melapor kurang dari 60 detik via OTP ringan (identitas tersembunyi publik), melacak layanan harian, menyanggah status Tuntas, dan ikut musyawarah.</p>
-            </div>
-            <div class="land-role-cell">
-              <div class="land-role-head">
-                <h3 style="font-size:var(--text-base);">Komunitas Lapangan (RT/RW)</h3>
-                <span class="dossier-code">Peran 02</span>
-              </div>
-              <p style="font-size:var(--text-sm);">Memverifikasi kondisi lokasi secara faktual, mengoordinasikan kerja bakti wilayah, dan menutup tugas khusus komunitas dengan pemisahan peran ketat.</p>
-            </div>
-            <div class="land-role-cell">
-              <div class="land-role-head">
-                <h3 style="font-size:var(--text-base);">Petugas [NAMA DINAS]</h3>
-                <span class="dossier-code">Peran 03</span>
-              </div>
-              <p style="font-size:var(--text-sm);">Menerima disposisi terverifikasi, memproses pengajuan layanan digital, mengalihkan kewenangan (maks. 2x), dan wajib melampirkan foto bukti tuntas.</p>
-            </div>
-            <div class="land-role-cell">
-              <div class="land-role-head">
-                <h3 style="font-size:var(--text-base);">Admin / Moderator</h3>
-                <span class="dossier-code">Peran 04</span>
-              </div>
-              <p style="font-size:var(--text-sm);">Menangani eskalasi [BATAS WAKTU], meninjau banding 1x atas laporan ditolak, memisahkan penggabungan keliru, dan menjaga kualitas ruang musyawarah.</p>
+              <span class="compare-label compare-label-left">Sebelum</span>
+              <span class="compare-label compare-label-right">Sesudah (Tuntas)</span>
+              <input type="range" min="5" max="95" value="50" class="compare-range" id="land-compare-range" aria-label="Geser perbandingan foto sebelum dan sesudah" />
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Section 3: Navy Architectural Band (8-Status Lifecycle + Privacy) -->
-      <section id="sec-alur" class="land-band" aria-label="Alur delapan status terbuka">
+      <!-- Section 4: Calm Centered Closing CTA -->
+      <section id="sec-mulai" class="land-cta-band" aria-label="Masuk ke portal CIVORA">
         <div class="land-wrap">
-          <h2>Dari laporan masuk sampai bukti tuntas, tanpa status menggantung</h2>
-          <p style="margin-top:6px; max-width:62ch;">Empat tahap utama memastikan kejelasan alur, sementara empat status pengecualian menjaga agar tidak ada laporan warga yang hilang tanpa alasan tertulis.</p>
-          <div class="land-steps">
-            <div class="land-step">
-              <span class="land-step-num">01</span>
-              <h3>Diterima</h3>
-              <p style="font-size:var(--text-sm);">Titik peta dan foto tercatat. Metadata EXIF foto dihapus otomatis demi privasi pelapor.</p>
-            </div>
-            <div class="land-step">
-              <span class="land-step-num">02</span>
-              <h3>Diverifikasi</h3>
-              <p style="font-size:var(--text-sm);">Komunitas atau moderator memastikan kesesuaian lapangan lalu meneruskan ke dinas berwenang.</p>
-            </div>
-            <div class="land-step">
-              <span class="land-step-num">03</span>
-              <h3>Ditindaklanjuti</h3>
-              <p style="font-size:var(--text-sm);">Petugas menjadwalkan perbaikan. Laporan diam melewati [BATAS WAKTU] otomatis naik ke Admin.</p>
-            </div>
-            <div class="land-step">
-              <span class="land-step-num">04</span>
-              <h3>Tuntas + Bukti</h3>
-              <p style="font-size:var(--text-sm);">Wajib melampirkan foto sesudah penanganan. Pelapor memiliki hak sanggah dalam [BATAS SANGGAH].</p>
-            </div>
-          </div>
-
-          <div class="land-safeguard-strip">
-            <div><strong>Digabung + Pisahkan:</strong> Laporan duplikat disatukan ke induk dan bisa dipisahkan kembali oleh Admin bila keliru.</div>
-            <div><strong>Dialihkan (Maks. 2x):</strong> Pengalihan antar-dinas dibatasi 2 kali sebelum eskalasi otomatis ke Admin.</div>
-            <div><strong>Ditolak + Banding 1x:</strong> Penolakan wajib alasan tertulis dan pelapor berhak mengajukan peninjauan ulang.</div>
-            <div><strong>Darurat Terpisah:</strong> Kejadian darurat jiwa langsung diarahkan ke ${esc(DATA.EMERGENCY_NUMBER)}.</div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 4: Interactive Open Evidence + Live Projects -->
-      <section id="sec-bukti" class="land-section-alt" aria-label="Bukti tuntas dan pemantauan proyek">
-        <div class="land-wrap">
-          <div class="section-head" style="margin-bottom:20px;">
-            <div>
-              <h2>Bukti Tuntas Terbuka &amp; Proyek Wilayah</h2>
-              <p style="font-size:var(--text-sm); color:var(--ink-500); margin-top:4px;">Bandingkan kondisi sebelum dan sesudah penanganan secara langsung, serta pantau agenda lapangan.</p>
-            </div>
-            <a href="#transparansi" class="btn btn-outline btn-sm">Lihat Semua Proyek</a>
-          </div>
-
-          <div class="grid-12">
-            <article class="panel col-7">
-              <div class="panel-head">
-                <h3 class="panel-title">${esc(proofReport.id)} &middot; ${esc(proofReport.title)}</h3>
-                <a href="#laporan/${esc(proofReport.id)}" class="prose-link" style="font-size:var(--text-xs);">Buka Linimasa</a>
-              </div>
-              <div class="panel-pad">
-                <div class="compare-box" id="land-compare-box">
-                  <img src="${esc(proofReport.afterPhoto || "assets/img/impact-after.jpg")}" alt="Kondisi sesudah penanganan ${esc(proofReport.id)}" width="720" height="450" loading="lazy" />
-                  <div class="compare-before" id="land-compare-before" style="clip-path: inset(0 50% 0 0);">
-                    <img src="${esc(proofReport.beforePhoto || "assets/img/impact-before.jpg")}" alt="Kondisi sebelum penanganan ${esc(proofReport.id)}" width="720" height="450" loading="lazy" />
-                  </div>
-                  <div class="compare-divider" id="land-compare-divider" style="left:50%;">
-                    <div class="compare-knob" aria-hidden="true">&harr;</div>
-                  </div>
-                  <span class="compare-label compare-label-left">Sebelum</span>
-                  <span class="compare-label compare-label-right">Sesudah (Tuntas)</span>
-                  <input type="range" min="5" max="95" value="50" class="compare-range" id="land-compare-range" aria-label="Geser perbandingan foto sebelum dan sesudah di beranda" />
-                </div>
-              </div>
-            </article>
-
-            <section class="panel col-5" aria-label="Proyek dan agenda terbaru">
-              <div class="panel-head">
-                <h3 class="panel-title">Proyek Wilayah &amp; Kerja Bakti</h3>
-                <a href="#komunitas" class="prose-link" style="font-size:var(--text-xs);">Komunitas</a>
-              </div>
-              <div class="ledger ledger-inside">
-                ${DATA.PUBLIC_PROJECTS.slice(0, 2)
-                  .map(
-                    (p) => `
-                    <a href="#transparansi" class="ledger-row">
-                      <div class="ledger-main">
-                        <div class="ledger-top">
-                          <span class="dossier-code">${esc(p.id)}</span>
-                          <span class="badge badge-diverifikasi">${esc(p.district)}</span>
-                          <span class="tag-subtle tabular">${p.progress}%</span>
-                        </div>
-                        <div class="ledger-title" style="font-size:var(--text-sm);">${esc(p.title)}</div>
-                        <div class="ledger-sub">${esc(p.agency)} &middot; ${esc(p.budgetLabel)}</div>
-                      </div>
-                    </a>
-                  `
-                  )
-                  .join("")}
-                ${(state.events || [])
-                  .slice(0, 1)
-                  .map(
-                    (ev) => `
-                    <a href="#komunitas" class="ledger-row" style="align-items:center;">
-                      <div class="date-stamp">
-                        <span class="date-stamp-month">${esc(ev.month)}</span>
-                        <span class="date-stamp-day tabular">${esc(ev.day)}</span>
-                      </div>
-                      <div class="ledger-main">
-                        <span class="badge badge-tuntas" style="width:fit-content;">Kerja Bakti</span>
-                        <div class="ledger-title" style="font-size:var(--text-sm);">${esc(ev.title)}</div>
-                        <div class="ledger-sub">${esc(ev.location)} &middot; ${ev.participants}/${ev.quota} peserta</div>
-                      </div>
-                    </a>
-                  `
-                  )
-                  .join("")}
-              </div>
-            </section>
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 5: Direct Entry CTA -->
-      <section id="sec-mulai" class="land-cta-band" aria-label="Mulai menggunakan CIVORA">
-        <div class="land-wrap">
-          <h2>Mulai dari satu laporan atau pengajuan layanan</h2>
-          <p>Seluruh peta, buku laporan 8 status, dan direktori layanan dapat diakses langsung tanpa hambatan.</p>
-          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
-            <a href="#lapor" class="btn btn-action">Buat Laporan Sekarang</a>
-            <a href="#dashboard" class="btn btn-primary">Buka Portal CIVORA</a>
+          <h2>Mulai dari satu laporan atau layanan harian</h2>
+          <p>Buka portal lengkap untuk memantau peta Semarang, direktori layanan, dan ruang musyawarah warga.</p>
+          <div class="land-cta-actions">
+            <a href="#dashboard" class="btn btn-primary">Masuk ke Portal CIVORA</a>
+            <a href="#lapor" class="btn btn-outline">Buat Laporan Baru</a>
             <button type="button" class="btn btn-ghost" id="btn-replay-intro">Putar Ulang Intro</button>
           </div>
         </div>
@@ -1473,11 +1339,11 @@
           .addTo(landMap)
           .bindPopup(
             `<div style="max-width:210px; font-family:var(--font-sans);">
-              <div style="font-size:11px; font-weight:700; color:#4E6072;">${esc(r.id)} &middot; ${esc(getCategoryLabel(r.category))}</div>
-              <div style="font-size:12.5px; font-weight:700; margin:3px 0 6px;">${esc(r.title)}</div>
-              <a href="#laporan/${esc(r.id)}" style="display:inline-block; padding:5px 10px; border-radius:6px; background:#12355B; color:#fff; font-size:11.5px; font-weight:600;">Buka Detail</a>
+              <div style="font-size:12px; font-weight:700; color:#4E6072;">${esc(r.id)} &middot; ${esc(getCategoryLabel(r.category))}</div>
+              <div style="font-size:13px; font-weight:700; margin:4px 0 8px;">${esc(r.title)}</div>
+              <a href="#laporan/${esc(r.id)}" style="display:inline-block; padding:8px 12px; border-radius:6px; background:#12355B; color:#fff; font-size:12px; font-weight:600;">Buka Detail</a>
             </div>`,
-            { maxWidth: 220 }
+            { maxWidth: 224 }
           );
       });
     }
@@ -1494,9 +1360,7 @@
     }
 
     const replayBtn = document.getElementById("btn-replay-intro");
-    if (replayBtn) {
-      replayBtn.addEventListener("click", () => playIntroCurtain(true));
-    }
+    if (replayBtn) replayBtn.addEventListener("click", () => playIntroCurtain(true));
   }
 
   /* ========================================================================
@@ -1904,18 +1768,18 @@
           </div>
         </div>
 
-        <div class="panel panel-pad" style="padding:12px 14px; margin-bottom:18px; display:flex; flex-wrap:wrap; gap:8px; align-items:center;">
+        <div class="panel panel-pad" style="padding:var(--s-3) var(--s-4); margin-bottom:var(--s-4); display:flex; flex-wrap:wrap; gap:var(--s-2); align-items:center;">
           <label for="dir-search" style="position:absolute; width:1px; height:1px; overflow:hidden;">Cari laporan</label>
-          <input type="search" class="input" id="dir-search" style="max-width:250px; min-height:38px;" placeholder="Cari jalan, kecamatan, CVR..." value="${esc(ui.mapFilters.q)}" />
-          <select class="select" id="dir-cat" style="width:auto; min-height:38px;" aria-label="Filter kategori">
+          <input type="search" class="input" id="dir-search" style="max-width:250px;" placeholder="Cari jalan, kecamatan, CVR..." value="${esc(ui.mapFilters.q)}" />
+          <select class="select" id="dir-cat" style="width:auto;" aria-label="Filter kategori">
             <option value="all">Semua Kategori</option>
             ${DATA.CATEGORIES.map((c) => `<option value="${esc(c.id)}" ${ui.mapFilters.category === c.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
           </select>
-          <select class="select" id="dir-status" style="width:auto; min-height:38px;" aria-label="Filter status">
+          <select class="select" id="dir-status" style="width:auto;" aria-label="Filter status">
             <option value="all">Semua Status (8)</option>
             ${Object.keys(DATA.STATUS_META).map((k) => `<option value="${k}" ${ui.mapFilters.status === k ? "selected" : ""}>${esc(DATA.STATUS_META[k].label)}</option>`).join("")}
           </select>
-          <select class="select" id="dir-urg" style="width:auto; min-height:38px;" aria-label="Filter urgensi">
+          <select class="select" id="dir-urg" style="width:auto;" aria-label="Filter urgensi">
             <option value="all">Semua Urgensi</option>
             <option value="kritis" ${ui.mapFilters.urgency === "kritis" ? "selected" : ""}>Kritis</option>
             <option value="tinggi" ${ui.mapFilters.urgency === "tinggi" ? "selected" : ""}>Tinggi</option>
@@ -2710,8 +2574,8 @@
             <p>Pengajuan daring disertai nomor lacak untuk dinas yang telah siap, serta direktori syarat dokumen dan titik loket resmi Kota Semarang.</p>
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:4px;">
               <label for="svc-search" style="position:absolute; width:1px; height:1px; overflow:hidden;">Cari layanan</label>
-              <input type="search" class="input" id="svc-search" style="max-width:280px; min-height:40px;" placeholder="Cari surat, sampah, loket..." value="${esc(ui.serviceFilters.q)}" />
-              <a href="#akun" class="btn btn-outline btn-sm" style="min-height:40px;">Lacak Pengajuan (${state.serviceTickets.length})</a>
+              <input type="search" class="input" id="svc-search" style="max-width:280px;" placeholder="Cari surat, sampah, loket..." value="${esc(ui.serviceFilters.q)}" />
+              <a href="#akun" class="btn btn-outline btn-sm">Lacak Pengajuan (${state.serviceTickets.length})</a>
             </div>
           </div>
           <div class="svc-intro-art">
@@ -2996,9 +2860,11 @@
           <button type="button" class="btn btn-primary" id="btn-new-topic">Buat Topik Musyawarah</button>
         </div>
 
-        <div class="tabs" role="tablist" aria-label="Kategori ruang musyawarah">
-          <button type="button" role="tab" class="tab-btn" aria-selected="${ui.discussionTab === "topik"}" data-mtab="topik">Topik Pembahasan (${visible.length})</button>
-          <button type="button" role="tab" class="tab-btn" aria-selected="${ui.discussionTab === "aksi"}" data-mtab="aksi">Jadwal Kerja Bakti (${visibleEvents.length})</button>
+        <div class="tabs-wrap">
+          <div class="tabs" role="tablist" aria-label="Kategori ruang musyawarah">
+            <button type="button" role="tab" class="tab-btn" aria-selected="${ui.discussionTab === "topik"}" data-mtab="topik">Topik (${visible.length})</button>
+            <button type="button" role="tab" class="tab-btn" aria-selected="${ui.discussionTab === "aksi"}" data-mtab="aksi">Kerja Bakti (${visibleEvents.length})</button>
+          </div>
         </div>
 
         <div class="chip-group" style="margin-bottom:18px;" role="group" aria-label="Filter kecamatan">
@@ -3062,9 +2928,9 @@
                                 <a href="#musyawarah/${esc(d.id)}">${esc(d.title)}</a>
                               </h2>
                               <p style="font-size:var(--text-sm);">${esc(d.body)}</p>
-                              <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap; margin-top:6px;">
+                              <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--s-2); flex-wrap:wrap; margin-top:var(--s-2);">
                                 <span class="tag-subtle">${esc(d.authorLabel)} &middot; <strong class="tabular">${d.comments.length}</strong> tanggapan</span>
-                                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                                <div style="display:flex; gap:var(--s-2); flex-wrap:wrap;">
                                   <button type="button" class="btn ${supported ? "btn-teal" : "btn-outline"} btn-sm" data-support-topic="${esc(d.id)}" aria-pressed="${supported}">
                                     ${supported ? "Didukung" : "Dukung Usulan"} (<span class="tabular">${d.supportCount || 0}</span>)
                                   </button>
@@ -3829,39 +3695,109 @@
     `;
   }
 
+  /* ---------- Mode Demo Dialog (Hidden by Default, ?demo=1 or Footer Trigger) ---------- */
+  function openDemoModeModal() {
+    const roleOrder = ["guest", "warga", "komunitas", "petugas", "admin"];
+    openModal(
+      "Mode Demo: Simulasi Peran",
+      "Alat penguji & demo terpisah dari tampilan warga. Pilih peran untuk menguji kewenangan RBAC atau reset data awal.",
+      `
+        <form id="demo-role-form" class="field">
+          <div class="demo-radio-list" role="radiogroup" aria-label="Pilih peran simulasi Mode Demo">
+            ${roleOrder
+              .map((rk) => {
+                const r = DATA.ROLES[rk];
+                const checked = state.currentRole === rk;
+                return `
+                  <label class="demo-radio-row ${checked ? "is-checked" : ""}" for="demo-role-${rk}">
+                    <input type="radio" name="demoRole" id="demo-role-${rk}" value="${rk}" ${checked ? "checked" : ""} />
+                    <span>
+                      <span class="demo-radio-title">${esc(r.shortRole)} (${esc(r.name)})</span>
+                      <span class="demo-radio-desc">${esc(r.description)}</span>
+                    </span>
+                  </label>
+                `;
+              })
+              .join("")}
+          </div>
+          <div style="display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--s-2); padding-top:var(--s-3); border-top:1px solid var(--border-hairline);">
+            <button type="button" class="btn btn-danger-outline" id="demo-reset-btn">Reset Data Awal</button>
+            <div style="display:flex; gap:var(--s-2);">
+              <button type="button" class="btn btn-outline" id="demo-cancel-btn">Tutup</button>
+              <button type="submit" class="btn btn-primary">Terapkan Peran</button>
+            </div>
+          </div>
+        </form>
+      `,
+      (root) => {
+        root.querySelector("#demo-cancel-btn").addEventListener("click", closeModal);
+        root.querySelectorAll('input[name="demoRole"]').forEach((inp) => {
+          inp.addEventListener("change", () => {
+            root.querySelectorAll(".demo-radio-row").forEach((row) => {
+              row.classList.toggle("is-checked", row.contains(inp));
+            });
+          });
+        });
+        root.querySelector("#demo-reset-btn").addEventListener("click", () => {
+          state = createInitialState();
+          clearDraft();
+          saveState();
+          closeModal();
+          showToast("Data demo dikembalikan ke kondisi awal.");
+          renderRoute();
+        });
+        root.querySelector("#demo-role-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const sel = root.querySelector('input[name="demoRole"]:checked');
+          if (!sel) return;
+          state.currentRole = sel.value;
+          ui.akunTab = "default";
+          saveState();
+          closeModal();
+          showToast(`Mode Demo aktif sebagai ${DATA.ROLES[state.currentRole].shortRole}.`);
+          renderRoute();
+        });
+      }
+    );
+  }
+
+  function ensureActiveTabVisible(container) {
+    const active = container && container.querySelector('.tab-btn[aria-selected="true"]');
+    if (active && typeof active.scrollIntoView === "function") {
+      active.scrollIntoView({ inline: "nearest", block: "nearest" });
+    }
+  }
+
   /* ========================================================================
-     VIEW 6: AKUN, SIMULASI 4 PERAN & RUANG TUGAS RBAC (#akun)
+     VIEW 6: AKUN & RUANG TUGAS (#akun) — Clean Citizen View, No Demo Clutter
      ======================================================================== */
   function renderAccountView(main) {
     const u = getUser();
+    const shortIntro =
+      u.role === "guest"
+        ? "Akses baca publik aktif. Masuk lewat OTP untuk melapor dan memantau layanan."
+        : u.role === "warga"
+        ? "Akun warga terverifikasi OTP. Identitas pribadi disembunyikan dari publik."
+        : `Ruang tugas aktif untuk ${u.shortRole} Kota Semarang.`;
 
     main.innerHTML = `
       <div class="container">
-        <section class="profile-header" aria-label="Profil dan sesi peran">
-          <div style="display:flex; align-items:center; gap:14px;">
-            <div class="profile-avatar-lg" aria-hidden="true">${esc(u.avatar)}</div>
-            <div>
-              <h1>${esc(u.name)} <span style="font-weight:500; font-size:var(--text-base); opacity:0.9;">(${esc(u.shortRole)})</span></h1>
-              <p>${esc(u.description)}</p>
+        <section class="profile-header" aria-label="Profil akun">
+          <div class="profile-top-row">
+            <div class="profile-identity">
+              <div class="profile-avatar-lg" aria-hidden="true">${esc(u.avatar)}</div>
+              <div>
+                <h1>${esc(u.name)}</h1>
+                <p class="profile-summary">${esc(shortIntro)}</p>
+              </div>
             </div>
+            ${u.role === "guest" ? `<button type="button" class="btn btn-action" id="btn-otp-login">Masuk via OTP</button>` : ""}
           </div>
-          <div style="display:flex; gap:8px; flex-wrap:wrap;">
-            ${u.role === "guest" ? `<button type="button" class="btn btn-action btn-sm" id="btn-otp-login">Masuk Akun Warga (OTP)</button>` : ""}
-            <button type="button" class="btn btn-outline btn-sm" id="btn-reset-demo" style="background:rgba(255,255,255,0.12); color:#fff; border-color:rgba(255,255,255,0.34);">Reset Data Awal</button>
-          </div>
-        </section>
 
-        <section class="panel panel-pad" style="padding:12px 16px; margin-bottom:20px;" aria-label="Pemilih peran simulasi">
-          <div style="display:flex; align-items:center; justify-content:space-between; gap:10px; flex-wrap:wrap;">
-            <strong style="font-size:var(--text-xs); color:var(--ink-700);">Simulasi Kewenangan Peran (RBAC):</strong>
-            <div class="chip-group">
-              ${["guest", "warga", "komunitas", "petugas", "admin"]
-                .map(
-                  (rk) => `<button type="button" class="chip-btn ${state.currentRole === rk ? "is-active" : ""}" style="min-height:36px; font-size:var(--text-xs);" data-switch-role="${rk}" aria-pressed="${state.currentRole === rk}">${esc(DATA.ROLES[rk].shortRole)}</button>`
-                )
-                .join("")}
-            </div>
-          </div>
+          <details class="access-disclosure">
+            <summary>Lihat hak akses saya</summary>
+            <div class="access-disclosure-body">${esc(u.description)}</div>
+          </details>
         </section>
 
         <div id="role-workspace"></div>
@@ -3870,24 +3806,6 @@
 
     const otpBtn = document.getElementById("btn-otp-login");
     if (otpBtn) otpBtn.addEventListener("click", () => requireLoginOrRun("mengaktifkan akun Warga", () => renderRoute()));
-
-    document.getElementById("btn-reset-demo").addEventListener("click", () => {
-      state = createInitialState();
-      clearDraft();
-      saveState();
-      showToast("Seluruh data dikembalikan ke kondisi awal.");
-      renderRoute();
-    });
-
-    document.querySelectorAll("[data-switch-role]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        state.currentRole = btn.getAttribute("data-switch-role");
-        ui.akunTab = "default";
-        saveState();
-        showToast(`Peran aktif: ${DATA.ROLES[state.currentRole].shortRole}.`);
-        renderRoute();
-      });
-    });
 
     const host = document.getElementById("role-workspace");
     if (u.role === "guest" || u.role === "warga") renderWargaWorkspace(host, u);
@@ -3903,14 +3821,17 @@
     const draft = loadDraft();
 
     host.innerHTML = `
-      <div class="tabs" role="tablist" aria-label="Aktivitas warga">
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "laporan"}" data-tab="laporan">Laporan &amp; Pantauan (${myReports.length})</button>
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "layanan"}" data-tab="layanan">Pengajuan Layanan (${state.serviceTickets.length})</button>
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "kegiatan"}" data-tab="kegiatan">Kerja Bakti (${myEvents.length})</button>
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "draf"}" data-tab="draf">Draf Offline (${draft ? 1 : 0})</button>
+      <div class="tabs-wrap">
+        <div class="tabs" role="tablist" aria-label="Aktivitas warga">
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "laporan"}" data-tab="laporan">Laporan (${myReports.length})</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "layanan"}" data-tab="layanan">Layanan (${state.serviceTickets.length})</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "kegiatan"}" data-tab="kegiatan">Kerja Bakti (${myEvents.length})</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "draf"}" data-tab="draf">Draf (${draft ? 1 : 0})</button>
+        </div>
       </div>
       <div id="warga-tab-body" role="tabpanel"></div>
     `;
+    ensureActiveTabVisible(host);
 
     host.querySelectorAll("[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -4023,12 +3944,15 @@
       <div class="banner banner-info" style="margin-bottom:16px;">
         <span><strong>Pemisahan Kewenangan Komunitas:</strong> Boleh memverifikasi laporan awal dan menutup Tuntas laporan yang ditugaskan ke Komunitas Lapangan, tetapi <strong>dilarang menutup laporan yang diverifikasi oleh akun yang sama</strong>.</span>
       </div>
-      <div class="tabs" role="tablist" aria-label="Tugas komunitas lapangan">
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "verifikasi"}" data-ktab="verifikasi">Antrean Verifikasi (${needVerify.length})</button>
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "tugas"}" data-ktab="tugas">Tugas Komunitas (${assignedToKomunitas.length})</button>
+      <div class="tabs-wrap">
+        <div class="tabs" role="tablist" aria-label="Tugas komunitas lapangan">
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "verifikasi"}" data-ktab="verifikasi">Verifikasi (${needVerify.length})</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "tugas"}" data-ktab="tugas">Tugas (${assignedToKomunitas.length})</button>
+        </div>
       </div>
       <div id="komunitas-tab-body" role="tabpanel"></div>
     `;
+    ensureActiveTabVisible(host);
 
     host.querySelectorAll("[data-ktab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -4114,12 +4038,15 @@
     const sel = queue.find((r) => r.id === ui.petugasSelectedId);
 
     host.innerHTML = `
-      <div class="tabs" role="tablist" aria-label="Ruang tugas petugas dinas">
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "laporan"}" data-ptab="laporan">Antrean Laporan ${esc(u.agency)} (${queue.length})</button>
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "layanan"}" data-ptab="layanan">Pengajuan Layanan Digital (${agencyTickets.length})</button>
+      <div class="tabs-wrap">
+        <div class="tabs" role="tablist" aria-label="Ruang tugas petugas dinas">
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "laporan"}" data-ptab="laporan">Laporan (${queue.length})</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "layanan"}" data-ptab="layanan">Layanan (${agencyTickets.length})</button>
+        </div>
       </div>
       <div id="petugas-tab-body" role="tabpanel"></div>
     `;
+    ensureActiveTabVisible(host);
 
     host.querySelectorAll("[data-ptab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -4258,16 +4185,19 @@
     const flaggedTopics = state.discussions.filter((d) => d.flagged && !d.hiddenByModerator);
 
     host.innerHTML = `
-      <div class="tabs" role="tablist" aria-label="Moderasi dan tata kelola admin">
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "eskalasi"}" data-atab="eskalasi">Eskalasi [BATAS WAKTU] (${escalated.length})</button>
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "banding"}" data-atab="banding">Banding Ditolak (${appeals.length})</button>
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "duplikat"}" data-atab="duplikat">Digabung / Pisahkan (${merged.length})</button>
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "musyawarah"}" data-atab="musyawarah">Moderasi Musyawarah (${flaggedTopics.length})</button>
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "rbac"}" data-atab="rbac">Matriks Kewenangan</button>
-        <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "audit"}" data-atab="audit">Log Audit (${state.auditLog.length})</button>
+      <div class="tabs-wrap">
+        <div class="tabs" role="tablist" aria-label="Moderasi dan tata kelola admin">
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "eskalasi"}" data-atab="eskalasi">Eskalasi (${escalated.length})</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "banding"}" data-atab="banding">Banding (${appeals.length})</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "duplikat"}" data-atab="duplikat">Digabung (${merged.length})</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "musyawarah"}" data-atab="musyawarah">Moderasi (${flaggedTopics.length})</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "rbac"}" data-atab="rbac">RBAC</button>
+          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "audit"}" data-atab="audit">Audit (${state.auditLog.length})</button>
+        </div>
       </div>
       <div id="admin-tab-body" role="tabpanel"></div>
     `;
+    ensureActiveTabVisible(host);
 
     host.querySelectorAll("[data-atab]").forEach((btn) => {
       btn.addEventListener("click", () => {
@@ -4553,12 +4483,19 @@
     });
   });
 
+  const demoBtn = document.getElementById("open-demo-mode-btn");
+  if (demoBtn) demoBtn.addEventListener("click", openDemoModeModal);
+
   window.addEventListener("hashchange", renderRoute);
   window.addEventListener("DOMContentLoaded", () => {
     const hasHash = Boolean(window.location.hash && window.location.hash !== "#");
     if (!hasHash) window.location.hash = "#beranda";
     renderRoute();
-    if (parseHash().name === "beranda") {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get("demo") === "1") {
+      finishIntro();
+      openDemoModeModal();
+    } else if (parseHash().name === "beranda") {
       playIntroCurtain(false);
     }
   });
