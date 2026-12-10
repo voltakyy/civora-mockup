@@ -558,28 +558,120 @@ button, input, select, textarea { font-family: inherit; font-size: inherit; }
   gap: 8px;
 }
 
-/* Custom Leaflet DivIcon Pin */
-.civ-pin {
-  width: 28px;
-  height: 28px;
-  border-radius: 50% 50% 50% 0;
-  transform: rotate(-45deg);
-  border: 2px solid #fff;
-  box-shadow: 0 3px 8px rgba(16, 32, 48, 0.28);
+/* Custom Leaflet DivIcon Pin (Category Color + Icon + Critical Pulse) */
+.civ-pin-wrap {
+  position: relative;
+  width: 32px;
+  height: 32px;
   display: grid;
   place-items: center;
 }
-.civ-pin > span {
-  width: 8px;
-  height: 8px;
-  border-radius: 50%;
-  background: #fff;
-  transform: rotate(45deg);
+.civ-pin {
+  position: relative;
+  z-index: 2;
+  width: 30px;
+  height: 30px;
+  border-radius: 50% 50% 50% 0;
+  transform: rotate(-45deg);
+  border: 2px solid #fff;
+  box-shadow: 0 3px 8px rgba(16, 32, 48, 0.3);
+  display: grid;
+  place-items: center;
+  color: #fff;
 }
-.civ-pin-action { background: var(--orange-500); }
-.civ-pin-navy { background: var(--navy-700); }
-.civ-pin-teal { background: var(--teal-600); }
-.civ-pin-muted { background: var(--ink-500); }
+.civ-pin-inner {
+  transform: rotate(45deg);
+  display: grid;
+  place-items: center;
+}
+.civ-pin-jalan { background: #D96B27; }
+.civ-pin-drainase { background: #1D5F9E; }
+.civ-pin-lampu { background: #C58A14; }
+.civ-pin-lingkungan { background: #1A8F87; }
+.civ-pin-fasilitas { background: #475569; }
+.civ-pin-muted { background: var(--ink-500); opacity: 0.78; }
+
+.civ-pin-done-mark {
+  position: absolute;
+  top: -3px;
+  right: -3px;
+  z-index: 3;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--teal-600);
+  color: #fff;
+  border: 1.5px solid #fff;
+  display: grid;
+  place-items: center;
+}
+
+.civ-pin-pulse {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  transform: translate(-50%, -50%) scale(0.85);
+  border: 2.5px solid #D92D20;
+  background: rgba(217, 45, 32, 0.22);
+  z-index: 1;
+  pointer-events: none;
+  animation: civ-critical-pulse 1.25s ease-out infinite;
+}
+
+@keyframes civ-critical-pulse {
+  0% {
+    transform: translate(-50%, -50%) scale(0.82);
+    opacity: 0.92;
+  }
+  70% {
+    transform: translate(-50%, -50%) scale(1.62);
+    opacity: 0;
+  }
+  100% {
+    transform: translate(-50%, -50%) scale(1.62);
+    opacity: 0;
+  }
+}
+
+.map-legend {
+  background: var(--surface);
+  border-bottom: 1px solid var(--border-subtle);
+  padding: 6px var(--s-4);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 10px 14px;
+  font-size: 0.73rem;
+  color: var(--ink-700);
+}
+.legend-item {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  white-space: nowrap;
+  font-weight: 600;
+}
+.legend-swatch {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+.legend-swatch-critical {
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  border: 2px solid #D92D20;
+  background: rgba(217, 45, 32, 0.2);
+  animation: civ-legend-blink 1.25s ease-out infinite;
+}
+@keyframes civ-legend-blink {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.35; }
+}
 
 /* ---------- Grid Helpers (Mobile 4-col -> Desktop 12-col) ---------- */
 .grid-12 {

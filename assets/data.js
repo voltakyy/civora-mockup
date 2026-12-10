@@ -22,12 +22,18 @@ window.CIVORA_DATA = {
   ],
 
   CATEGORIES: [
-    { id: "jalan", label: "Jalan & Trotoar", defaultAgency: "[NAMA DINAS A]" },
-    { id: "drainase", label: "Drainase & Saluran", defaultAgency: "[NAMA DINAS B]" },
-    { id: "lampu", label: "Lampu Jalan", defaultAgency: "[NAMA DINAS A]" },
-    { id: "lingkungan", label: "Lingkungan & Sampah", defaultAgency: "Komunitas Lapangan" },
-    { id: "fasilitas", label: "Fasilitas Umum", defaultAgency: "[NAMA DINAS C]" }
+    { id: "jalan", label: "Jalan & Trotoar", defaultAgency: "[NAMA DINAS A]", color: "#D96B27", pinClass: "civ-pin-jalan" },
+    { id: "drainase", label: "Drainase & Saluran", defaultAgency: "[NAMA DINAS B]", color: "#1D5F9E", pinClass: "civ-pin-drainase" },
+    { id: "lampu", label: "Lampu Jalan", defaultAgency: "[NAMA DINAS A]", color: "#C58A14", pinClass: "civ-pin-lampu" },
+    { id: "lingkungan", label: "Lingkungan & Sampah", defaultAgency: "Komunitas Lapangan", color: "#1A8F87", pinClass: "civ-pin-lingkungan" },
+    { id: "fasilitas", label: "Fasilitas Umum", defaultAgency: "[NAMA DINAS C]", color: "#475569", pinClass: "civ-pin-fasilitas" }
   ],
+
+  URGENCY_META: {
+    kritis: { key: "kritis", label: "Kritis", badgeClass: "badge-ditolak" },
+    tinggi: { key: "tinggi", label: "Tinggi", badgeClass: "badge-ditindaklanjuti" },
+    normal: { key: "normal", label: "Normal", badgeClass: "badge-diterima" }
+  },
 
   ROLES: {
     guest: {
@@ -157,6 +163,7 @@ window.CIVORA_DATA = {
       id: "CVR-001",
       title: "Penumpukan sampah dan saluran mampet di Taman RW 04 Tembalang",
       category: "lingkungan",
+      urgency: "tinggi",
       status: "tuntas",
       district: "Kec. Tembalang",
       address: "Taman Warga RW 04, Kel. Bulusan, Kec. Tembalang",
@@ -193,6 +200,7 @@ window.CIVORA_DATA = {
       id: "CVR-002",
       title: "Tiga titik lampu jalan padam di koridor Jl. Pandanaran KM 2",
       category: "lampu",
+      urgency: "tinggi",
       status: "ditindaklanjuti",
       district: "Kec. Semarang Tengah",
       address: "Jl. Pandanaran KM 2, Mugassari, Kec. Semarang Tengah",
@@ -228,6 +236,7 @@ window.CIVORA_DATA = {
       id: "CVR-003",
       title: "Lubang jalan berbahaya di sisi selatan Simpang Lima",
       category: "jalan",
+      urgency: "kritis",
       status: "diverifikasi",
       district: "Kec. Semarang Tengah",
       address: "Kawasan Simpang Lima Sisi Selatan, Kec. Semarang Tengah",
@@ -261,6 +270,7 @@ window.CIVORA_DATA = {
       id: "CVR-004",
       title: "Saluran drainase tersumbat sedimen di Jl. Mulawarman Selatan",
       category: "drainase",
+      urgency: "kritis",
       status: "diterima",
       district: "Kec. Tembalang",
       address: "Jl. Mulawarman Selatan, Kec. Tembalang",
@@ -293,6 +303,7 @@ window.CIVORA_DATA = {
       id: "CVR-005",
       title: "Pembersihan dan penataan area Balai RW 09 Tlogosari Kulon",
       category: "lingkungan",
+      urgency: "normal",
       status: "diverifikasi",
       district: "Kec. Pedurungan",
       address: "Balai RW 09, Tlogosari Kulon, Kec. Pedurungan",
@@ -326,6 +337,7 @@ window.CIVORA_DATA = {
       id: "CVR-006",
       title: "Perapian pot tanaman menghalangi trotoar RW 04 Tembalang",
       category: "lingkungan",
+      urgency: "normal",
       status: "diverifikasi",
       district: "Kec. Tembalang",
       address: "Jl. Banjarsari Selatan, RW 04, Kec. Tembalang",
@@ -359,6 +371,7 @@ window.CIVORA_DATA = {
       id: "CVR-007",
       title: "Aspal rusak di dekat simpang selatan Simpang Lima",
       category: "jalan",
+      urgency: "tinggi",
       status: "digabung",
       district: "Kec. Semarang Tengah",
       address: "Simpang Lima Sisi Selatan, Kec. Semarang Tengah",
@@ -392,6 +405,7 @@ window.CIVORA_DATA = {
       id: "CVR-008",
       title: "Permintaan pengecatan ulang pagar perumahan pribadi",
       category: "fasilitas",
+      urgency: "normal",
       status: "ditolak",
       district: "Kec. Banyumanik",
       address: "Kawasan Banyumanik, Kota Semarang",

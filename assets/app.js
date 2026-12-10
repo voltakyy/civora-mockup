@@ -7,8 +7,8 @@
   "use strict";
 
   const DATA = window.CIVORA_DATA;
-  const STATE_KEY = "civora_mockup_state_v2";
-  const DRAFT_KEY = "civora_report_draft_v2";
+  const STATE_KEY = "civora_mockup_state_v3";
+  const DRAFT_KEY = "civora_report_draft_v3";
   const SEMARANG_CENTER = [-7.0051, 110.4381];
 
   let activeMaps = [];
@@ -901,14 +901,46 @@
     return map;
   }
 
-  function createPinIcon(statusKey) {
-    const meta = DATA.STATUS_META[statusKey] || DATA.STATUS_META.diterima;
+  function categoryPinIconSvg(catId) {
+    const c = 'width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"';
+    switch (catId) {
+      case "jalan":
+        return `<svg ${c}><path d="M4 19 8 5"/><path d="M20 19 16 5"/><path d="M12 6v3"/><path d="M12 13v4"/></svg>`;
+      case "drainase":
+        return `<svg ${c}><path d="M12 2.7 6.3 10.6a7 7 0 1 0 11.4 0L12 2.7z"/></svg>`;
+      case "lampu":
+        return `<svg ${c}><path d="M9 18h6"/><path d="M10 22h4"/><path d="M12 2a7 7 0 0 0-4 12.7V17h8v-2.3A7 7 0 0 0 12 2z"/></svg>`;
+      case "lingkungan":
+        return `<svg ${c}><path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"/><path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"/></svg>`;
+      case "fasilitas":
+      default:
+        return `<svg ${c}><rect x="4" y="3" width="16" height="18" rx="2"/><path d="M9 7h1M14 7h1M9 11h1M14 11h1M9 21v-5h6v5"/></svg>`;
+    }
+  }
+
+  function createPinIcon(reportOrOpts) {
+    const opts = typeof reportOrOpts === "string"
+      ? { category: "fasilitas", status: reportOrOpts, urgency: "normal" }
+      : (reportOrOpts || { category: "fasilitas", status: "diterima", urgency: "normal" });
+
+    const catObj = DATA.CATEGORIES.find((c) => c.id === opts.category);
+    const isInactive = opts.status === "ditolak" || opts.status === "digabung";
+    const isTuntas = opts.status === "tuntas";
+    const isCriticalActive = opts.urgency === "kritis" && !isTuntas && !isInactive;
+    const pinClass = isInactive ? "civ-pin-muted" : (catObj ? catObj.pinClass : "civ-pin-fasilitas");
+
+    const doneHtml = isTuntas
+      ? `<span class="civ-pin-done-mark" aria-hidden="true"><svg width="9" height="9" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`
+      : "";
+
+    const pulseHtml = isCriticalActive ? `<span class="civ-pin-pulse" aria-hidden="true"></span>` : "";
+
     return window.L.divIcon({
       className: "",
-      html: `<div class="civ-pin ${meta.pinClass}"><span></span></div>`,
-      iconSize: [28, 28],
-      iconAnchor: [14, 28],
-      popupAnchor: [0, -28]
+      html: `<div class="civ-pin-wrap">${pulseHtml}<div class="civ-pin ${pinClass}"><span class="civ-pin-inner">${categoryPinIconSvg(opts.category)}</span></div>${doneHtml}</div>`,
+      iconSize: [32, 32],
+      iconAnchor: [16, 32],
+      popupAnchor: [0, -32]
     });
   }
 
@@ -1046,6 +1078,13 @@
           }
         </div>
 
+        <div class="map-legend" aria-label="Legenda warna kategori peta">
+          ${DATA.CATEGORIES.map(
+            (c) => `<span class="legend-item"><span class="legend-swatch" style="background:${c.color};"></span>${esc(c.label)}</span>`
+          ).join("")}
+          <span class="legend-item"><span class="legend-swatch-critical"></span>Urgensi Kritis (berkedip)</span>
+        </div>
+
         <div class="map-body">
           <div class="map-stage">
             <div id="main-map" aria-label="Peta interaktif OpenStreetMap Semarang"></div>
@@ -1072,7 +1111,10 @@
                         (r) => `
                         <article class="report-card ${ui.selectedReportId === r.id ? "is-selected" : ""}" data-report-id="${esc(r.id)}">
                           <div class="report-card-top">
-                            ${renderStatusBadge(r.status)}
+                            <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap;">
+                              ${renderStatusBadge(r.status)}
+                              ${r.urgency === "kritis" && r.status !== "tuntas" ? `<span class="escalate-flag">Kritis</span>` : ""}
+                            </div>
                             <span class="tag-subtle tabular">${esc(r.id)}</span>
                           </div>
                           <h3 class="report-card-title">${esc(r.title)}</h3>
@@ -1129,10 +1171,10 @@
     const markers = {};
     if (map) {
       filtered.forEach((r) => {
-        const marker = window.L.marker([r.lat, r.lng], { icon: createPinIcon(r.status) }).addTo(map);
+        const marker = window.L.marker([r.lat, r.lng], { icon: createPinIcon(r) }).addTo(map);
         marker.bindPopup(
           `<div style="max-width:220px; font-family:var(--font-sans);">
-            <div style="font-size:11px; font-weight:700; color:#5B6E80; margin-bottom:4px;">${esc(r.id)} &middot; ${esc(DATA.STATUS_META[r.status].label)}</div>
+            <div style="font-size:11px; font-weight:700; color:#5B6E80; margin-bottom:4px;">${esc(r.id)} &middot; ${esc(getCategoryLabel(r.category))}${r.urgency === "kritis" && r.status !== "tuntas" ? " &middot; <span style='color:#B42318;'>KRITIS</span>" : ""}</div>
             <div style="font-size:13px; font-weight:700; color:#102030; margin-bottom:6px; line-height:1.35;">${esc(r.title)}</div>
             <div style="font-size:12px; color:#5B6E80; margin-bottom:8px;">${esc(r.address)}</div>
             <a href="#laporan/${esc(r.id)}" style="display:inline-block; padding:6px 10px; border-radius:6px; background:#12355B; color:#fff; font-size:12px; font-weight:600;">Buka Detail &amp; Bukti</a>
@@ -1241,6 +1283,7 @@
             <article class="card">
               <div style="display:flex; flex-wrap:wrap; align-items:center; gap:8px; margin-bottom:10px;">
                 ${renderStatusBadge(r.status)}
+                ${r.urgency === "kritis" ? `<span class="escalate-flag">Urgensi: Kritis</span>` : r.urgency === "tinggi" ? `<span class="badge badge-ditindaklanjuti">Urgensi: Tinggi</span>` : ""}
                 <span class="tag-subtle">${esc(getCategoryLabel(r.category))}</span>
                 <span class="tag-subtle">&middot;</span>
                 <span class="tag-subtle">${esc(r.district)}</span>
@@ -1344,7 +1387,7 @@
 
     const map = createLeafletMap("detail-map", [r.lat, r.lng], 15);
     if (map) {
-      window.L.marker([r.lat, r.lng], { icon: createPinIcon(r.status) }).addTo(map);
+      window.L.marker([r.lat, r.lng], { icon: createPinIcon(r) }).addTo(map);
     }
 
     const range = document.getElementById("compare-range");
@@ -1451,6 +1494,7 @@
       district: "Kec. Semarang Tengah",
       address: "Sekitar Kawasan Simpang Lima, Kota Semarang",
       category: "jalan",
+      urgency: "normal",
       title: "",
       description: "",
       photoDataUrl: ""
@@ -1511,6 +1555,14 @@
                 ).join("")}
               </div>
               <p class="field-hint" style="margin-top:8px;">Anda tidak perlu mengetahui nama dinas. CIVORA akan mengarahkan laporan sesuai kategori dan verifikasi lapangan.</p>
+              <div class="field" style="margin-top:14px;">
+                <label class="field-label" for="rep-urgency">Tingkat Urgensi Lapangan</label>
+                <select class="select" id="rep-urgency">
+                  <option value="normal" ${saved.urgency === "normal" ? "selected" : ""}>Normal (kondisi mengganggu namun tidak membahayakan langsung)</option>
+                  <option value="tinggi" ${saved.urgency === "tinggi" ? "selected" : ""}>Tinggi (mengganggu aktivitas harian warga)</option>
+                  <option value="kritis" ${saved.urgency === "kritis" ? "selected" : ""}>Kritis (berisiko keselamatan langsung, pin berkedip di peta)</option>
+                </select>
+              </div>
             </section>
           </div>
 
@@ -1555,9 +1607,13 @@
     function syncDraft() {
       draftState.district = document.getElementById("rep-district").value;
       draftState.address = document.getElementById("rep-address").value;
+      draftState.urgency = document.getElementById("rep-urgency").value;
       draftState.title = document.getElementById("rep-title").value;
       draftState.description = document.getElementById("rep-desc").value;
       saveDraft(draftState);
+      if (marker) {
+        marker.setIcon(createPinIcon({ category: draftState.category, status: "diterima", urgency: draftState.urgency }));
+      }
       const ind = document.getElementById("draft-indicator");
       if (ind) ind.textContent = `Draf tersimpan otomatis (${nowLabel().slice(11)})`;
     }
@@ -1593,7 +1649,7 @@
     if (map) {
       marker = window.L.marker([draftState.lat, draftState.lng], {
         draggable: true,
-        icon: createPinIcon("diterima")
+        icon: createPinIcon({ category: draftState.category, status: "diterima", urgency: draftState.urgency || "normal" })
       }).addTo(map);
       const onMove = (latlng) => {
         draftState.lat = latlng.lat;
@@ -1634,7 +1690,7 @@
       });
     });
 
-    ["rep-district", "rep-address", "rep-title", "rep-desc"].forEach((id) => {
+    ["rep-district", "rep-address", "rep-urgency", "rep-title", "rep-desc"].forEach((id) => {
       document.getElementById(id).addEventListener("input", () => {
         if (id === "rep-desc") {
           document.getElementById("desc-count").textContent = `${document.getElementById(id).value.length}/280 karakter`;
@@ -1682,6 +1738,7 @@
           id: newId,
           title: draftState.title.trim() || `${catObj.label} di ${draftState.address.trim().slice(0, 48)}`,
           category: draftState.category,
+          urgency: draftState.urgency || "normal",
           status: "diterima",
           district: draftState.district,
           address: draftState.address.trim(),
