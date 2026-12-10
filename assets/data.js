@@ -22,11 +22,11 @@ window.CIVORA_DATA = {
   ],
 
   CATEGORIES: [
-    { id: "jalan", label: "Jalan & Trotoar", defaultAgency: "[NAMA DINAS A]", color: "#D96B27", pinClass: "civ-pin-jalan" },
-    { id: "drainase", label: "Drainase & Saluran", defaultAgency: "[NAMA DINAS B]", color: "#1D5F9E", pinClass: "civ-pin-drainase" },
-    { id: "lampu", label: "Lampu Jalan", defaultAgency: "[NAMA DINAS A]", color: "#C58A14", pinClass: "civ-pin-lampu" },
-    { id: "lingkungan", label: "Lingkungan & Sampah", defaultAgency: "Komunitas Lapangan", color: "#1A8F87", pinClass: "civ-pin-lingkungan" },
-    { id: "fasilitas", label: "Fasilitas Umum", defaultAgency: "[NAMA DINAS C]", color: "#475569", pinClass: "civ-pin-fasilitas" }
+    { id: "jalan", label: "Jalan & Trotoar", defaultAgency: "[NAMA DINAS A]", color: "#C85A17", pinClass: "civ-pin-jalan" },
+    { id: "drainase", label: "Drainase & Saluran", defaultAgency: "[NAMA DINAS B]", color: "#18558E", pinClass: "civ-pin-drainase" },
+    { id: "lampu", label: "Lampu Jalan", defaultAgency: "[NAMA DINAS A]", color: "#A8730B", pinClass: "civ-pin-lampu" },
+    { id: "lingkungan", label: "Lingkungan & Sampah", defaultAgency: "Komunitas Lapangan", color: "#136F69", pinClass: "civ-pin-lingkungan" },
+    { id: "fasilitas", label: "Fasilitas Umum", defaultAgency: "[NAMA DINAS C]", color: "#3E4E5E", pinClass: "civ-pin-fasilitas" }
   ],
 
   URGENCY_META: {

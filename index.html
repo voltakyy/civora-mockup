@@ -3,28 +3,29 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CIVORA | Portal Layanan Publik, Peta Laporan &amp; Musyawarah Warga Semarang</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='10' fill='%2312355B'/%3E%3Cpath d='M23.5 11.2A8.8 8.8 0 1 0 23.5 24.8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M22.5 13.5C20.6 13.5 19.1 15 19.1 16.9C19.1 19.5 22.5 23.1 22.5 23.1C22.5 23.1 25.9 19.5 25.9 16.9C25.9 15 24.4 13.5 22.5 13.5Z' fill='%23F2994A'/%3E%3Ccircle cx='28.2' cy='11.2' r='2.2' fill='%231A8F87'/%3E%3C/svg%3E" />
-  <meta name="description" content="Portal satu pintu Kota Semarang untuk pelaporan isu geospasial, layanan harian, komunitas lapangan, aksi warga, analitik wilayah, transparansi proyek, dan musyawarah." />
+  <title>CIVORA | Layanan Publik, Peta Laporan &amp; Musyawarah Warga Kota Semarang</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%2312355B'/%3E%3Cpath d='M23.5 11.2A8.8 8.8 0 1 0 23.5 24.8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M22.5 13.5C20.6 13.5 19.1 15 19.1 16.9C19.1 19.5 22.5 23.1 22.5 23.1C22.5 23.1 25.9 19.5 25.9 16.9C25.9 15 24.4 13.5 22.5 13.5Z' fill='%23F2994A'/%3E%3Ccircle cx='28.2' cy='11.2' r='2.2' fill='%231A8F87'/%3E%3C/svg%3E" />
+  <meta name="description" content="Portal satu pintu Kota Semarang untuk pelaporan isu geospasial, pengurusan layanan harian, pemantauan bukti tuntas terbuka, dan musyawarah warga." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="assets/styles.css?v=6" />
+  <link rel="stylesheet" href="assets/styles.css?v=8" />
 </head>
 <body>
   <a href="#main-content" class="skip-link">Langsung ke konten utama</a>
 
-  <!-- Topbar -->
-  <header class="topbar" role="banner">
+  <!-- Top Navigation Header -->
+  <header class="topbar">
     <div class="topbar-inner">
-      <div style="display:flex; align-items:center; gap:10px;">
-        <button type="button" class="icon-btn mobile-only-btn" id="sidebar-open-btn" aria-label="Buka menu navigasi portal">
-          <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+      <div class="topbar-start">
+        <button type="button" class="menu-trigger-btn mobile-only-btn" id="sidebar-open-btn" aria-label="Buka menu modul" aria-expanded="false" aria-controls="portal-sidebar">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
+          <span>Menu</span>
         </button>
-        <a href="#dashboard" class="brand" aria-label="Beranda Portal CIVORA">
-          <svg class="brand-logo" width="34" height="34" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <rect width="36" height="36" rx="10" fill="#12355B" />
+        <a href="#dashboard" class="brand" aria-label="Beranda CIVORA Kota Semarang">
+          <svg class="brand-logo" width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+            <rect width="36" height="36" rx="8" fill="#12355B" />
             <path d="M23.5 11.2A8.8 8.8 0 1 0 23.5 24.8" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
             <path d="M22.5 13.5C20.6 13.5 19.1 15 19.1 16.9C19.1 19.5 22.5 23.1 22.5 23.1C22.5 23.1 25.9 19.5 25.9 16.9C25.9 15 24.4 13.5 22.5 13.5Z" fill="#F2994A" />
             <circle cx="22.5" cy="16.9" r="1.45" fill="#12355B" />
@@ -32,27 +33,30 @@
           </svg>
           <div class="brand-text">
             <span class="brand-name">CIVORA</span>
-            <span class="brand-sub">Portal Kota Semarang</span>
+            <span class="brand-sub">Kota Semarang</span>
           </div>
         </a>
       </div>
 
-      <button type="button" class="topbar-search-pill" id="global-search-btn" aria-label="Cari laporan, layanan, komunitas, atau proyek">
+      <button type="button" class="topbar-search" id="global-search-btn" aria-label="Cari laporan, layanan, komunitas, atau proyek (Ctrl+K)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
-        <span>Cari kode CVR, layanan, komunitas, proyek...</span>
+        <span class="topbar-search-text">Cari kode CVR, jalan, layanan, atau proyek...</span>
         <kbd class="kbd-hint">Ctrl K</kbd>
       </button>
 
       <div class="topbar-actions">
+        <button type="button" class="icon-btn mobile-search-btn" id="mobile-search-btn" aria-label="Cari cepat">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+        </button>
         <a href="#lapor" class="btn btn-action topbar-lapor-btn">
-          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           <span>Buat Laporan</span>
         </a>
-        <a href="#notifikasi" class="icon-btn notif-btn" aria-label="Buka notifikasi">
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+        <a href="#notifikasi" class="icon-btn notif-btn" aria-label="Pusat notifikasi">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="notif-dot tabular" id="topbar-notif-count">2</span>
         </a>
-        <button type="button" class="role-chip" id="role-trigger-btn" aria-label="Buka akun dan ganti peran">
+        <button type="button" class="role-chip" id="role-trigger-btn" aria-label="Akun dan peran aktif">
           <span class="role-avatar" id="topbar-avatar">T</span>
           <span class="role-chip-meta">
             <span class="role-chip-name" id="topbar-user-name">Tamu Publik</span>
@@ -63,121 +67,126 @@
     </div>
   </header>
 
-  <!-- Mobile Sidebar Backdrop -->
+  <!-- Mobile Drawer Backdrop -->
   <div class="sidebar-backdrop" id="sidebar-backdrop" hidden></div>
 
-  <!-- Full Portal Shell: Persistent Desktop Sidebar + Main Content -->
+  <!-- Workspace Shell -->
   <div class="portal-shell">
-    <aside class="portal-sidebar" id="portal-sidebar" aria-label="Menu modul CIVORA">
+    <aside class="portal-sidebar" id="portal-sidebar" aria-label="Navigasi modul CIVORA">
       <div class="sidebar-mobile-head">
-        <strong style="color:var(--navy-700);">Menu Portal CIVORA</strong>
-        <button type="button" class="icon-btn" id="sidebar-close-btn" aria-label="Tutup menu">
+        <strong class="sidebar-mobile-title">Modul CIVORA</strong>
+        <button type="button" class="icon-btn" id="sidebar-close-btn" aria-label="Tutup menu modul">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>
         </button>
       </div>
 
-      <nav class="sidebar-nav">
+      <nav class="sidebar-nav" aria-label="Daftar modul">
         <div class="sidebar-group">
-          <span class="sidebar-group-label">Utama</span>
+          <span class="sidebar-group-label">Layanan Utama</span>
           <a href="#dashboard" class="side-link" data-nav="dashboard">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-            <span>Dashboard Overview</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+            <span>Ringkasan &amp; Triage</span>
           </a>
           <a href="#peta" class="side-link" data-nav="peta">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-            <span>Peta Laporan Publik</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+            <span>Peta Laporan</span>
           </a>
           <a href="#layanan" class="side-link" data-nav="layanan">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
             <span>Layanan Harian</span>
           </a>
         </div>
 
         <div class="sidebar-group">
-          <span class="sidebar-group-label">Pelaporan &amp; Partisipasi</span>
+          <span class="sidebar-group-label">Pelaporan &amp; Warga</span>
           <a href="#laporan" class="side-link" data-nav="laporan-list">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
-            <span>Daftar Laporan (8 Status)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6"/><line x1="8" y1="12" x2="21" y2="12"/><line x1="8" y1="18" x2="21" y2="18"/><line x1="3" y1="6" x2="3.01" y2="6"/><line x1="3" y1="12" x2="3.01" y2="12"/><line x1="3" y1="18" x2="3.01" y2="18"/></svg>
+            <span>Buku Laporan (8 Status)</span>
           </a>
           <a href="#lapor" class="side-link" data-nav="lapor">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="16"/><line x1="8" y1="12" x2="16" y2="12"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
             <span>Buat Laporan Baru</span>
           </a>
           <a href="#musyawarah" class="side-link" data-nav="musyawarah">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
-            <span>Musyawarah (Voice)</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+            <span>Musyawarah Warga</span>
           </a>
           <a href="#komunitas" class="side-link" data-nav="komunitas">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg>
             <span>Komunitas &amp; Kerja Bakti</span>
           </a>
           <a href="#aksi" class="side-link" data-nav="aksi">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>
-            <span>Kampanye &amp; Dampak</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+            <span>Kampanye &amp; Bukti Tuntas</span>
           </a>
         </div>
 
         <div class="sidebar-group">
-          <span class="sidebar-group-label">Data &amp; Tata Kelola</span>
+          <span class="sidebar-group-label">Pemantauan &amp; Akun</span>
           <a href="#analitik" class="side-link" data-nav="analitik">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-            <span>Analitik Wilayah</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+            <span>Sebaran Wilayah</span>
           </a>
           <a href="#transparansi" class="side-link" data-nav="transparansi">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2"/></svg>
             <span>Transparansi Proyek</span>
           </a>
           <a href="#akun" class="side-link" data-nav="akun" id="sidebar-akun-link">
-            <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.604.852.997 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-            <span id="sidebar-akun-label">Ruang Kerja &amp; RBAC</span>
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+            <span id="sidebar-akun-label">Akun &amp; Ruang Tugas</span>
           </a>
         </div>
       </nav>
 
       <div class="sidebar-footer">
         <div class="sidebar-role-box">
-          <span class="tag-subtle">Peran Aktif</span>
-          <strong id="sidebar-role-name" style="font-size:0.82rem; color:var(--ink-900);">Tamu Publik</strong>
-          <a href="#akun" class="btn btn-outline btn-sm btn-block" style="margin-top:6px;">Ganti Peran / Tugas</a>
+          <span class="sidebar-role-caption">Sesi Peran Aktif</span>
+          <strong id="sidebar-role-name" class="sidebar-role-value">Tamu Publik</strong>
+          <a href="#akun" class="btn btn-outline btn-sm btn-block">Buka Ruang Peran</a>
         </div>
       </div>
     </aside>
 
-    <!-- Main Dynamic Application Region -->
-    <main id="main-content" class="app-main" tabindex="-1"></main>
+    <div class="workspace-col">
+      <main id="main-content" class="app-main" tabindex="-1"></main>
+      <footer class="portal-footer">
+        <span><strong>CIVORA Kota Semarang</strong> &middot; Layanan Publik, Peta Laporan &amp; Musyawarah Warga Satu Pintu</span>
+        <span>Data instansi, SLA &amp; anggaran memakai placeholder terverifikasi hingga ketetapan resmi Pemkot.</span>
+      </footer>
+    </div>
   </div>
 
-  <!-- Mobile Bottom Navigation -->
-  <nav class="mobile-bottom-nav" aria-label="Navigasi cepat mobile">
+  <!-- Mobile Bottom Navigation (4 Primary Destinations + Floating Center Lapor) -->
+  <nav class="mobile-bottom-nav" aria-label="Navigasi utama mobile">
     <a href="#dashboard" class="mob-nav-item" data-nav="dashboard">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
-      <span>Beranda</span>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
+      <span>Ringkasan</span>
     </a>
     <a href="#peta" class="mob-nav-item" data-nav="peta">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
       <span>Peta</span>
     </a>
     <a href="#lapor" class="mob-fab" data-nav="lapor" aria-label="Buat Laporan Baru">
       <span class="mob-fab-circle">
-        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+        <svg width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
       </span>
       <span class="mob-fab-label">Lapor</span>
     </a>
     <a href="#layanan" class="mob-nav-item" data-nav="layanan">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
       <span>Layanan</span>
     </a>
     <a href="#akun" class="mob-nav-item" data-nav="akun">
-      <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+      <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
       <span id="mob-akun-label">Akun</span>
     </a>
   </nav>
 
-  <!-- Accessible Modal Dialog -->
-  <dialog id="civora-modal" class="modal-dialog" aria-labelledby="modal-title">
+  <!-- Native Accessible Modal Dialog (closedby="any" + JS fallback) -->
+  <dialog id="civora-modal" class="modal-dialog" closedby="any" aria-labelledby="modal-title">
     <div class="modal-head">
       <div>
-        <h2 id="modal-title" class="modal-title"></h2>
+        <h1 id="modal-title" class="modal-title"></h1>
         <p id="modal-subtitle" class="modal-subtitle"></p>
       </div>
       <button type="button" class="icon-btn" id="modal-close-btn" aria-label="Tutup dialog">
@@ -187,11 +196,11 @@
     <div id="modal-body" class="modal-body"></div>
   </dialog>
 
-  <!-- Live Toast Container -->
+  <!-- Live Toast Region -->
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
-  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin=""></script>
-  <script src="assets/data.js?v=6"></script>
-  <script src="assets/app.js?v=6"></script>
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
+  <script src="assets/data.js?v=8" defer></script>
+  <script src="assets/app.js?v=8" defer></script>
 </body>
 </html>
