@@ -3134,30 +3134,32 @@
                         const thumb = linked ? (linked.afterPhoto || linked.beforePhoto) : null;
                         const supported = (state.supportedDiscussionIds || []).includes(d.id);
                         return `
-                          <article class="ledger-row">
-                            <div class="ledger-main">
-                              <div class="ledger-top">
-                                <span class="dossier-code">${esc(d.id)}</span>
-                                <span class="badge badge-diverifikasi">${esc(d.district)}</span>
-                                ${d.linkedReportId ? `<a href="#laporan/${esc(d.linkedReportId)}" class="prose-link" style="font-size:var(--text-xs);">Terkait ${esc(d.linkedReportId)}</a>` : ""}
-                                <span class="tag-subtle tabular">&middot; ${esc(d.createdAt)}</span>
-                              </div>
-                              <h2 class="ledger-title" style="font-size:var(--text-md);">
-                                <a href="#musyawarah/${esc(d.id)}">${esc(d.title)}</a>
-                              </h2>
-                              <p style="font-size:var(--text-sm);">${esc(d.body)}</p>
-                              <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--s-2); flex-wrap:wrap; margin-top:var(--s-2);">
-                                <span class="tag-subtle">${esc(d.authorLabel)} &middot; <strong class="tabular">${d.comments.length}</strong> tanggapan</span>
-                                <div style="display:flex; gap:var(--s-2); flex-wrap:wrap;">
-                                  <button type="button" class="btn ${supported ? "btn-teal" : "btn-outline"} btn-sm" data-support-topic="${esc(d.id)}" aria-pressed="${supported}">
-                                    ${supported ? "Didukung" : "Dukung Usulan"} (<span class="tabular">${d.supportCount || 0}</span>)
-                                  </button>
-                                  <button type="button" class="btn btn-ghost btn-sm" data-flag-topic="${esc(d.id)}">${d.flagged ? "Dilaporkan" : "Laporkan"}</button>
-                                  <a href="#musyawarah/${esc(d.id)}" class="btn btn-primary btn-sm">Buka Diskusi</a>
+                          <article class="ledger-row" style="flex-direction:column; gap:var(--s-3);">
+                            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:var(--s-4); width:100%;">
+                              <div class="ledger-main">
+                                <div class="ledger-top">
+                                  <span class="dossier-code">${esc(d.id)}</span>
+                                  <span class="badge badge-diverifikasi">${esc(d.district)}</span>
+                                  ${d.linkedReportId ? `<a href="#laporan/${esc(d.linkedReportId)}" class="prose-link" style="font-size:var(--text-xs);">Terkait ${esc(d.linkedReportId)}</a>` : ""}
+                                  <span class="tag-subtle tabular">&middot; ${esc(d.createdAt)}</span>
                                 </div>
+                                <h2 class="ledger-title" style="font-size:var(--text-md);">
+                                  <a href="#musyawarah/${esc(d.id)}">${esc(d.title)}</a>
+                                </h2>
+                                <p style="font-size:var(--text-sm);">${esc(d.body)}</p>
+                              </div>
+                              ${thumb ? `<div class="thumb-md" style="flex-shrink:0;"><img src="${esc(thumb)}" alt="" width="72" height="72" loading="lazy" /></div>` : ""}
+                            </div>
+                            <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--s-3); flex-wrap:wrap; width:100%; padding-top:var(--s-3); border-top:1px solid var(--border-hairline);">
+                              <span class="tag-subtle">${esc(d.authorLabel)} &middot; <strong class="tabular">${d.comments.length}</strong> tanggapan</span>
+                              <div style="display:flex; align-items:center; gap:var(--s-2); flex-wrap:wrap;">
+                                <button type="button" class="btn ${supported ? "btn-teal" : "btn-outline"} btn-sm" data-support-topic="${esc(d.id)}" aria-pressed="${supported}">
+                                  <span class="tabular">${supported ? `Didukung (${d.supportCount || 0})` : `Dukung Usulan (${d.supportCount || 0})`}</span>
+                                </button>
+                                <button type="button" class="btn btn-outline btn-sm" data-flag-topic="${esc(d.id)}">${d.flagged ? "Dilaporkan" : "Laporkan"}</button>
+                                <a href="#musyawarah/${esc(d.id)}" class="btn btn-primary btn-sm">Buka Diskusi</a>
                               </div>
                             </div>
-                            ${thumb ? `<div class="thumb-md"><img src="${esc(thumb)}" alt="" width="72" height="72" loading="lazy" /></div>` : ""}
                           </article>
                         `;
                       })
@@ -4020,6 +4022,80 @@
       "Semarang Utara",
     ];
 
+    const roleSpecs = {
+      guest: {
+        can: [
+          "Memantau peta laporan geospasial dan status terbuka Kota Semarang",
+          "Memeriksa foto bukti tuntas sebelum dan sesudah penanganan",
+          "Membaca katalog layanan harian, syarat dokumen, dan diskusi warga",
+        ],
+        boundary: "Masuk via OTP diperlukan untuk membuat laporan, mengajukan layanan digital, atau berpartisipasi di musyawarah.",
+        shortcuts: [
+          { label: "Buka Peta Laporan", href: "#peta" },
+          { label: "Katalog Layanan", href: "#layanan" },
+          { label: "Arsip Bukti Tuntas", href: "#transparansi" },
+          { label: "Musyawarah Warga", href: "#musyawarah" },
+        ],
+      },
+      warga: {
+        can: [
+          "Membuat laporan isu geospasial berpeta dengan perlindungan privasi & hapus EXIF otomatis",
+          "Mengajukan layanan harian digital dan melacak status pengajuan",
+          "Ikut musyawarah warga, kerja bakti, menyanggah status Tuntas, dan banding 1x bila Ditolak",
+        ],
+        boundary: "Tidak dapat mengubah status disposisi petugas dinas atau menggabungkan laporan warga lain.",
+        shortcuts: [
+          { label: "+ Buat Laporan Baru", href: "#lapor" },
+          { label: "Ajukan Layanan", href: "#layanan" },
+          { label: "Musyawarah Warga", href: "#musyawarah" },
+          { label: "Agenda Kerja Bakti", href: "#komunitas" },
+        ],
+      },
+      komunitas: {
+        can: [
+          "Memverifikasi kesesuaian laporan lapangan di wilayah Kota Semarang",
+          "Mengelola agenda kerja bakti dan aksi kolaborasi warga",
+          "Menutup Tuntas khusus laporan yang ditugaskan kepada komunitas",
+        ],
+        boundary: "Aturan pemisahan tugas: tidak boleh memverifikasi dan menutup Tuntas pada laporan yang sama.",
+        shortcuts: [
+          { label: "Buku Laporan (8 Status)", href: "#laporan" },
+          { label: "Kelola Kerja Bakti", href: "#komunitas" },
+          { label: "Peta Wilayah", href: "#peta" },
+          { label: "Musyawarah Warga", href: "#musyawarah" },
+        ],
+      },
+      petugas: {
+        can: [
+          "Menerima laporan terverifikasi dan memperbarui status Ditindaklanjuti",
+          "Mengalihkan laporan ke dinas berwenang lain (maksimal 2 kali sebelum eskalasi Admin)",
+          "Mengunggah foto bukti penanganan untuk menutup status Tuntas",
+        ],
+        boundary: "Pengalihan ke-3 dan laporan diam melewati [BATAS WAKTU] otomatis naik ke Admin.",
+        shortcuts: [
+          { label: "Buku Laporan (8 Status)", href: "#laporan" },
+          { label: "Peta Laporan Dinas", href: "#peta" },
+          { label: "Layanan Harian", href: "#layanan" },
+          { label: "Arsip Bukti Tuntas", href: "#transparansi" },
+        ],
+      },
+      admin: {
+        can: [
+          "Menggabungkan laporan duplikat dan memisahkan kembali bila keliru",
+          "Menangani banding 1x laporan Ditolak serta eskalasi [BATAS WAKTU] & pengalihan >2x",
+          "Moderasi topik musyawarah dan menjaga kualitas data lintas wilayah",
+        ],
+        boundary: "Setiap keputusan moderasi dan pemisahan laporan wajib menyertakan alasan tertulis pada riwayat.",
+        shortcuts: [
+          { label: "Buku Laporan (8 Status)", href: "#laporan" },
+          { label: "Moderasi Musyawarah", href: "#musyawarah" },
+          { label: "Peta Sebaran Wilayah", href: "#peta" },
+          { label: "Transparansi Bukti", href: "#transparansi" },
+        ],
+      },
+    };
+    const spec = roleSpecs[u.role] || roleSpecs.guest;
+
     main.innerHTML = `
       <div class="container">
         <section class="profile-header" aria-label="Profil akun">
@@ -4039,8 +4115,51 @@
           </div>
 
           <details class="access-disclosure">
-            <summary>Lihat hak akses saya</summary>
-            <div class="access-disclosure-body">${esc(u.description)}</div>
+            <summary>
+              <span class="access-sum-left">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                <span>Hak Akses &amp; Pintasan Peran (${esc(u.shortRole)})</span>
+              </span>
+              <span class="access-sum-right">
+                <span class="tabular">${spec.can.length} kewenangan &middot; ${spec.shortcuts.length} pintasan</span>
+                <svg class="access-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+              </span>
+            </summary>
+            <div class="access-disclosure-body">
+              <div class="access-grid">
+                <div>
+                  <div class="access-col-title">Kewenangan Aktif</div>
+                  <ul class="access-list">
+                    ${spec.can
+                      .map(
+                        (item) => `
+                        <li>
+                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3CC7BC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
+                          <span>${esc(item)}</span>
+                        </li>
+                      `
+                      )
+                      .join("")}
+                  </ul>
+                  <div class="access-boundary">${esc(spec.boundary)}</div>
+                </div>
+                <div>
+                  <div class="access-col-title">Pintasan Cepat Peran</div>
+                  <div class="access-shortcuts">
+                    ${spec.shortcuts
+                      .map(
+                        (sc) => `
+                        <a href="${esc(sc.href)}" class="access-shortcut-btn">
+                          <span>${esc(sc.label)}</span>
+                          <span aria-hidden="true">&rarr;</span>
+                        </a>
+                      `
+                      )
+                      .join("")}
+                  </div>
+                </div>
+              </div>
+            </div>
           </details>
         </section>
 
