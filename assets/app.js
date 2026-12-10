@@ -1081,9 +1081,10 @@
 
   /* ---------- Router ---------- */
   function parseHash() {
-    const raw = (window.location.hash || "#dashboard").replace(/^#/, "");
+    const raw = (window.location.hash || "#beranda").replace(/^#/, "");
     const parts = raw.split("/").filter(Boolean);
-    const head = parts[0] || "dashboard";
+    const head = parts[0] || "beranda";
+    if (head === "beranda" || head === "landing") return { name: "beranda" };
     if (head === "dashboard") return { name: "dashboard" };
     if (head === "peta") return { name: "peta" };
     if (head === "laporan" && parts[1]) return { name: "laporan", param: parts[1] };
@@ -1099,17 +1100,21 @@
     if (head === "transparansi") return { name: "transparansi" };
     if (head === "notifikasi") return { name: "notifikasi" };
     if (head === "akun") return { name: "akun" };
-    return { name: "dashboard" };
+    return { name: "beranda" };
   }
 
   function renderRoute() {
     closeMobileSidebar();
     destroyMaps();
+    const route = parseHash();
+    document.body.classList.toggle("is-landing", route.name === "beranda");
     updateChrome();
     const main = document.getElementById("main-content");
-    const route = parseHash();
 
     switch (route.name) {
+      case "beranda":
+        renderLandingView(main);
+        break;
       case "dashboard":
         renderDashboardView(main);
         break;
@@ -1222,6 +1227,277 @@
         updateResults();
       }
     );
+  }
+
+  /* ========================================================================
+     VIEW -1: LANDING PAGE PUBLIK (#beranda)
+     ======================================================================== */
+  function renderLandingView(main) {
+    const total = state.reports.length;
+    const tuntas = state.reports.filter((r) => r.status === "tuntas");
+    const critical = state.reports.filter((r) => r.urgency === "kritis" && r.status !== "tuntas" && r.status !== "ditolak" && r.status !== "digabung");
+    const proofReport = tuntas[0] || state.reports[0];
+
+    main.innerHTML = `
+      <section class="land-hero" aria-label="Pengantar CIVORA">
+        <div class="land-wrap">
+          <div class="land-hero-grid">
+            <div>
+              <h1 class="land-h1">Layanan publik, peta laporan, dan <em>musyawarah warga</em> dalam satu pintu.</h1>
+              <p class="land-lead">CIVORA menghubungkan warga, komunitas lapangan, dan dinas teknis Kota Semarang untuk melaporkan isu geospasial, mengurus layanan harian, dan memantau bukti tuntas secara terbuka.</p>
+              <div style="display:flex; flex-wrap:wrap; gap:10px; margin-bottom:20px;">
+                <a href="#lapor" class="btn btn-action">Buat Laporan (&lt; 60 dtk)</a>
+                <a href="#dashboard" class="btn btn-primary">Masuk ke Portal Lengkap</a>
+                <a href="#peta" class="btn btn-outline">Lihat Peta Semarang</a>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; gap:14px; font-size:var(--text-xs); color:var(--ink-500); border-top:1px solid var(--border-hairline); padding-top:12px;">
+                <span><strong class="tabular" style="color:var(--ink-900);">${total}</strong> laporan tercatat</span>
+                <span><strong class="tabular" style="color:var(--danger);">${critical.length}</strong> urgensi kritis aktif</span>
+                <span><strong class="tabular" style="color:var(--teal-700);">${tuntas.length}</strong> tuntas disertai foto bukti</span>
+              </div>
+            </div>
+
+            <div class="land-map-card" aria-label="Cuplikan peta laporan Semarang">
+              <div class="land-map-stage"><div id="land-map" style="width:100%; height:100%;"></div></div>
+              <div class="land-map-bar">
+                <div style="display:flex; align-items:center; gap:10px;">
+                  <span class="badge badge-tuntas">${statusIconSvg("tuntas")}<span>Bukti Terbuka</span></span>
+                  <div style="font-size:var(--text-xs);">
+                    <strong style="color:var(--ink-900);">${esc(proofReport.id)}</strong> &middot; ${esc(proofReport.district)}
+                  </div>
+                </div>
+                <a href="#laporan/${esc(proofReport.id)}" class="prose-link" style="font-size:var(--text-xs);">Periksa Bukti</a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 2: Asymmetric 3 Pillars & 4-Party Collaboration -->
+      <section class="land-section" aria-label="Tiga pilar dan kolaborasi">
+        <div class="land-wrap">
+          <div class="section-head" style="margin-bottom:20px;">
+            <div>
+              <h2>Satu pintu untuk tiga kebutuhan warga</h2>
+              <p style="font-size:var(--text-sm); color:var(--ink-500); margin-top:4px;">Pelaporan geospasial, layanan harian, dan musyawarah wilayah yang saling terhubung.</p>
+            </div>
+            <a href="#dashboard" class="btn btn-outline btn-sm">Jelajahi Semua Modul</a>
+          </div>
+
+          <div class="grid-12">
+            <article class="panel col-7" style="display:flex; flex-direction:column;">
+              <div style="aspect-ratio:16/8; background:var(--surface-panel); border-bottom:1px solid var(--border); overflow:hidden;">
+                <img src="assets/img/svc-hero.jpg" alt="Ilustrasi pelayanan publik satu pintu Kota Semarang" width="760" height="380" fetchpriority="high" style="width:100%; height:100%; object-fit:cover; display:block;" />
+              </div>
+              <div class="panel-pad" style="display:flex; flex-direction:column; gap:12px;">
+                <h3>Peta Laporan &amp; Layanan Harian Terpadu</h3>
+                <p style="font-size:var(--text-sm);">Warga cukup menandai lokasi masalah di peta atau memilih layanan harian tanpa harus menebak dinas berwenang. Sistem otomatis memeriksa potensi laporan duplikat di sekitar titik dan mengarahkan ke pihak terkait.</p>
+                <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:4px;">
+                  <a href="#peta" class="btn btn-primary btn-sm">Buka Peta Laporan</a>
+                  <a href="#layanan" class="btn btn-outline btn-sm">Direktori Layanan (${DATA.SERVICES.length})</a>
+                  <a href="#laporan" class="btn btn-ghost btn-sm">Buku Laporan 8 Status</a>
+                </div>
+              </div>
+            </article>
+
+            <section class="panel col-5" aria-label="Kolaborasi empat peran">
+              <div class="panel-head">
+                <h3 class="panel-title">Kolaborasi Empat Pihak</h3>
+                <a href="#akun" class="prose-link" style="font-size:var(--text-xs);">Uji Simulasi Peran</a>
+              </div>
+              <div class="ledger ledger-inside">
+                <div class="ledger-row">
+                  <div class="ledger-main">
+                    <div class="ledger-title" style="font-size:var(--text-sm);">Warga Kota Semarang</div>
+                    <div class="ledger-sub">Melapor kurang dari 60 detik via OTP ringan (identitas tersembunyi publik), melacak layanan, menyanggah status Tuntas, dan ikut musyawarah.</div>
+                  </div>
+                </div>
+                <div class="ledger-row">
+                  <div class="ledger-main">
+                    <div class="ledger-title" style="font-size:var(--text-sm);">Komunitas Lapangan (RT/RW &amp; Relawan)</div>
+                    <div class="ledger-sub">Memverifikasi kondisi lokasi, menggelar kerja bakti, dan menutup tugas khusus komunitas dengan aturan pemisahan peran.</div>
+                  </div>
+                </div>
+                <div class="ledger-row">
+                  <div class="ledger-main">
+                    <div class="ledger-title" style="font-size:var(--text-sm);">Petugas [NAMA DINAS]</div>
+                    <div class="ledger-sub">Menerima disposisi terverifikasi, memproses layanan digital, mengalihkan kewenangan (maks. 2x), dan mengunggah foto bukti tuntas.</div>
+                  </div>
+                </div>
+                <div class="ledger-row">
+                  <div class="ledger-main">
+                    <div class="ledger-title" style="font-size:var(--text-sm);">Admin / Moderator</div>
+                    <div class="ledger-sub">Menangani eskalasi [BATAS WAKTU], meninjau banding penolakan 1x, memisahkan laporan duplikat, dan menjaga kualitas musyawarah.</div>
+                  </div>
+                </div>
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 3: Navy Architectural Band (8-Status Lifecycle + Privacy) -->
+      <section class="land-band" aria-label="Alur delapan status terbuka">
+        <div class="land-wrap">
+          <h2>Dari laporan masuk sampai bukti tuntas, tanpa status menggantung</h2>
+          <p style="margin-top:6px; max-width:62ch;">Empat tahap utama memastikan kejelasan alur, sementara empat status pengecualian menjaga agar tidak ada laporan warga yang hilang tanpa alasan tertulis.</p>
+          <div class="land-steps">
+            <div class="land-step">
+              <span class="land-step-num">01</span>
+              <h3>Diterima</h3>
+              <p style="font-size:var(--text-sm);">Titik peta dan foto tercatat. Metadata EXIF foto dihapus otomatis demi privasi pelapor.</p>
+            </div>
+            <div class="land-step">
+              <span class="land-step-num">02</span>
+              <h3>Diverifikasi</h3>
+              <p style="font-size:var(--text-sm);">Komunitas atau moderator memastikan kesesuaian lapangan lalu meneruskan ke dinas berwenang.</p>
+            </div>
+            <div class="land-step">
+              <span class="land-step-num">03</span>
+              <h3>Ditindaklanjuti</h3>
+              <p style="font-size:var(--text-sm);">Petugas menjadwalkan perbaikan. Laporan diam melewati [BATAS WAKTU] otomatis naik ke Admin.</p>
+            </div>
+            <div class="land-step">
+              <span class="land-step-num">04</span>
+              <h3>Tuntas + Bukti</h3>
+              <p style="font-size:var(--text-sm);">Wajib melampirkan foto sesudah penanganan. Pelapor memiliki hak sanggah dalam [BATAS SANGGAH].</p>
+            </div>
+          </div>
+
+          <div class="land-safeguard-strip">
+            <div><strong>Digabung + Pisahkan:</strong> Laporan duplikat disatukan ke induk dan bisa dipisahkan kembali oleh Admin bila keliru.</div>
+            <div><strong>Dialihkan (Maks. 2x):</strong> Pengalihan antar-dinas dibatasi 2 kali sebelum eskalasi otomatis ke Admin.</div>
+            <div><strong>Ditolak + Banding 1x:</strong> Penolakan wajib alasan tertulis dan pelapor berhak mengajukan peninjauan ulang.</div>
+            <div><strong>Darurat Terpisah:</strong> Kejadian darurat jiwa langsung diarahkan ke ${esc(DATA.EMERGENCY_NUMBER)}.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 4: Interactive Open Evidence + Live Projects -->
+      <section class="land-section-alt" aria-label="Bukti tuntas dan pemantauan proyek">
+        <div class="land-wrap">
+          <div class="section-head" style="margin-bottom:20px;">
+            <div>
+              <h2>Bukti Tuntas Terbuka &amp; Proyek Wilayah</h2>
+              <p style="font-size:var(--text-sm); color:var(--ink-500); margin-top:4px;">Bandingkan kondisi sebelum dan sesudah penanganan secara langsung, serta pantau agenda lapangan.</p>
+            </div>
+            <a href="#transparansi" class="btn btn-outline btn-sm">Lihat Semua Proyek</a>
+          </div>
+
+          <div class="grid-12">
+            <article class="panel col-7">
+              <div class="panel-head">
+                <h3 class="panel-title">${esc(proofReport.id)} &middot; ${esc(proofReport.title)}</h3>
+                <a href="#laporan/${esc(proofReport.id)}" class="prose-link" style="font-size:var(--text-xs);">Buka Linimasa</a>
+              </div>
+              <div class="panel-pad">
+                <div class="compare-box" id="land-compare-box">
+                  <img src="${esc(proofReport.afterPhoto || "assets/img/impact-after.jpg")}" alt="Kondisi sesudah penanganan ${esc(proofReport.id)}" width="720" height="450" loading="lazy" />
+                  <div class="compare-before" id="land-compare-before" style="clip-path: inset(0 50% 0 0);">
+                    <img src="${esc(proofReport.beforePhoto || "assets/img/impact-before.jpg")}" alt="Kondisi sebelum penanganan ${esc(proofReport.id)}" width="720" height="450" loading="lazy" />
+                  </div>
+                  <div class="compare-divider" id="land-compare-divider" style="left:50%;">
+                    <div class="compare-knob" aria-hidden="true">&harr;</div>
+                  </div>
+                  <span class="compare-label compare-label-left">Sebelum</span>
+                  <span class="compare-label compare-label-right">Sesudah (Tuntas)</span>
+                  <input type="range" min="5" max="95" value="50" class="compare-range" id="land-compare-range" aria-label="Geser perbandingan foto sebelum dan sesudah di beranda" />
+                </div>
+              </div>
+            </article>
+
+            <section class="panel col-5" aria-label="Proyek dan agenda terbaru">
+              <div class="panel-head">
+                <h3 class="panel-title">Proyek Wilayah &amp; Kerja Bakti</h3>
+                <a href="#komunitas" class="prose-link" style="font-size:var(--text-xs);">Komunitas</a>
+              </div>
+              <div class="ledger ledger-inside">
+                ${DATA.PUBLIC_PROJECTS.slice(0, 2)
+                  .map(
+                    (p) => `
+                    <a href="#transparansi" class="ledger-row">
+                      <div class="ledger-main">
+                        <div class="ledger-top">
+                          <span class="dossier-code">${esc(p.id)}</span>
+                          <span class="badge badge-diverifikasi">${esc(p.district)}</span>
+                          <span class="tag-subtle tabular">${p.progress}%</span>
+                        </div>
+                        <div class="ledger-title" style="font-size:var(--text-sm);">${esc(p.title)}</div>
+                        <div class="ledger-sub">${esc(p.agency)} &middot; ${esc(p.budgetLabel)}</div>
+                      </div>
+                    </a>
+                  `
+                  )
+                  .join("")}
+                ${(state.events || [])
+                  .slice(0, 1)
+                  .map(
+                    (ev) => `
+                    <a href="#komunitas" class="ledger-row" style="align-items:center;">
+                      <div class="date-stamp">
+                        <span class="date-stamp-month">${esc(ev.month)}</span>
+                        <span class="date-stamp-day tabular">${esc(ev.day)}</span>
+                      </div>
+                      <div class="ledger-main">
+                        <span class="badge badge-tuntas" style="width:fit-content;">Kerja Bakti</span>
+                        <div class="ledger-title" style="font-size:var(--text-sm);">${esc(ev.title)}</div>
+                        <div class="ledger-sub">${esc(ev.location)} &middot; ${ev.participants}/${ev.quota} peserta</div>
+                      </div>
+                    </a>
+                  `
+                  )
+                  .join("")}
+              </div>
+            </section>
+          </div>
+        </div>
+      </section>
+
+      <!-- Section 5: Direct Entry CTA -->
+      <section class="land-cta-band" aria-label="Mulai menggunakan CIVORA">
+        <div class="land-wrap">
+          <h2>Mulai dari satu laporan atau pengajuan layanan</h2>
+          <p>Seluruh peta, buku laporan 8 status, dan direktori layanan dapat diakses langsung tanpa hambatan.</p>
+          <div style="display:flex; justify-content:center; gap:10px; flex-wrap:wrap;">
+            <a href="#lapor" class="btn btn-action">Buat Laporan Sekarang</a>
+            <a href="#dashboard" class="btn btn-primary">Buka Portal CIVORA</a>
+            <button type="button" class="btn btn-ghost" id="btn-replay-intro">Putar Ulang Intro</button>
+          </div>
+        </div>
+      </section>
+    `;
+
+    const landMap = createLeafletMap("land-map", SEMARANG_CENTER, 12, "standard");
+    if (landMap) {
+      state.reports.forEach((r) => {
+        window.L.marker([r.lat, r.lng], { icon: createPinIcon(r) })
+          .addTo(landMap)
+          .bindPopup(
+            `<div style="max-width:210px; font-family:var(--font-sans);">
+              <div style="font-size:11px; font-weight:700; color:#4E6072;">${esc(r.id)} &middot; ${esc(getCategoryLabel(r.category))}</div>
+              <div style="font-size:12.5px; font-weight:700; margin:3px 0 6px;">${esc(r.title)}</div>
+              <a href="#laporan/${esc(r.id)}" style="display:inline-block; padding:5px 10px; border-radius:6px; background:#12355B; color:#fff; font-size:11.5px; font-weight:600;">Buka Detail</a>
+            </div>`,
+            { maxWidth: 220 }
+          );
+      });
+    }
+
+    const landRange = document.getElementById("land-compare-range");
+    if (landRange) {
+      landRange.addEventListener("input", () => {
+        const val = Number(landRange.value);
+        const before = document.getElementById("land-compare-before");
+        const divider = document.getElementById("land-compare-divider");
+        if (before) before.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
+        if (divider) divider.style.left = `${val}%`;
+      });
+    }
+
+    const replayBtn = document.getElementById("btn-replay-intro");
+    if (replayBtn) {
+      replayBtn.addEventListener("click", () => playIntroCurtain(true));
+    }
   }
 
   /* ========================================================================
@@ -4217,9 +4493,66 @@
   if (sidebarCloseBtn) sidebarCloseBtn.addEventListener("click", closeMobileSidebar);
   if (sidebarBackdrop) sidebarBackdrop.addEventListener("click", closeMobileSidebar);
 
+  /* ---------- Intro Curtain Controller (Once per session + Skippable) ---------- */
+  let introTimers = [];
+  function finishIntro() {
+    introTimers.forEach((t) => clearTimeout(t));
+    introTimers = [];
+    const intro = document.getElementById("intro");
+    document.documentElement.classList.remove("intro-lock");
+    if (intro) {
+      intro.classList.remove("is-open");
+      intro.hidden = true;
+    }
+    try { sessionStorage.setItem("civora_intro_seen", "1"); } catch (_) {}
+  }
+
+  function playIntroCurtain(force) {
+    const intro = document.getElementById("intro");
+    if (!intro) return;
+    if (!force) {
+      if (window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        finishIntro();
+        return;
+      }
+      try {
+        if (sessionStorage.getItem("civora_intro_seen") === "1") {
+          finishIntro();
+          return;
+        }
+      } catch (_) {}
+    }
+    introTimers.forEach((t) => clearTimeout(t));
+    introTimers = [];
+    // Reset animations cleanly on replay
+    intro.classList.remove("is-open");
+    intro.hidden = false;
+    document.documentElement.classList.add("intro-lock");
+    const clone = intro.cloneNode(true);
+    intro.parentNode.replaceChild(clone, intro);
+    const skip = clone.querySelector("#intro-skip-btn");
+    if (skip) skip.addEventListener("click", finishIntro);
+
+    introTimers.push(setTimeout(() => {
+      clone.classList.add("is-open");
+    }, 3400));
+    introTimers.push(setTimeout(finishIntro, 4750));
+  }
+
+  window.addEventListener("keydown", (e) => {
+    const intro = document.getElementById("intro");
+    if (e.key === "Escape" && intro && !intro.hidden) {
+      finishIntro();
+    }
+  });
+
   window.addEventListener("hashchange", renderRoute);
   window.addEventListener("DOMContentLoaded", () => {
-    if (!window.location.hash) window.location.hash = "#dashboard";
+    const hasHash = Boolean(window.location.hash && window.location.hash !== "#");
+    if (!hasHash) window.location.hash = "#beranda";
     renderRoute();
+    if (parseHash().name === "beranda") {
+      playIntroCurtain(false);
+    }
   });
 })();

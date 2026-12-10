@@ -4,59 +4,91 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>CIVORA | Layanan Publik, Peta Laporan &amp; Musyawarah Warga Kota Semarang</title>
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 36 36'%3E%3Crect width='36' height='36' rx='8' fill='%2312355B'/%3E%3Cpath d='M23.5 11.2A8.8 8.8 0 1 0 23.5 24.8' fill='none' stroke='%23FFFFFF' stroke-width='3.2' stroke-linecap='round'/%3E%3Cpath d='M22.5 13.5C20.6 13.5 19.1 15 19.1 16.9C19.1 19.5 22.5 23.1 22.5 23.1C22.5 23.1 25.9 19.5 25.9 16.9C25.9 15 24.4 13.5 22.5 13.5Z' fill='%23F2994A'/%3E%3Ccircle cx='28.2' cy='11.2' r='2.2' fill='%231A8F87'/%3E%3C/svg%3E" />
-  <meta name="description" content="Portal satu pintu Kota Semarang untuk pelaporan isu geospasial, pengurusan layanan harian, pemantauan bukti tuntas terbuka, dan musyawarah warga." />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Crect width='100' height='100' rx='22' fill='%2312355B'/%3E%3Cpath d='M76.05 28.14 A34 34 0 1 0 76.05 71.86' fill='none' stroke='%23FFFFFF' stroke-width='12' stroke-linecap='round'/%3E%3Cpath fill-rule='evenodd' fill='%23F2994A' d='M50 70 C50 70 37 56 37 46 A13 13 0 0 1 63 46 C63 56 50 70 50 70Z M50 41 a5 5 0 1 0 0.01 0Z'/%3E%3Ccircle cx='84' cy='50' r='6' fill='%233CC7BC'/%3E%3C/svg%3E" />
+  <meta name="description" content="CIVORA menghubungkan warga, komunitas lapangan, dan dinas teknis Kota Semarang untuk pelaporan isu geospasial, layanan harian, dan pemantauan bukti tuntas terbuka." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="assets/styles.css?v=8" />
+  <link rel="stylesheet" href="assets/styles.css?v=9" />
+  <noscript><style>#intro{display:none!important}html.intro-lock{overflow:auto!important}</style></noscript>
 </head>
 <body>
   <a href="#main-content" class="skip-link">Langsung ke konten utama</a>
+
+  <!-- Intro Curtain Overlay (Plays once per session, skippable anytime, honors prefers-reduced-motion) -->
+  <div id="intro" class="intro-overlay" aria-label="Animasi pembuka CIVORA" hidden>
+    <div class="curtain l" aria-hidden="true"></div>
+    <div class="curtain r" aria-hidden="true"></div>
+    <div class="intro-stage">
+      <div class="intro-brand">
+        <svg class="intro-mark" viewBox="0 0 100 100" aria-hidden="true">
+          <path class="intro-ring" d="M76.05 28.14 A34 34 0 1 0 76.05 71.86" />
+          <path class="intro-pin" fill-rule="evenodd" d="M50 70 C50 70 37 56 37 46 A13 13 0 0 1 63 46 C63 56 50 70 50 70Z M50 41 a5 5 0 1 0 0.01 0Z" />
+          <circle class="intro-dot" cx="84" cy="50" r="6" />
+        </svg>
+        <p class="intro-word" aria-hidden="true"><span>c</span><span>i</span><span>v</span><span>o</span><span>r</span><span>a</span></p>
+      </div>
+      <p class="intro-tag">Satu pintu untuk warga Kota Semarang</p>
+    </div>
+    <button type="button" class="intro-skip-btn" id="intro-skip-btn">Lewati Intro</button>
+    <div class="intro-bar" aria-hidden="true"><i></i></div>
+  </div>
 
   <!-- Top Navigation Header -->
   <header class="topbar">
     <div class="topbar-inner">
       <div class="topbar-start">
-        <button type="button" class="menu-trigger-btn mobile-only-btn" id="sidebar-open-btn" aria-label="Buka menu modul" aria-expanded="false" aria-controls="portal-sidebar">
+        <button type="button" class="menu-trigger-btn mobile-only-btn portal-only" id="sidebar-open-btn" aria-label="Buka menu modul" aria-expanded="false" aria-controls="portal-sidebar">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" aria-hidden="true"><line x1="3" y1="6" x2="21" y2="6"/><line x1="3" y1="12" x2="21" y2="12"/><line x1="3" y1="18" x2="21" y2="18"/></svg>
           <span>Menu</span>
         </button>
-        <a href="#dashboard" class="brand" aria-label="Beranda CIVORA Kota Semarang">
-          <svg class="brand-logo" width="32" height="32" viewBox="0 0 36 36" fill="none" aria-hidden="true">
-            <rect width="36" height="36" rx="8" fill="#12355B" />
-            <path d="M23.5 11.2A8.8 8.8 0 1 0 23.5 24.8" stroke="#FFFFFF" stroke-width="3.2" stroke-linecap="round" />
-            <path d="M22.5 13.5C20.6 13.5 19.1 15 19.1 16.9C19.1 19.5 22.5 23.1 22.5 23.1C22.5 23.1 25.9 19.5 25.9 16.9C25.9 15 24.4 13.5 22.5 13.5Z" fill="#F2994A" />
-            <circle cx="22.5" cy="16.9" r="1.45" fill="#12355B" />
-            <circle cx="28.2" cy="11.2" r="2.2" fill="#1A8F87" />
+        <a href="#beranda" class="brand" aria-label="Beranda CIVORA Kota Semarang">
+          <svg class="brand-logo" width="34" height="34" viewBox="0 0 100 100" aria-hidden="true">
+            <path d="M76.05 28.14 A34 34 0 1 0 76.05 71.86" fill="none" stroke="#12355B" stroke-width="12" stroke-linecap="round" />
+            <path fill-rule="evenodd" fill="#F2994A" d="M50 70 C50 70 37 56 37 46 A13 13 0 0 1 63 46 C63 56 50 70 50 70Z M50 41 a5 5 0 1 0 0.01 0Z" />
+            <circle cx="84" cy="50" r="6" fill="#1A8F87" />
           </svg>
           <div class="brand-text">
-            <span class="brand-name">CIVORA</span>
+            <span class="brand-name">civora</span>
             <span class="brand-sub">Kota Semarang</span>
           </div>
         </a>
       </div>
 
-      <button type="button" class="topbar-search" id="global-search-btn" aria-label="Cari laporan, layanan, komunitas, atau proyek (Ctrl+K)">
+      <!-- Landing-Only Clean Links -->
+      <nav class="landing-top-nav landing-only" aria-label="Navigasi beranda">
+        <a href="#peta" class="landing-nav-link">Peta Laporan</a>
+        <a href="#layanan" class="landing-nav-link">Layanan Harian</a>
+        <a href="#musyawarah" class="landing-nav-link">Musyawarah</a>
+        <a href="#transparansi" class="landing-nav-link">Transparansi</a>
+      </nav>
+
+      <!-- Portal-Only Quick Search -->
+      <button type="button" class="topbar-search portal-only" id="global-search-btn" aria-label="Cari laporan, layanan, komunitas, atau proyek (Ctrl+K)">
         <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         <span class="topbar-search-text">Cari kode CVR, jalan, layanan, atau proyek...</span>
         <kbd class="kbd-hint">Ctrl K</kbd>
       </button>
 
       <div class="topbar-actions">
-        <button type="button" class="icon-btn mobile-search-btn" id="mobile-search-btn" aria-label="Cari cepat">
+        <!-- Landing Actions -->
+        <a href="#dashboard" class="btn btn-outline btn-sm landing-only">Buka Portal</a>
+        <a href="#lapor" class="btn btn-action btn-sm landing-only">Buat Laporan</a>
+
+        <!-- Portal Actions -->
+        <button type="button" class="icon-btn mobile-search-btn portal-only" id="mobile-search-btn" aria-label="Cari cepat">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
         </button>
-        <a href="#lapor" class="btn btn-action topbar-lapor-btn">
+        <a href="#lapor" class="btn btn-action topbar-lapor-btn portal-only">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
           <span>Buat Laporan</span>
         </a>
-        <a href="#notifikasi" class="icon-btn notif-btn" aria-label="Pusat notifikasi">
+        <a href="#notifikasi" class="icon-btn notif-btn portal-only" aria-label="Pusat notifikasi">
           <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
           <span class="notif-dot tabular" id="topbar-notif-count">2</span>
         </a>
-        <button type="button" class="role-chip" id="role-trigger-btn" aria-label="Akun dan peran aktif">
+        <button type="button" class="role-chip portal-only" id="role-trigger-btn" aria-label="Akun dan peran aktif">
           <span class="role-avatar" id="topbar-avatar">T</span>
           <span class="role-chip-meta">
             <span class="role-chip-name" id="topbar-user-name">Tamu Publik</span>
@@ -72,7 +104,7 @@
 
   <!-- Workspace Shell -->
   <div class="portal-shell">
-    <aside class="portal-sidebar" id="portal-sidebar" aria-label="Navigasi modul CIVORA">
+    <aside class="portal-sidebar portal-only" id="portal-sidebar" aria-label="Navigasi modul CIVORA">
       <div class="sidebar-mobile-head">
         <strong class="sidebar-mobile-title">Modul CIVORA</strong>
         <button type="button" class="icon-btn" id="sidebar-close-btn" aria-label="Tutup menu modul">
@@ -83,6 +115,10 @@
       <nav class="sidebar-nav" aria-label="Daftar modul">
         <div class="sidebar-group">
           <span class="sidebar-group-label">Layanan Utama</span>
+          <a href="#beranda" class="side-link" data-nav="beranda">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <span>Beranda Publik</span>
+          </a>
           <a href="#dashboard" class="side-link" data-nav="dashboard">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
             <span>Ringkasan &amp; Triage</span>
@@ -156,8 +192,8 @@
     </div>
   </div>
 
-  <!-- Mobile Bottom Navigation (4 Primary Destinations + Floating Center Lapor) -->
-  <nav class="mobile-bottom-nav" aria-label="Navigasi utama mobile">
+  <!-- Mobile Bottom Navigation (Portal Mode) -->
+  <nav class="mobile-bottom-nav portal-only" aria-label="Navigasi utama mobile">
     <a href="#dashboard" class="mob-nav-item" data-nav="dashboard">
       <svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/></svg>
       <span>Ringkasan</span>
@@ -182,7 +218,7 @@
     </a>
   </nav>
 
-  <!-- Native Accessible Modal Dialog (closedby="any" + JS fallback) -->
+  <!-- Native Accessible Modal Dialog -->
   <dialog id="civora-modal" class="modal-dialog" closedby="any" aria-labelledby="modal-title">
     <div class="modal-head">
       <div>
@@ -200,7 +236,7 @@
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
-  <script src="assets/data.js?v=8" defer></script>
-  <script src="assets/app.js?v=8" defer></script>
+  <script src="assets/data.js?v=9" defer></script>
+  <script src="assets/app.js?v=9" defer></script>
 </body>
 </html>
