@@ -1130,14 +1130,15 @@
     if (map) {
       filtered.forEach((r) => {
         const marker = window.L.marker([r.lat, r.lng], { icon: createPinIcon(r.status) }).addTo(map);
-        marker.bindPopup(`
-          <div style="min-width:210px; font-family:var(--font-sans);">
+        marker.bindPopup(
+          `<div style="max-width:220px; font-family:var(--font-sans);">
             <div style="font-size:11px; font-weight:700; color:#5B6E80; margin-bottom:4px;">${esc(r.id)} &middot; ${esc(DATA.STATUS_META[r.status].label)}</div>
-            <div style="font-size:13px; font-weight:700; color:#102030; margin-bottom:6px;">${esc(r.title)}</div>
+            <div style="font-size:13px; font-weight:700; color:#102030; margin-bottom:6px; line-height:1.35;">${esc(r.title)}</div>
             <div style="font-size:12px; color:#5B6E80; margin-bottom:8px;">${esc(r.address)}</div>
             <a href="#laporan/${esc(r.id)}" style="display:inline-block; padding:6px 10px; border-radius:6px; background:#12355B; color:#fff; font-size:12px; font-weight:600;">Buka Detail &amp; Bukti</a>
-          </div>
-        `);
+          </div>`,
+          { maxWidth: 235, autoPanPaddingTopLeft: [16, 52], autoPanPaddingBottomRight: [52, 16] }
+        );
         marker.on("click", () => {
           ui.selectedReportId = r.id;
           document.querySelectorAll(".report-card").forEach((card) => {
