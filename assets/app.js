@@ -1113,6 +1113,7 @@
     if (head === "analitik") return { name: "analitik" };
     if (head === "transparansi") return { name: "transparansi" };
     if (head === "notifikasi") return { name: "notifikasi" };
+    if (head === "masuk" || head === "login") return { name: "masuk" };
     if (head === "akun") return { name: "akun" };
     return { name: "beranda" };
   }
@@ -1170,6 +1171,9 @@
         break;
       case "notifikasi":
         renderNotificationsView(main);
+        break;
+      case "masuk":
+        renderLoginView(main);
         break;
       case "akun":
         renderAccountView(main);
@@ -1827,7 +1831,7 @@
             ${DATA.CATEGORIES.map((c) => `<option value="${esc(c.id)}" ${ui.mapFilters.category === c.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
           </select>
           <select class="select" id="map-status" aria-label="Filter status">
-            <option value="all">Semua Status (8)</option>
+            <option value="all">Semua Status</option>
             <optgroup label="4 Status Utama">
               ${["diterima", "diverifikasi", "ditindaklanjuti", "tuntas"].map((k) => `<option value="${k}" ${ui.mapFilters.status === k ? "selected" : ""}>${esc(DATA.STATUS_META[k].label)}</option>`).join("")}
             </optgroup>
@@ -1987,15 +1991,44 @@
   function renderReportsDirectoryView(main) {
     const filtered = getFilteredReports();
 
+    const shortCatLabel = (catId) => {
+      const map = { jalan: "Jalan", drainase: "Drainase", pju: "PJU", lingkungan: "Lingkungan", fasum: "Fasum" };
+      return map[catId] || "Umum";
+    };
+
+    const stageStep = (status) => {
+      if (status === "diterima") return 1;
+      if (status === "diverifikasi" || status === "dialihkan" || status === "dibuka_kembali") return 2;
+      if (status === "ditindaklanjuti") return 3;
+      if (status === "tuntas") return 4;
+      return 1;
+    };
+
+    const renderUrgMeter = (urg) => {
+      const lvl = urg === "kritis" ? 3 : urg === "tinggi" ? 2 : 1;
+      const lbl = urg === "kritis" ? "Kritis" : urg === "tinggi" ? "Tinggi" : "Normal";
+      const cls = urg === "kritis" ? "is-kritis" : urg === "tinggi" ? "is-tinggi" : "";
+      return `
+        <span class="urg-meter ${cls}" aria-label="Urgensi ${lbl}">
+          <span>${lbl}</span>
+          <span class="urg-bars" aria-hidden="true">
+            <i class="${lvl >= 1 ? "is-on" : ""}"></i>
+            <i class="${lvl >= 2 ? "is-on" : ""}"></i>
+            <i class="${lvl >= 3 ? "is-on" : ""}"></i>
+          </span>
+        </span>
+      `;
+    };
+
     main.innerHTML = `
       <div class="container">
         <div class="page-head">
           <div>
-            <h1>Buku Laporan Warga (8 Status)</h1>
-            <p>Daftar lengkap laporan geospasial Kota Semarang untuk pemantauan publik dan triage petugas.</p>
+            <h1>Daftar Laporan Warga</h1>
+            <p>8 status penanganan terbuka Kota Semarang untuk pemantauan publik dan triage petugas.</p>
           </div>
           <div class="chip-group" role="group" aria-label="Tampilan daftar">
-            <button type="button" class="chip-btn ${ui.directoryMode === "table" ? "is-active" : ""}" data-dir-mode="table" aria-pressed="${ui.directoryMode === "table"}">Tabel Triage</button>
+            <button type="button" class="chip-btn ${ui.directoryMode === "table" ? "is-active" : ""}" data-dir-mode="table" aria-pressed="${ui.directoryMode === "table"}">Kartu Terstruktur</button>
             <button type="button" class="chip-btn ${ui.directoryMode === "gallery" ? "is-active" : ""}" data-dir-mode="gallery" aria-pressed="${ui.directoryMode === "gallery"}">Galeri Foto</button>
           </div>
         </div>
@@ -2008,7 +2041,7 @@
             ${DATA.CATEGORIES.map((c) => `<option value="${esc(c.id)}" ${ui.mapFilters.category === c.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
           </select>
           <select class="select" id="dir-status" style="width:auto;" aria-label="Filter status">
-            <option value="all">Semua Status (8)</option>
+            <option value="all">Semua Status</option>
             ${Object.keys(DATA.STATUS_META).map((k) => `<option value="${k}" ${ui.mapFilters.status === k ? "selected" : ""}>${esc(DATA.STATUS_META[k].label)}</option>`).join("")}
           </select>
           <select class="select" id="dir-urg" style="width:auto;" aria-label="Filter urgensi">
@@ -2024,49 +2057,62 @@
           filtered.length === 0
             ? `<div class="empty-state">
                  <h2>Tidak ada laporan sesuai filter</h2>
-                 <p>Hapus filter aktif untuk melihat seluruh buku laporan Kota Semarang.</p>
+                 <p>Hapus filter aktif untuk melihat seluruh daftar laporan Kota Semarang.</p>
                  <button type="button" class="btn btn-outline btn-sm" id="dir-reset">Reset Filter</button>
                </div>`
             : ui.directoryMode === "table"
             ? `
-              <div class="table-region" tabindex="0" role="region" aria-label="Tabel buku laporan warga">
-                <table class="civic-table is-stackable">
-                  <thead>
-                    <tr>
-                      <th>Kode &amp; Status</th>
-                      <th>Masalah &amp; Titik Lokasi</th>
-                      <th>Kategori</th>
-                      <th>Penanggung Jawab</th>
-                      <th>Pembaruan</th>
-                      <th>Tindakan</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    ${filtered
-                      .map(
-                        (r) => `
-                        <tr>
-                          <td data-label="Status">
-                            <div style="display:flex; flex-wrap:wrap; gap:5px; align-items:center;">
+              <div class="rep-sketch-grid" role="list" aria-label="Daftar laporan warga">
+                ${filtered
+                  .map((r) => {
+                    const step = stageStep(r.status);
+                    const isTuntas = r.status === "tuntas";
+                    const isExc = ["ditolak", "digabung", "dialihkan", "dibuka_kembali"].includes(r.status);
+                    const steps = ["Diterima", "Verifikasi", "Penanganan", "Tuntas"];
+                    return `
+                      <article class="rep-sketch-card" role="listitem">
+                        <div class="rep-sketch-rail">
+                          <span class="rep-sketch-rail-icon" style="color:${getCategoryColor(r.category)};" aria-hidden="true">${getCategoryIcon(r.category, 18)}</span>
+                          <span class="rep-sketch-rail-lbl">${esc(shortCatLabel(r.category))}</span>
+                        </div>
+                        <div class="rep-sketch-body">
+                          <div class="rep-sketch-top">
+                            <div class="rep-sketch-top-left">
                               <span class="dossier-code">${esc(r.id)}</span>
                               ${renderStatusBadge(r.status)}
-                              ${r.urgency === "kritis" && r.status !== "tuntas" ? `<span class="escalate-flag">Kritis</span>` : ""}
                             </div>
-                          </td>
-                          <td data-label="Masalah">
-                            <div style="font-weight:700; color:var(--ink-900);">${esc(r.title)}</div>
-                            <div class="tag-subtle">${esc(r.address)}</div>
-                          </td>
-                          <td data-label="Kategori">${renderCategoryTag(r.category)}</td>
-                          <td data-label="Penanggung Jawab"><span style="font-size:var(--text-xs); font-weight:600;">${esc(r.assignedTo)}</span></td>
-                          <td data-label="Pembaruan"><span class="tag-subtle tabular">${esc(r.updatedAt)}</span></td>
-                          <td><a href="#laporan/${esc(r.id)}" class="btn btn-outline btn-sm">Buka Detail</a></td>
-                        </tr>
-                      `
-                      )
-                      .join("")}
-                  </tbody>
-                </table>
+                            ${renderUrgMeter(r.urgency || "normal")}
+                          </div>
+
+                          <div>
+                            <h2 class="ledger-title" style="font-size:var(--text-md);">${esc(r.title)}</h2>
+                            <div class="tag-subtle" style="margin-top:var(--s-1);">${esc(r.address)} &middot; <span class="tabular">${esc(r.updatedAt.split(" ")[0])}</span></div>
+                          </div>
+
+                          <div class="rep-step-bar" aria-label="Tahap laporan">
+                            ${steps
+                              .map((lbl, idx) => {
+                                const n = idx + 1;
+                                const lineCls = n <= step ? (isTuntas ? "is-tuntas" : isExc ? "is-warn" : "is-done") : "";
+                                return `
+                                  <div class="rep-step-seg">
+                                    <span class="rep-step-line ${lineCls}"></span>
+                                    <span class="rep-step-lbl ${n === step ? "is-now" : ""}">${lbl}</span>
+                                  </div>
+                                `;
+                              })
+                              .join("")}
+                          </div>
+
+                          <div class="rep-sketch-foot">
+                            <span class="tag-subtle">${esc(r.assignedTo)}</span>
+                            <a href="#laporan/${esc(r.id)}" class="btn btn-primary btn-sm">Detail &rarr;</a>
+                          </div>
+                        </div>
+                      </article>
+                    `;
+                  })
+                  .join("")}
               </div>
             `
             : `
@@ -3790,7 +3836,7 @@
 
         <div class="grid-12">
           <section class="panel col-7">
-            <div class="panel-head"><h2 class="panel-title">Pada tahap mana laporan warga berada? (8 Status)</h2></div>
+            <div class="panel-head"><h2 class="panel-title">Sebaran Tahap Penanganan Laporan</h2></div>
             <div class="panel-pad bar-list">
               ${statusCounts
                 .map(({ meta, count }) => {
@@ -4005,6 +4051,173 @@
   /* ========================================================================
      VIEW 6: AKUN & RUANG TUGAS (#akun) — Clean Citizen View, No Demo Clutter
      ======================================================================== */
+  /* ========================================================================
+     VIEW 10A: HALAMAN MASUK / LOGIN (#masuk)
+     ======================================================================== */
+  function renderLoginView(main) {
+    const activeTab = ui.loginTab === "instansi" ? "instansi" : "warga";
+    const otpSent = !!ui.loginOtpSent;
+    const savedPhone = ui.loginPhone || "";
+
+    main.innerHTML = `
+      <div class="container">
+        <div class="login-grid">
+          <section class="login-aside" aria-label="Informasi akun CIVORA">
+            <div>
+              <span class="sd-band-kicker">CIVORA &middot; Kota Semarang</span>
+              <h1>Masuk ke Satu Pintu Layanan Warga</h1>
+              <p>Gunakan nomor ponsel untuk verifikasi OTP warga, atau akun kedinasan untuk komunitas lapangan, petugas dinas, dan moderator.</p>
+            </div>
+            <ul class="login-facts">
+              <li>
+                <strong>Identitas Pelapor Terlindungi</strong>
+                Nama dan nomor ponsel Anda tidak ditampilkan di peta maupun halaman laporan publik.
+              </li>
+              <li>
+                <strong>Metadata EXIF Dihapus Otomatis</strong>
+                Setiap foto yang diunggah dibersihkan metadata lokasinya sebelum disimpan.
+              </li>
+              <li>
+                <strong>Satu Pintu untuk Semua Urusan</strong>
+                Pantau laporan wilayah, pengajuan layanan harian, dan musyawarah dari satu akun.
+              </li>
+            </ul>
+          </section>
+
+          <section class="login-card" aria-label="Formulir masuk akun">
+            <div class="tabs-wrap">
+              <div class="tabs" role="tablist" aria-label="Metode masuk">
+                <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "warga"}" data-login-tab="warga">Warga (OTP)</button>
+                <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "instansi"}" data-login-tab="instansi">Petugas &amp; Komunitas</button>
+              </div>
+            </div>
+
+            ${
+              activeTab === "warga"
+                ? `
+                  <form class="login-form" id="login-warga-form" novalidate>
+                    <div>
+                      <label class="label" for="login-phone">Nomor Ponsel (WhatsApp / SMS)</label>
+                      <input type="tel" id="login-phone" class="input" placeholder="Contoh: 081234567890" value="${esc(savedPhone)}" autocomplete="tel" />
+                    </div>
+                    ${
+                      otpSent
+                        ? `
+                          <div class="login-otp-hint">Kode OTP simulasi telah dikirim. Masukkan kode <strong>123456</strong> untuk verifikasi.</div>
+                          <div>
+                            <label class="label" for="login-otp-code">Kode OTP (6 Digit)</label>
+                            <input type="text" id="login-otp-code" class="input tabular" inputmode="numeric" maxlength="6" placeholder="123456" value="123456" />
+                          </div>
+                          <button type="submit" class="btn btn-primary btn-block">Verifikasi &amp; Masuk</button>
+                          <button type="button" class="btn btn-outline btn-block" id="btn-resend-otp">Ubah Nomor Ponsel</button>
+                        `
+                        : `
+                          <button type="submit" class="btn btn-primary btn-block">Kirim Kode OTP</button>
+                        `
+                    }
+                  </form>
+                `
+                : `
+                  <form class="login-form" id="login-staff-form" novalidate>
+                    <div>
+                      <label class="label" for="staff-role">Unit / Peran Tugas</label>
+                      <select id="staff-role" class="select">
+                        <option value="komunitas">Komunitas Lapangan (RT/RW &amp; Relawan)</option>
+                        <option value="petugas">Petugas Dinas Teknis</option>
+                        <option value="admin">Admin / Moderator Kota</option>
+                      </select>
+                    </div>
+                    <div>
+                      <label class="label" for="staff-id">ID Petugas atau Email Kedinasan</label>
+                      <input type="text" id="staff-id" class="input" placeholder="Contoh: petugas@semarangkota.go.id" value="petugas@semarangkota.go.id" />
+                    </div>
+                    <div>
+                      <label class="label" for="staff-pass">Kata Sandi</label>
+                      <input type="password" id="staff-pass" class="input" placeholder="Masukkan kata sandi" value="civora2026" />
+                    </div>
+                    <button type="submit" class="btn btn-primary btn-block">Masuk Ruang Tugas</button>
+                  </form>
+                `
+            }
+
+            <div style="border-top:1px solid var(--border-hairline); padding-top:var(--s-4); display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:var(--s-2);">
+              <span class="tag-subtle">Ingin melihat peta tanpa masuk?</span>
+              <a href="#dashboard" class="prose-link" style="font-size:var(--text-sm);">Lanjut Mode Baca Publik &rarr;</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+
+    main.querySelectorAll("[data-login-tab]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ui.loginTab = btn.getAttribute("data-login-tab");
+        renderLoginView(main);
+      });
+    });
+
+    const wargaForm = document.getElementById("login-warga-form");
+    if (wargaForm) {
+      wargaForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const phoneEl = document.getElementById("login-phone");
+        const phone = (phoneEl ? phoneEl.value : "").trim();
+        if (!otpSent) {
+          if (phone.length < 9) {
+            showToast("Masukkan nomor ponsel yang valid (minimal 9 digit).", "warning");
+            if (phoneEl) phoneEl.focus();
+            return;
+          }
+          ui.loginPhone = phone;
+          ui.loginOtpSent = true;
+          renderLoginView(main);
+          showToast("Kode OTP simulasi (123456) dikirim.", "info");
+          return;
+        }
+        const otpEl = document.getElementById("login-otp-code");
+        const code = (otpEl ? otpEl.value : "").trim();
+        if (code.length !== 6) {
+          showToast("Masukkan 6 digit kode OTP (contoh: 123456).", "warning");
+          if (otpEl) otpEl.focus();
+          return;
+        }
+        state.role = "warga";
+        ui.loginOtpSent = false;
+        saveState();
+        updateChrome();
+        showToast("Berhasil masuk sebagai Warga Terverifikasi OTP.", "success");
+        navigate(ui.returnHash || "#akun");
+        ui.returnHash = null;
+      });
+    }
+
+    const resendBtn = document.getElementById("btn-resend-otp");
+    if (resendBtn) {
+      resendBtn.addEventListener("click", () => {
+        ui.loginOtpSent = false;
+        renderLoginView(main);
+      });
+    }
+
+    const staffForm = document.getElementById("login-staff-form");
+    if (staffForm) {
+      staffForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        const roleSel = document.getElementById("staff-role");
+        const chosenRole = roleSel ? roleSel.value : "petugas";
+        state.role = chosenRole;
+        saveState();
+        updateChrome();
+        showToast(`Berhasil masuk sebagai ${DATA.USERS[chosenRole].shortRole}.`, "success");
+        navigate(ui.returnHash || "#akun");
+        ui.returnHash = null;
+      });
+    }
+  }
+
+  /* ========================================================================
+     VIEW 10: AKUN, PENGATURAN PRIVASI & RUANG TUGAS (#akun)
+     ======================================================================== */
   function renderAccountView(main) {
     const u = getUser();
     if (!state.accountPrefs) {
@@ -4073,7 +4286,7 @@
         ],
         boundary: "Aturan pemisahan tugas: tidak boleh memverifikasi dan menutup Tuntas pada laporan yang sama.",
         shortcuts: [
-          { label: "Buku Laporan (8 Status)", href: "#laporan" },
+          { label: "Daftar Laporan", href: "#laporan" },
           { label: "Kelola Kerja Bakti", href: "#komunitas" },
           { label: "Peta Wilayah", href: "#peta" },
           { label: "Musyawarah Warga", href: "#musyawarah" },
@@ -4087,7 +4300,7 @@
         ],
         boundary: "Pengalihan ke-3 dan laporan diam melewati [BATAS WAKTU] otomatis naik ke Admin.",
         shortcuts: [
-          { label: "Buku Laporan (8 Status)", href: "#laporan" },
+          { label: "Daftar Laporan", href: "#laporan" },
           { label: "Peta Laporan Dinas", href: "#peta" },
           { label: "Layanan Harian", href: "#layanan" },
           { label: "Arsip Bukti Tuntas", href: "#transparansi" },
@@ -4101,7 +4314,7 @@
         ],
         boundary: "Setiap keputusan moderasi dan pemisahan laporan wajib menyertakan alasan tertulis pada riwayat.",
         shortcuts: [
-          { label: "Buku Laporan (8 Status)", href: "#laporan" },
+          { label: "Daftar Laporan", href: "#laporan" },
           { label: "Moderasi Musyawarah", href: "#musyawarah" },
           { label: "Peta Sebaran Wilayah", href: "#peta" },
           { label: "Transparansi Bukti", href: "#transparansi" },
@@ -4179,56 +4392,73 @@
 
         <div class="grid-12">
           <aside class="col-4" aria-label="Pengaturan akun dan privasi">
-            <section class="acct-settings-box">
-              <div class="acct-settings-head">
-                <h2>Pengaturan Akun &amp; Privasi</h2>
-                <p>Data identitas, wilayah domisili, dan preferensi pelaporan Anda.</p>
-              </div>
+            ${
+              u.role === "guest"
+                ? `
+                  <section class="acct-settings-box">
+                    <div class="acct-settings-head">
+                      <h2>Anda Belum Masuk</h2>
+                      <p>Masuk dengan nomor ponsel (OTP) untuk mengatur wilayah domisili, mode anonim, dan notifikasi status.</p>
+                    </div>
+                    <a href="#masuk" class="btn btn-primary btn-block">Masuk ke Akun CIVORA</a>
+                    <div class="tag-subtle" style="border-top:1px solid var(--border-hairline); padding-top:var(--s-3);">
+                      Sebagai tamu publik, Anda tetap dapat memantau peta laporan dan memeriksa bukti tuntas terbuka.
+                    </div>
+                  </section>
+                `
+                : `
+                  <section class="acct-settings-box">
+                    <div class="acct-settings-head">
+                      <h2>Pengaturan Akun &amp; Privasi</h2>
+                      <p>Data identitas, wilayah domisili, dan preferensi pelaporan Anda.</p>
+                    </div>
 
-              <div class="acct-meta-list">
-                <div class="acct-meta-row">
-                  <span>Status Sesi</span>
-                  <strong>${u.role === "guest" ? "Mode Baca Publik" : "Terverifikasi OTP"}</strong>
-                </div>
-                <div class="acct-meta-row">
-                  <span>Peran Aktif</span>
-                  <strong>${esc(u.shortRole)}</strong>
-                </div>
-                <div class="acct-meta-row">
-                  <span>Kontak Terdaftar</span>
-                  <strong>${u.role === "guest" ? "Belum masuk" : "+62 812-****-4410"}</strong>
-                </div>
-              </div>
+                    <div class="acct-meta-list">
+                      <div class="acct-meta-row">
+                        <span>Status Sesi</span>
+                        <strong>Terverifikasi OTP</strong>
+                      </div>
+                      <div class="acct-meta-row">
+                        <span>Peran Aktif</span>
+                        <strong>${esc(u.shortRole)}</strong>
+                      </div>
+                      <div class="acct-meta-row">
+                        <span>Kontak Terdaftar</span>
+                        <strong>+62 812-****-4410</strong>
+                      </div>
+                    </div>
 
-              <div>
-                <label class="label" for="acct-district-select">Wilayah Domisili (Kota Semarang)</label>
-                <select id="acct-district-select" class="select">
-                  ${districts.map((d) => `<option value="${esc(d)}" ${prefs.district === d ? "selected" : ""}>Kec. ${esc(d)}</option>`).join("")}
-                </select>
-              </div>
+                    <div>
+                      <label class="label" for="acct-district-select">Wilayah Domisili (Kota Semarang)</label>
+                      <select id="acct-district-select" class="select">
+                        ${districts.map((d) => `<option value="${esc(d)}" ${prefs.district === d ? "selected" : ""}>Kec. ${esc(d)}</option>`).join("")}
+                      </select>
+                    </div>
 
-              <div style="display:grid; gap:var(--s-2);">
-                <button type="button" role="switch" aria-checked="${prefs.defaultAnonymous}" class="acct-switch-row ${prefs.defaultAnonymous ? "is-on" : ""}" id="pref-anon">
-                  <span>
-                    <strong>Mode Anonim Default</strong>
-                    <small>Nama dan kontak tidak ditampilkan pada halaman laporan publik.</small>
-                  </span>
-                  <span class="acct-switch-pill" aria-hidden="true">${prefs.defaultAnonymous ? "Aktif" : "Nonaktif"}</span>
-                </button>
+                    <div style="display:grid; gap:var(--s-2);">
+                      <button type="button" role="switch" aria-checked="${prefs.defaultAnonymous}" class="acct-switch-row ${prefs.defaultAnonymous ? "is-on" : ""}" id="pref-anon">
+                        <span>
+                          <strong>Mode Anonim Default</strong>
+                          <small>Nama dan kontak tidak ditampilkan pada halaman laporan publik.</small>
+                        </span>
+                        <span class="acct-switch-pill" aria-hidden="true">${prefs.defaultAnonymous ? "Aktif" : "Nonaktif"}</span>
+                      </button>
 
-                <button type="button" role="switch" aria-checked="${prefs.statusNotif}" class="acct-switch-row ${prefs.statusNotif ? "is-on" : ""}" id="pref-notif">
-                  <span>
-                    <strong>Notifikasi Perubahan Status</strong>
-                    <small>Terima pemberitahuan saat laporan diverifikasi, ditindaklanjuti, atau tuntas.</small>
-                  </span>
-                  <span class="acct-switch-pill" aria-hidden="true">${prefs.statusNotif ? "Aktif" : "Nonaktif"}</span>
-                </button>
-              </div>
+                      <button type="button" role="switch" aria-checked="${prefs.statusNotif}" class="acct-switch-row ${prefs.statusNotif ? "is-on" : ""}" id="pref-notif">
+                        <span>
+                          <strong>Notifikasi Perubahan Status</strong>
+                          <small>Terima pemberitahuan saat laporan diverifikasi, ditindaklanjuti, atau tuntas.</small>
+                        </span>
+                        <span class="acct-switch-pill" aria-hidden="true">${prefs.statusNotif ? "Aktif" : "Nonaktif"}</span>
+                      </button>
+                    </div>
 
-              <div class="tag-subtle" style="border-top:1px solid var(--border-hairline); padding-top:var(--s-3);">
-                Penghapusan metadata lokasi EXIF pada foto unggahan selalu aktif demi keamanan pelapor.
-              </div>
-            </section>
+                    <div class="tag-subtle" style="border-top:1px solid var(--border-hairline); padding-top:var(--s-3);">
+                      Penghapusan metadata lokasi EXIF pada foto unggahan selalu aktif demi keamanan pelapor.
+                    </div>
+                  </section>
+                `
+            }
           </aside>
 
           <div class="col-8" id="role-workspace"></div>
@@ -4237,7 +4467,12 @@
     `;
 
     const otpBtn = document.getElementById("btn-otp-login");
-    if (otpBtn) otpBtn.addEventListener("click", () => requireLoginOrRun("mengaktifkan akun Warga", () => renderRoute()));
+    if (otpBtn) {
+      otpBtn.addEventListener("click", () => {
+        ui.returnHash = "#akun";
+        navigate("#masuk");
+      });
+    }
 
     const signOutBtn = document.getElementById("btn-sign-out");
     if (signOutBtn) {
@@ -4245,8 +4480,8 @@
         state.role = "guest";
         saveState();
         updateChrome();
-        renderRoute();
-        showToast("Anda telah keluar ke Mode Baca Publik.", "info");
+        showToast("Anda telah keluar dari akun.", "info");
+        navigate("#masuk");
       });
     }
 
