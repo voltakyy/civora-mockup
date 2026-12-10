@@ -10,7 +10,7 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="assets/styles.css?v=9" />
+  <link rel="stylesheet" href="assets/styles.css?v=10" />
   <noscript><style>#intro{display:none!important}html.intro-lock{overflow:auto!important}</style></noscript>
 </head>
 <body>
@@ -56,12 +56,12 @@
         </a>
       </div>
 
-      <!-- Landing-Only Clean Links -->
-      <nav class="landing-top-nav landing-only" aria-label="Navigasi beranda">
-        <a href="#peta" class="landing-nav-link">Peta Laporan</a>
-        <a href="#layanan" class="landing-nav-link">Layanan Harian</a>
-        <a href="#musyawarah" class="landing-nav-link">Musyawarah</a>
-        <a href="#transparansi" class="landing-nav-link">Transparansi</a>
+      <!-- Landing-Only Clean Links (Smooth Scroll Within Landing Page) -->
+      <nav class="landing-top-nav landing-only" aria-label="Navigasi bagian beranda">
+        <button type="button" class="landing-nav-link" data-scroll-sec="sec-pilar">Pilar &amp; Kolaborasi</button>
+        <button type="button" class="landing-nav-link" data-scroll-sec="sec-alur">Alur 8 Status</button>
+        <button type="button" class="landing-nav-link" data-scroll-sec="sec-bukti">Bukti Tuntas</button>
+        <button type="button" class="landing-nav-link" data-scroll-sec="sec-mulai">Mulai</button>
       </nav>
 
       <!-- Portal-Only Quick Search -->
@@ -236,7 +236,7 @@
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
-  <script src="assets/data.js?v=9" defer></script>
-  <script src="assets/app.js?v=9" defer></script>
+  <script src="assets/data.js?v=10" defer></script>
+  <script src="assets/app.js?v=10" defer></script>
 </body>
 </html>

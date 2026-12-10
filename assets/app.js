@@ -1274,70 +1274,69 @@
       </section>
 
       <!-- Section 2: Asymmetric 3 Pillars & 4-Party Collaboration -->
-      <section class="land-section" aria-label="Tiga pilar dan kolaborasi">
+      <section id="sec-pilar" class="land-section" aria-label="Tiga pilar dan kolaborasi">
         <div class="land-wrap">
           <div class="section-head" style="margin-bottom:20px;">
             <div>
               <h2>Satu pintu untuk tiga kebutuhan warga</h2>
-              <p style="font-size:var(--text-sm); color:var(--ink-500); margin-top:4px;">Pelaporan geospasial, layanan harian, dan musyawarah wilayah yang saling terhubung.</p>
+              <p style="font-size:var(--text-sm); color:var(--ink-500); margin-top:4px;">Pelaporan geospasial, layanan harian, dan musyawarah wilayah yang terhubung langsung ke dinas teknis.</p>
             </div>
-            <a href="#dashboard" class="btn btn-outline btn-sm">Jelajahi Semua Modul</a>
           </div>
 
-          <div class="grid-12">
-            <article class="panel col-7" style="display:flex; flex-direction:column;">
-              <div style="aspect-ratio:16/8; background:var(--surface-panel); border-bottom:1px solid var(--border); overflow:hidden;">
-                <img src="assets/img/svc-hero.jpg" alt="Ilustrasi pelayanan publik satu pintu Kota Semarang" width="760" height="380" fetchpriority="high" style="width:100%; height:100%; object-fit:cover; display:block;" />
+          <article class="svc-intro" style="margin-bottom:20px;">
+            <div class="svc-intro-copy">
+              <div class="ledger-top">
+                <span class="badge badge-tuntas">Peta Geospasial</span>
+                <span class="badge badge-diverifikasi">Layanan Harian</span>
+                <span class="badge badge-diterima">Musyawarah</span>
               </div>
-              <div class="panel-pad" style="display:flex; flex-direction:column; gap:12px;">
-                <h3>Peta Laporan &amp; Layanan Harian Terpadu</h3>
-                <p style="font-size:var(--text-sm);">Warga cukup menandai lokasi masalah di peta atau memilih layanan harian tanpa harus menebak dinas berwenang. Sistem otomatis memeriksa potensi laporan duplikat di sekitar titik dan mengarahkan ke pihak terkait.</p>
-                <div style="display:flex; flex-wrap:wrap; gap:8px; padding-top:4px;">
-                  <a href="#peta" class="btn btn-primary btn-sm">Buka Peta Laporan</a>
-                  <a href="#layanan" class="btn btn-outline btn-sm">Direktori Layanan (${DATA.SERVICES.length})</a>
-                  <a href="#laporan" class="btn btn-ghost btn-sm">Buku Laporan 8 Status</a>
-                </div>
+              <h3 style="font-size:var(--text-lg);">Warga tidak perlu menebak dinas mana yang berwenang</h3>
+              <p style="font-size:var(--text-sm);">Tandai titik masalah di peta atau pilih layanan harian yang dibutuhkan. Sistem memeriksa potensi laporan duplikat di sekitar titik, menghapus metadata EXIF foto otomatis, dan mengarahkan disposisi ke instansi terkait.</p>
+              <div style="display:flex; flex-wrap:wrap; gap:8px; margin-top:4px;">
+                <a href="#dashboard" class="btn btn-primary btn-sm">Masuk ke Portal CIVORA</a>
+                <a href="#layanan" class="btn btn-outline btn-sm">Lihat Direktori Layanan</a>
               </div>
-            </article>
+            </div>
+            <div class="svc-intro-art">
+              <img src="assets/img/svc-hero.jpg" alt="Ilustrasi pelayanan publik satu pintu Kota Semarang" width="640" height="360" fetchpriority="high" />
+            </div>
+          </article>
 
-            <section class="panel col-5" aria-label="Kolaborasi empat peran">
-              <div class="panel-head">
-                <h3 class="panel-title">Kolaborasi Empat Pihak</h3>
-                <a href="#akun" class="prose-link" style="font-size:var(--text-xs);">Uji Simulasi Peran</a>
+          <div class="land-role-grid" aria-label="Kolaborasi empat pihak di CIVORA">
+            <div class="land-role-cell">
+              <div class="land-role-head">
+                <h3 style="font-size:var(--text-base);">Warga Kota Semarang</h3>
+                <span class="dossier-code">Peran 01</span>
               </div>
-              <div class="ledger ledger-inside">
-                <div class="ledger-row">
-                  <div class="ledger-main">
-                    <div class="ledger-title" style="font-size:var(--text-sm);">Warga Kota Semarang</div>
-                    <div class="ledger-sub">Melapor kurang dari 60 detik via OTP ringan (identitas tersembunyi publik), melacak layanan, menyanggah status Tuntas, dan ikut musyawarah.</div>
-                  </div>
-                </div>
-                <div class="ledger-row">
-                  <div class="ledger-main">
-                    <div class="ledger-title" style="font-size:var(--text-sm);">Komunitas Lapangan (RT/RW &amp; Relawan)</div>
-                    <div class="ledger-sub">Memverifikasi kondisi lokasi, menggelar kerja bakti, dan menutup tugas khusus komunitas dengan aturan pemisahan peran.</div>
-                  </div>
-                </div>
-                <div class="ledger-row">
-                  <div class="ledger-main">
-                    <div class="ledger-title" style="font-size:var(--text-sm);">Petugas [NAMA DINAS]</div>
-                    <div class="ledger-sub">Menerima disposisi terverifikasi, memproses layanan digital, mengalihkan kewenangan (maks. 2x), dan mengunggah foto bukti tuntas.</div>
-                  </div>
-                </div>
-                <div class="ledger-row">
-                  <div class="ledger-main">
-                    <div class="ledger-title" style="font-size:var(--text-sm);">Admin / Moderator</div>
-                    <div class="ledger-sub">Menangani eskalasi [BATAS WAKTU], meninjau banding penolakan 1x, memisahkan laporan duplikat, dan menjaga kualitas musyawarah.</div>
-                  </div>
-                </div>
+              <p style="font-size:var(--text-sm);">Melapor kurang dari 60 detik via OTP ringan (identitas tersembunyi publik), melacak layanan harian, menyanggah status Tuntas, dan ikut musyawarah.</p>
+            </div>
+            <div class="land-role-cell">
+              <div class="land-role-head">
+                <h3 style="font-size:var(--text-base);">Komunitas Lapangan (RT/RW)</h3>
+                <span class="dossier-code">Peran 02</span>
               </div>
-            </section>
+              <p style="font-size:var(--text-sm);">Memverifikasi kondisi lokasi secara faktual, mengoordinasikan kerja bakti wilayah, dan menutup tugas khusus komunitas dengan pemisahan peran ketat.</p>
+            </div>
+            <div class="land-role-cell">
+              <div class="land-role-head">
+                <h3 style="font-size:var(--text-base);">Petugas [NAMA DINAS]</h3>
+                <span class="dossier-code">Peran 03</span>
+              </div>
+              <p style="font-size:var(--text-sm);">Menerima disposisi terverifikasi, memproses pengajuan layanan digital, mengalihkan kewenangan (maks. 2x), dan wajib melampirkan foto bukti tuntas.</p>
+            </div>
+            <div class="land-role-cell">
+              <div class="land-role-head">
+                <h3 style="font-size:var(--text-base);">Admin / Moderator</h3>
+                <span class="dossier-code">Peran 04</span>
+              </div>
+              <p style="font-size:var(--text-sm);">Menangani eskalasi [BATAS WAKTU], meninjau banding 1x atas laporan ditolak, memisahkan penggabungan keliru, dan menjaga kualitas ruang musyawarah.</p>
+            </div>
           </div>
         </div>
       </section>
 
       <!-- Section 3: Navy Architectural Band (8-Status Lifecycle + Privacy) -->
-      <section class="land-band" aria-label="Alur delapan status terbuka">
+      <section id="sec-alur" class="land-band" aria-label="Alur delapan status terbuka">
         <div class="land-wrap">
           <h2>Dari laporan masuk sampai bukti tuntas, tanpa status menggantung</h2>
           <p style="margin-top:6px; max-width:62ch;">Empat tahap utama memastikan kejelasan alur, sementara empat status pengecualian menjaga agar tidak ada laporan warga yang hilang tanpa alasan tertulis.</p>
@@ -1374,7 +1373,7 @@
       </section>
 
       <!-- Section 4: Interactive Open Evidence + Live Projects -->
-      <section class="land-section-alt" aria-label="Bukti tuntas dan pemantauan proyek">
+      <section id="sec-bukti" class="land-section-alt" aria-label="Bukti tuntas dan pemantauan proyek">
         <div class="land-wrap">
           <div class="section-head" style="margin-bottom:20px;">
             <div>
@@ -1454,7 +1453,7 @@
       </section>
 
       <!-- Section 5: Direct Entry CTA -->
-      <section class="land-cta-band" aria-label="Mulai menggunakan CIVORA">
+      <section id="sec-mulai" class="land-cta-band" aria-label="Mulai menggunakan CIVORA">
         <div class="land-wrap">
           <h2>Mulai dari satu laporan atau pengajuan layanan</h2>
           <p>Seluruh peta, buku laporan 8 status, dan direktori layanan dapat diakses langsung tanpa hambatan.</p>
@@ -4544,6 +4543,14 @@
     if (e.key === "Escape" && intro && !intro.hidden) {
       finishIntro();
     }
+  });
+
+  document.querySelectorAll("[data-scroll-sec]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const targetId = btn.getAttribute("data-scroll-sec");
+      const el = document.getElementById(targetId);
+      if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
+    });
   });
 
   window.addEventListener("hashchange", renderRoute);
