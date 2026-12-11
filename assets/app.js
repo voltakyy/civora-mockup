@@ -1311,15 +1311,15 @@
         <div class="land-wrap">
           <div class="sd-hero-grid">
             <div>
-              <span class="sd-kicker">Pemerintah Kota Semarang &middot; Portal Satu Pintu</span>
-              <h1 class="sd-h1">Layanan Publik, Peta Laporan, dan Musyawarah Warga</h1>
+              <span class="sd-trust-strip"><span class="sd-trust-dot" aria-hidden="true"></span>Portal Resmi Pilot Kota Semarang &middot; Data Pelapor Terlindungi</span>
+              <h1 class="sd-h1">Layanan Publik, Peta Laporan, dan <em>Musyawarah Warga</em></h1>
               <p class="sd-lead">Satu pintu resmi untuk melaporkan isu wilayah di peta, mengurus layanan harian, dan memeriksa bukti tuntas secara terbuka.</p>
 
               <form class="sd-track-box" id="sd-track-form" novalidate>
                 <label class="sd-track-label" for="sd-track-input">Lacak Kode Laporan atau Layanan</label>
                 <div class="sd-track-row">
                   <input type="search" id="sd-track-input" class="input" placeholder="Masukkan kode (contoh: CVR-001 atau LYN-001)" autocomplete="off" />
-                  <button type="submit" class="btn btn-primary">Lacak Status</button>
+                  <button type="submit" class="btn btn-action">Lacak Status</button>
                 </div>
                 <div class="sd-track-hint">
                   Contoh cepat:
@@ -1331,7 +1331,8 @@
 
               <div class="sd-hero-actions">
                 <a href="#lapor" class="btn btn-action">Buat Laporan Baru</a>
-                <a href="#dashboard" class="btn btn-outline">Masuk ke Portal CIVORA</a>
+                <a href="#dashboard" class="btn btn-outline-light">Masuk ke Portal CIVORA</a>
+                <a href="#masuk" class="btn btn-outline-light">Masuk Akun</a>
               </div>
             </div>
 
@@ -1458,8 +1459,8 @@
               <p>Akses penuh ke peta laporan interaktif, direktori layanan, ruang musyawarah, serta pengelolaan akun dan preferensi privasi Anda.</p>
               <div class="sd-portal-actions">
                 <a href="#dashboard" class="btn btn-primary btn-block">Masuk ke Portal CIVORA</a>
-                <a href="#lapor" class="btn btn-outline btn-block">Buat Laporan Baru</a>
-                <button type="button" class="btn btn-ghost btn-block" id="btn-replay-intro">Putar Ulang Intro</button>
+                <a href="#masuk" class="btn btn-outline btn-block">Masuk / Daftar Akun (OTP)</a>
+                <button type="button" class="btn btn-ghost btn-block" id="btn-replay-intro">Putar Ulang Intro Tirai</button>
               </div>
             </div>
           </div>

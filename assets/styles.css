@@ -3369,6 +3369,7 @@ body.is-landing .app-main {
   background: var(--surface-panel);
   border-bottom: 1px solid var(--border-hairline);
 }
+
 .dash-card-media img {
   width: 100%;
   height: 100%;
@@ -3376,9 +3377,11 @@ body.is-landing .app-main {
   display: block;
   transition: transform var(--dur-base) var(--ease);
 }
+
 .dash-card:hover .dash-card-media img {
   transform: scale(1.03);
 }
+
 .dash-card-overlay-top {
   position: absolute;
   top: var(--s-2);
@@ -3389,6 +3392,7 @@ body.is-landing .app-main {
   justify-content: space-between;
   gap: var(--s-2);
 }
+
 .dash-card-overlay-bot {
   position: absolute;
   bottom: var(--s-2);
@@ -3399,6 +3403,7 @@ body.is-landing .app-main {
   justify-content: space-between;
   gap: var(--s-2);
 }
+
 .dash-card-chip {
   display: inline-flex;
   align-items: center;
@@ -3411,15 +3416,18 @@ body.is-landing .app-main {
   font-weight: 700;
   font-variant-numeric: tabular-nums;
 }
+
 .dash-card-chip.is-light {
   background: rgba(255, 255, 255, 0.94);
   color: var(--ink-900);
   border: 1px solid var(--border);
 }
+
 .dash-card-chip.is-kritis {
   background: var(--danger);
   color: #FFFFFF;
 }
+
 .dash-card-body {
   padding: var(--s-4);
   display: flex;
@@ -3450,7 +3458,11 @@ body.is-landing .app-main {
   margin-top: var(--s-2);
   border-top: 1px solid var(--border-hairline);
 }
-.dash-card-foot .tag-subtle { white-space: nowrap; flex-shrink: 0; }
+
+.dash-card-foot .tag-subtle {
+  white-space: nowrap;
+  flex-shrink: 0;
+}
 
 /* Sidebar sublabel (clean title + subtle gray subtitle) */
 .side-link-text { display: flex; flex-direction: column; line-height: 1.25; }
@@ -3831,4 +3843,187 @@ body.is-landing .app-main {
   .grid-cards-3 {
     grid-template-columns: repeat(3, minmax(0, 1fr));
   }
+}
+
+
+/* ==========================================================================
+   Unified Intro-Matched Deep Navy Landing (#beranda) -> Low-Glare Paper
+   Eliminates dark-to-white retinal shock & harmonizes with #intro curtain
+   ========================================================================== */
+body.is-landing .app-main {
+  background: #F3F5F7;
+}
+body.is-landing .topbar {
+  background: rgba(15, 43, 75, 0.96);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+}
+body.is-landing .brand-name {
+  color: #F4F7FA;
+}
+body.is-landing .brand-sub {
+  color: #A9C2DB;
+}
+body.is-landing .brand-ring {
+  stroke: #F4F7FA;
+}
+body.is-landing .landing-nav-link {
+  color: #D4E2F0;
+}
+body.is-landing .landing-nav-link:hover {
+  color: #FFFFFF;
+  background: rgba(255, 255, 255, 0.1);
+}
+body.is-landing .topbar-end .btn.btn-primary {
+  background: var(--orange-500);
+  color: var(--navy-900);
+  border-color: var(--orange-500);
+}
+body.is-landing .topbar-end .btn.btn-primary:hover {
+  background: #E38B3C;
+}
+.btn-outline-light {
+  border: 1px solid rgba(255, 255, 255, 0.36);
+  background: rgba(255, 255, 255, 0.06);
+  color: #F4F7FA;
+}
+.btn-outline-light:hover {
+  background: rgba(255, 255, 255, 0.16);
+  border-color: #FFFFFF;
+}
+body.is-landing .portal-footer {
+  background: #0C243E;
+  color: #C6D6E6;
+  border-top-color: rgba(255, 255, 255, 0.12);
+}
+body.is-landing .portal-footer strong {
+  color: #F4F7FA;
+}
+body.is-landing .portal-footer .demo-trigger-btn {
+  border-color: rgba(255, 255, 255, 0.28);
+  color: #E2ECF7;
+}
+body.is-landing .portal-footer .demo-trigger-btn:hover {
+  background: rgba(255, 255, 255, 0.12);
+  border-color: #FFFFFF;
+  color: #FFFFFF;
+}
+
+.sd-trust-strip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-2);
+  padding: var(--s-1) var(--s-3);
+  border-radius: var(--r-sm);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  background: rgba(255, 255, 255, 0.06);
+  font-size: var(--text-xs);
+  font-weight: 600;
+  color: #D4E2F0;
+  margin-bottom: var(--s-5);
+}
+.sd-trust-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #3CC7BC;
+  flex-shrink: 0;
+}
+
+body.is-landing .sd-hero {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.03) 0 2px, transparent 2px 72px),
+    linear-gradient(180deg, #12355B 0%, #0C243E 100%);
+  color: #F4F7FA;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+body.is-landing .sd-h1 {
+  color: #F4F7FA;
+}
+body.is-landing .sd-h1 em {
+  font-style: normal;
+  color: #5CD8CE;
+}
+body.is-landing .sd-lead {
+  color: #C8D8E8;
+}
+body.is-landing .sd-track-box {
+  background: rgba(8, 24, 42, 0.56);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+}
+body.is-landing .sd-track-label {
+  color: #D4E2F0;
+}
+body.is-landing .sd-track-row .input {
+  background: #F4F7FA;
+  border-color: rgba(255, 255, 255, 0.25);
+  color: var(--ink-900);
+}
+body.is-landing .sd-track-hint {
+  color: #B4C8DC;
+}
+body.is-landing .sd-track-hint button {
+  color: #F4F7FA;
+}
+body.is-landing .sd-track-hint button:hover {
+  color: var(--orange-500);
+}
+body.is-landing .sd-map-frame {
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  border-radius: var(--r-md);
+  background: #0B213A;
+}
+body.is-landing .sd-map-bar {
+  background: #091B30;
+  color: #E2ECF7;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+}
+body.is-landing .sd-map-foot {
+  background: #091B30;
+  color: #C8D8E8;
+  border-top: 1px solid rgba(255, 255, 255, 0.14);
+}
+body.is-landing .sd-map-foot .prose-link {
+  color: #5CD8CE;
+}
+body.is-landing .sd-map-foot .prose-link:hover {
+  color: #FFFFFF;
+}
+
+body.is-landing .land-section {
+  background: #F3F5F7;
+}
+body.is-landing .sd-dir-grid {
+  gap: var(--s-4);
+  border: 0;
+}
+body.is-landing .sd-dir-cell {
+  background: #FAFBFD;
+  border: 1px solid #D5DDE5;
+  border-top: 3px solid transparent;
+  border-radius: var(--r-md);
+}
+body.is-landing .sd-dir-cell:hover {
+  background: #FFFFFF;
+  border-color: #B4C2D0;
+  border-top-color: var(--navy-700);
+}
+body.is-landing .sd-dir-icon {
+  background: #EDF2F7;
+  border-color: #D5DDE5;
+}
+body.is-landing .land-band {
+  background:
+    repeating-linear-gradient(90deg, rgba(255, 255, 255, 0.025) 0 2px, transparent 2px 72px),
+    linear-gradient(180deg, #12355B 0%, #0C243E 100%);
+}
+body.is-landing .land-info-band {
+  background: #F3F5F7;
+  border-top: 1px solid #D5DDE5;
+}
+body.is-landing .sd-portal-box {
+  background: #FAFBFD;
+  border: 1px solid #C8D3DF;
+  border-top: 3px solid var(--navy-700);
+  border-radius: var(--r-md);
 }
