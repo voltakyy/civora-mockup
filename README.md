@@ -21,7 +21,7 @@ High-fidelity interactive HTML/CSS/JS rebuild mockup for **CIVORA** (Connected C
 
 ## Running Locally
 
-Because the mockup uses static HTML, CSS, and classic JavaScript files (`assets/data.js`, `assets/app.js`), it can be served directly with any static server:
+Because the mockup uses static HTML, CSS, and ordered classic JavaScript files (`assets/data.js`, `assets/app/`, and `assets/pages/`), it can be served directly with any static server. Shared state and behavior live under `assets/app/`; each page renderer lives in its corresponding file under `assets/pages/`. Script order is defined in `index.html`.
 
 ```sh
 npx serve .
