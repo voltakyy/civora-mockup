@@ -171,11 +171,21 @@
         const id = btn.getAttribute("data-flag-topic");
         const topic = state.discussions.find((x) => x.id === id);
         if (!topic || topic.flagged) return;
-        topic.flagged = true;
-        addAudit(`Topik musyawarah ${id} dilaporkan ke antrean moderator.`);
-        saveState();
-        showToast("Topik dikirim ke antrean Moderasi Admin.");
-        renderRoute();
+        openFlagContentModal({
+          title: "Laporkan Topik ke Moderasi",
+          subtitle: `${topic.id} · ${topic.district}`,
+          subjectLabel: "Topik yang dilaporkan",
+          subjectText: topic.title,
+          onConfirm: ({ reason, detail }) => {
+            topic.flagged = true;
+            topic.flagReason = reason;
+            topic.flagDetail = detail;
+            addAudit(`Topik ${id} dilaporkan (${reason})${detail ? `: ${detail}` : ""}.`);
+            saveState();
+            showToast("Laporan beserta alasan dikirim ke antrean Moderasi Admin.");
+            renderRoute();
+          }
+        });
       });
     });
 

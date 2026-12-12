@@ -315,11 +315,21 @@ function renderDiscussionDetailView(main, topicId) {
 
   document.getElementById("btn-flag-detail").addEventListener("click", () => {
     if (d.flagged) return;
-    d.flagged = true;
-    addAudit(`Topik ${d.id} dilaporkan untuk tinjauan moderator.`);
-    saveState();
-    showToast("Topik dikirim ke antrean Moderasi Admin.");
-    renderRoute();
+    openFlagContentModal({
+      title: "Laporkan Topik ke Moderasi",
+      subtitle: `${d.id} · ${d.district}`,
+      subjectLabel: "Topik yang dilaporkan",
+      subjectText: d.title,
+      onConfirm: ({ reason, detail }) => {
+        d.flagged = true;
+        d.flagReason = reason;
+        d.flagDetail = detail;
+        addAudit(`Topik ${d.id} dilaporkan (${reason})${detail ? `: ${detail}` : ""}.`);
+        saveState();
+        showToast("Laporan beserta alasan dikirim ke antrean Moderasi Admin.");
+        renderRoute();
+      }
+    });
   });
 
   main.querySelectorAll("[data-msw-filter]").forEach((btn) => {
@@ -390,11 +400,21 @@ function renderDiscussionDetailView(main, topicId) {
       const cid = btn.getAttribute("data-flag-comment");
       const target = allComments.find((x) => x.id === cid);
       if (!target || target.flagged) return;
-      target.flagged = true;
-      addAudit(`Tanggapan ${cid} pada ${d.id} dilaporkan ke moderator.`);
-      saveState();
-      showToast("Tanggapan dilaporkan ke antrean Moderasi Admin.");
-      renderRoute();
+      openFlagContentModal({
+        title: "Laporkan Tanggapan ke Moderasi",
+        subtitle: `Tanggapan oleh ${target.authorLabel}`,
+        subjectLabel: "Kutipan tanggapan",
+        subjectText: target.text.length > 140 ? target.text.slice(0, 140) + "…" : target.text,
+        onConfirm: ({ reason, detail }) => {
+          target.flagged = true;
+          target.flagReason = reason;
+          target.flagDetail = detail;
+          addAudit(`Tanggapan ${cid} pada ${d.id} dilaporkan (${reason}).`);
+          saveState();
+          showToast("Tanggapan dilaporkan ke antrean Moderasi Admin.");
+          renderRoute();
+        }
+      });
     });
   });
 

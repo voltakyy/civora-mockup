@@ -104,6 +104,132 @@
     setTimeout(() => el.remove(), 3500);
   }
 
+  /* ---------- Anti-Spam Content Flagging Modal (Shared) ---------- */
+  const FLAG_COOLDOWN_MS = 5000;
+  let lastFlagSentAt = 0;
+
+  const FLAG_REASONS = [
+    "Spam, promosi, atau aktivitas bot",
+    "Informasi palsu atau menyesatkan",
+    "Ujaran kebencian, SARA, atau serangan pribadi",
+    "Memuat data pribadi (NIK, nomor HP, alamat rumah)",
+    "Di luar konteks layanan publik & wilayah",
+    "Lainnya (wajib jelaskan)"
+  ];
+
+  function openFlagContentModal(opts) {
+    const {
+      title = "Laporkan Konten ke Moderator",
+      subtitle = "Pilih alasan yang jelas agar laporan tidak dianggap spam.",
+      subjectLabel = "Konten",
+      subjectText = "",
+      onConfirm
+    } = opts || {};
+
+    const remain = lastFlagSentAt + FLAG_COOLDOWN_MS - Date.now();
+    if (remain > 0) {
+      showToast(`Tunggu ${Math.ceil(remain / 1000)} detik sebelum mengirim laporan konten berikutnya.`);
+      return;
+    }
+
+    requireLoginOrRun("melaporkan konten untuk moderasi", () => {
+      openModal(
+        title,
+        subtitle,
+        `
+          <form id="flag-anti-spam-form" class="field" style="gap:12px;" novalidate>
+            <div style="background:var(--surface-panel); border:1px solid var(--border); padding:10px 12px; border-radius:3px; font-size:var(--text-xs);">
+              <strong style="display:block; color:var(--ink-900); margin-bottom:2px;">${esc(subjectLabel)}</strong>
+              <span style="color:var(--ink-700);">${esc(subjectText)}</span>
+            </div>
+
+            <div class="field">
+              <span class="field-label">Alasan Pelaporan (Wajib)</span>
+              <div style="display:grid; gap:6px;">
+                ${FLAG_REASONS.map(
+                  (reason, idx) => `
+                  <label style="display:flex; align-items:flex-start; gap:8px; padding:8px 10px; border:1px solid var(--border); border-radius:3px; cursor:pointer; font-size:var(--text-xs); color:var(--ink-900); background:#fff;">
+                    <input type="radio" name="flag-reason" value="${esc(reason)}" ${idx === 0 ? "" : ""} style="margin-top:2px;" />
+                    <span>${esc(reason)}</span>
+                  </label>`
+                ).join("")}
+              </div>
+            </div>
+
+            <div class="field">
+              <div style="display:flex; justify-content:space-between; align-items:center;">
+                <label class="field-label" for="flag-detail">Penjelasan Tambahan</label>
+                <span class="tag-subtle tabular" id="flag-detail-count">0/300</span>
+              </div>
+              <textarea class="textarea" id="flag-detail" maxlength="300" style="min-height:80px;" placeholder="Jelaskan bagian mana yang bermasalah (wajib min. 12 karakter jika memilih 'Lainnya')."></textarea>
+            </div>
+
+            <div class="msw-honeypot" aria-hidden="true">
+              <label for="flag-hp">Kosongkan kolom ini</label>
+              <input type="text" id="flag-hp" name="flag_hp" tabindex="-1" autocomplete="off" />
+            </div>
+
+            <label style="display:flex; align-items:flex-start; gap:8px; font-size:var(--text-xs); color:var(--ink-700); cursor:pointer;">
+              <input type="checkbox" id="flag-pledge" style="margin-top:2px;" />
+              <span>Saya melaporkan dengan itikad baik. Laporan palsu berulang dapat ditindak oleh Moderator.</span>
+            </label>
+
+            <span class="field-error" id="flag-err" hidden></span>
+
+            <div style="display:flex; gap:8px; justify-content:flex-end; border-top:1px solid var(--border-hairline); padding-top:10px;">
+              <button type="button" class="btn btn-outline" id="flag-cancel">Batal</button>
+              <button type="submit" class="btn btn-danger-solid" id="flag-submit">Kirim ke Moderasi</button>
+            </div>
+          </form>
+        `,
+        (root) => {
+          const err = root.querySelector("#flag-err");
+          const detailEl = root.querySelector("#flag-detail");
+          const countEl = root.querySelector("#flag-detail-count");
+          const showErr = (m) => { err.textContent = m; err.hidden = !m; };
+
+          detailEl.addEventListener("input", () => {
+            countEl.textContent = `${detailEl.value.length}/300`;
+            if (!err.hidden) showErr("");
+          });
+          root.querySelector("#flag-cancel").addEventListener("click", closeModal);
+          root.querySelector("#flag-anti-spam-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            showErr("");
+            if ((root.querySelector("#flag-hp").value || "").trim()) {
+              showErr("Pengiriman ditolak oleh perlindungan anti-spam.");
+              return;
+            }
+            const waitLeft = lastFlagSentAt + FLAG_COOLDOWN_MS - Date.now();
+            if (waitLeft > 0) {
+              showErr(`Tunggu ${Math.ceil(waitLeft / 1000)} detik sebelum mengirim laporan lagi.`);
+              return;
+            }
+            const picked = root.querySelector('input[name="flag-reason"]:checked');
+            if (!picked) {
+              showErr("Pilih satu alasan pelaporan terlebih dahulu.");
+              return;
+            }
+            const reason = picked.value;
+            const detail = detailEl.value.trim();
+            if (reason.startsWith("Lainnya") && detail.length < 12) {
+              showErr("Untuk alasan 'Lainnya', wajib tulis penjelasan minimal 12 karakter.");
+              detailEl.focus();
+              return;
+            }
+            if (!root.querySelector("#flag-pledge").checked) {
+              showErr("Centang pernyataan itikad baik sebelum mengirim ke Moderator.");
+              return;
+            }
+            lastFlagSentAt = Date.now();
+            if (typeof onConfirm === "function") onConfirm({ reason, detail });
+            closeModal();
+          });
+        }
+      );
+    });
+  }
+
   /* ---------- Accessible Native Modal (<dialog closedby="any"> + Fallback) ---------- */
   const modalEl = document.getElementById("civora-modal");
   const modalTitleEl = document.getElementById("modal-title");
