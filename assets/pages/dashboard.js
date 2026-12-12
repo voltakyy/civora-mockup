@@ -136,7 +136,7 @@
                           <img src="${esc(getCoverImg(r))}" alt="Dokumentasi ${esc(r.title)}" width="360" height="202" loading="lazy" />
                           <div class="dash-card-overlay-top">
                             <span class="dash-card-chip">${num}</span>
-                            <span class="dash-card-chip ${r.urgency === "kritis" ? "is-kritis" : "is-light"}">${urgLabel}</span>
+                            <span class="dash-card-chip ${r.urgency === "kritis" ? "is-kritis" : r.urgency === "tinggi" ? "is-tinggi" : "is-normal"}">${urgLabel}</span>
                           </div>
                           <div class="dash-card-overlay-bot">
                             <span class="dash-card-chip is-light">${esc(r.id)}</span>

@@ -77,7 +77,7 @@
             <article class="panel panel-pad">
               <div class="ledger-top" style="margin-bottom:10px;">
                 ${renderStatusBadge(r.status)}
-                ${r.urgency === "kritis" ? `<span class="escalate-flag">Urgensi: Kritis</span>` : r.urgency === "tinggi" ? `<span class="badge badge-ditindaklanjuti">Urgensi: Tinggi</span>` : ""}
+                ${renderUrgencyBadge(r.urgency, true)}
                 ${renderCategoryTag(r.category)}
                 <span class="tag-subtle">&middot; ${esc(r.district)}</span>
               </div>

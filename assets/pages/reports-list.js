@@ -143,7 +143,7 @@
                         <div class="ledger-top">
                           <span class="dossier-code">${esc(r.id)}</span>
                           ${renderStatusBadge(r.status)}
-                          ${r.urgency === "kritis" && r.status !== "tuntas" ? `<span class="escalate-flag">Kritis</span>` : ""}
+                          ${r.status !== "tuntas" ? renderUrgencyBadge(r.urgency) : ""}
                         </div>
                         <h2 style="font-size:var(--text-base); line-height:1.35;">${esc(r.title)}</h2>
                         <p style="font-size:var(--text-xs); color:var(--ink-500);">${esc(r.address)}</p>

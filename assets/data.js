@@ -30,9 +30,9 @@ window.CIVORA_DATA = {
   ],
 
   URGENCY_META: {
-    kritis: { key: "kritis", label: "Kritis", badgeClass: "badge-ditolak" },
-    tinggi: { key: "tinggi", label: "Tinggi", badgeClass: "badge-ditindaklanjuti" },
-    normal: { key: "normal", label: "Normal", badgeClass: "badge-diterima" }
+    kritis: { key: "kritis", label: "Kritis", badgeClass: "badge-urgency-kritis" },
+    tinggi: { key: "tinggi", label: "Tinggi", badgeClass: "badge-urgency-tinggi" },
+    normal: { key: "normal", label: "Normal", badgeClass: "badge-urgency-normal" }
   },
 
   ROLES: {

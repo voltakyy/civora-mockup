@@ -1026,6 +1026,45 @@ a.ledger-row:hover,
   border-color: var(--danger-border);
 }
 
+/* Dedicated 3-Level Urgency Scale: Normal (Light Slate) -> Tinggi (Mustard Gold) -> Kritis (Crimson Red) */
+.urgency-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: inline-block;
+}
+
+.badge-urgency-normal {
+  background: #F8FAFC;
+  color: #475569;
+  border-color: #CBD5E1;
+}
+
+.badge-urgency-normal .urgency-dot {
+  background: #94A3B8;
+}
+
+.badge-urgency-tinggi {
+  background: #FEF9C3;
+  color: #854D0E;
+  border-color: #EAB308;
+}
+
+.badge-urgency-tinggi .urgency-dot {
+  background: #CA8A04;
+}
+
+.badge-urgency-kritis {
+  background: #FEECEB;
+  color: #991B1B;
+  border-color: #F3A6A0;
+}
+
+.badge-urgency-kritis .urgency-dot {
+  background: #DC2626;
+}
+
 .badge-dibuka_kembali {
   background: var(--danger-bg);
   color: var(--danger);
@@ -3442,9 +3481,22 @@ body.is-landing .app-main {
   border: 1px solid var(--border);
 }
 
+.dash-card-chip.is-normal {
+  background: #F8FAFC;
+  color: #475569;
+  border: 1px solid #CBD5E1;
+}
+
+.dash-card-chip.is-tinggi {
+  background: #FEF9C3;
+  color: #854D0E;
+  border: 1px solid #EAB308;
+}
+
 .dash-card-chip.is-kritis {
-  background: var(--danger);
+  background: #B91C1C;
   color: #FFFFFF;
+  border: 1px solid #991B1B;
 }
 
 .dash-card-body {

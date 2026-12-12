@@ -138,7 +138,7 @@
                   <div class="report-summary-title">Ringkasan Sebelum Dikirim</div>
                   <div class="report-summary-row"><span>Kategori</span><strong id="sum-cat">${esc(getCategoryLabel(saved.category))}</strong></div>
                   <div class="report-summary-row"><span>Wilayah</span><strong id="sum-dist">${esc(saved.district)}</strong></div>
-                  <div class="report-summary-row"><span>Urgensi</span><strong id="sum-urg">${saved.urgency === "kritis" ? "Kritis" : saved.urgency === "tinggi" ? "Tinggi" : "Normal"}</strong></div>
+                  <div class="report-summary-row"><span>Urgensi</span><span id="sum-urg">${renderUrgencyBadge(saved.urgency)}</span></div>
                   <div class="report-summary-row"><span>Bukti Foto</span><strong id="sum-photo">${saved.photoDataUrl ? "Siap (EXIF dihapus)" : "Belum dilampirkan"}</strong></div>
                 </div>
 
@@ -180,7 +180,7 @@
       const sumPhoto = document.getElementById("sum-photo");
       if (sumCat) sumCat.textContent = getCategoryLabel(draftState.category);
       if (sumDist) sumDist.textContent = draftState.district;
-      if (sumUrg) sumUrg.textContent = draftState.urgency === "kritis" ? "Kritis" : draftState.urgency === "tinggi" ? "Tinggi" : "Normal";
+      if (sumUrg) sumUrg.innerHTML = renderUrgencyBadge(draftState.urgency);
       if (sumPhoto) sumPhoto.textContent = draftState.photoDataUrl ? "Siap (EXIF dihapus)" : "Belum dilampirkan";
     }
 

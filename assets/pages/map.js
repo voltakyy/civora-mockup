@@ -84,7 +84,7 @@
                             <div class="ledger-top">
                               <span class="dossier-code">${esc(r.id)}</span>
                               ${renderStatusBadge(r.status)}
-                              ${r.urgency === "kritis" && r.status !== "tuntas" ? `<span class="escalate-flag">Kritis</span>` : ""}
+                              ${r.status !== "tuntas" ? renderUrgencyBadge(r.urgency) : ""}
                             </div>
                             <h2 class="ledger-title" style="font-size:var(--text-sm);">${esc(r.title)}</h2>
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:8px; margin-top:2px;">
@@ -141,7 +141,7 @@
         const marker = window.L.marker([r.lat, r.lng], { icon: createPinIcon(r) }).addTo(map);
         marker.bindPopup(
           `<div style="max-width:220px; font-family:var(--font-sans);">
-            <div style="font-size:11px; font-weight:700; color:#4E6072; margin-bottom:3px;">${esc(r.id)} &middot; ${esc(getCategoryLabel(r.category))}${r.urgency === "kritis" && r.status !== "tuntas" ? " &middot; <span style='color:#A61E14;'>KRITIS</span>" : ""}</div>
+            <div style="font-size:11px; font-weight:700; color:#4E6072; margin-bottom:3px;">${esc(r.id)} &middot; ${esc(getCategoryLabel(r.category))}${r.status !== "tuntas" ? (r.urgency === "kritis" ? " &middot; <span style='color:#991B1B;'>KRITIS</span>" : r.urgency === "tinggi" ? " &middot; <span style='color:#854D0E;'>TINGGI</span>" : "") : ""}</div>
             <div style="font-size:13px; font-weight:700; color:#0F1E2E; margin-bottom:5px; line-height:1.35;">${esc(r.title)}</div>
             <div style="font-size:12px; color:#4E6072; margin-bottom:8px;">${esc(r.address)}</div>
             <a href="#laporan/${esc(r.id)}" style="display:inline-block; padding:6px 10px; border-radius:6px; background:#12355B; color:#fff; font-size:12px; font-weight:600;">Buka Detail &amp; Bukti</a>

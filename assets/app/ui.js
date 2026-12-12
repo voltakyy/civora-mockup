@@ -35,6 +35,13 @@
     return `<span class="cat-tag"><span class="cat-dot" style="background:${c.color};" aria-hidden="true"></span><span>${esc(c.label)}</span></span>`;
   }
 
+  function renderUrgencyBadge(urgencyKey, withPrefix = false) {
+    const key = urgencyKey === "kritis" ? "kritis" : urgencyKey === "tinggi" ? "tinggi" : "normal";
+    const meta = (DATA.URGENCY_META && DATA.URGENCY_META[key]) || { label: "Normal", badgeClass: "badge-urgency-normal" };
+    const text = withPrefix ? `Urgensi: ${meta.label}` : meta.label;
+    return `<span class="badge ${meta.badgeClass}"><span class="urgency-dot" aria-hidden="true"></span>${esc(text)}</span>`;
+  }
+
   function haversineMeters(lat1, lng1, lat2, lng2) {
     const R = 6371000;
     const toRad = (deg) => (deg * Math.PI) / 180;
