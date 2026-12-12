@@ -141,7 +141,7 @@
         const marker = window.L.marker([r.lat, r.lng], { icon: createPinIcon(r) }).addTo(map);
         marker.bindPopup(
           `<div style="max-width:220px; font-family:var(--font-sans);">
-            <div style="font-size:11px; font-weight:700; color:#4E6072; margin-bottom:3px;">${esc(r.id)} &middot; ${esc(getCategoryLabel(r.category))}${r.status !== "tuntas" ? (r.urgency === "kritis" ? " &middot; <span style='color:#B91C1C;'>KRITIS</span>" : r.urgency === "tinggi" ? " &middot; <span style='color:#B85D14;'>TINGGI</span>" : "") : ""}</div>
+            <div style="font-size:11px; font-weight:700; color:#4E6072; margin-bottom:3px;">${esc(r.id)} &middot; ${esc(getCategoryLabel(r.category))}${r.status !== "tuntas" ? (r.urgency === "kritis" ? " &middot; <span style='color:#7F1D1D;'>KRITIS</span>" : r.urgency === "tinggi" ? " &middot; <span style='color:#DC2626;'>TINGGI</span>" : "") : ""}</div>
             <div style="font-size:13px; font-weight:700; color:#0F1E2E; margin-bottom:5px; line-height:1.35;">${esc(r.title)}</div>
             <div style="font-size:12px; color:#4E6072; margin-bottom:8px;">${esc(r.address)}</div>
             <a href="#laporan/${esc(r.id)}" style="display:inline-block; padding:6px 10px; border-radius:6px; background:#12355B; color:#fff; font-size:12px; font-weight:600;">Buka Detail &amp; Bukti</a>
