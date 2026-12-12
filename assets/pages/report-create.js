@@ -1,5 +1,21 @@
 "use strict";
   function renderCreateReportView(main) {
+    const activeUser = getUser();
+    if (activeUser.role === "komunitas" || activeUser.role === "petugas" || activeUser.role === "admin") {
+      main.innerHTML = `
+        <div class="container">
+          <div class="empty-state">
+            <h1>Formulir Ini Khusus Akun Warga</h1>
+            <p>Anda sedang aktif sebagai <strong>${esc(activeUser.shortRole)}</strong>. Peran operasional tidak membuat laporan warga dari ruang kerja ini.</p>
+            <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:var(--s-2); margin-top:var(--s-3);">
+              <a href="#dashboard" class="btn btn-primary">Kembali ke ${activeUser.role === "admin" ? "Pusat Kendali" : activeUser.role === "petugas" ? "Meja Dinas" : "Meja Komunitas"}</a>
+              <a href="#peta" class="btn btn-outline">Buka Peta Laporan</a>
+            </div>
+          </div>
+        </div>
+      `;
+      return;
+    }
     let rawSaved = null;
     try { rawSaved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (_) {}
     const saved = rawSaved || {

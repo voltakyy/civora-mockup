@@ -542,21 +542,50 @@
     renderRoute();
   }
 
+  function getMergeCandidates(r, u) {
+    const base = state.reports.filter((x) => x.id !== r.id && x.status !== "digabung" && x.status !== "ditolak");
+    if (u.role === "petugas") {
+      // Opsi B: Petugas may only merge within the exact same agency & district
+      return base.filter((x) => x.assignedTo === u.agency && x.district === r.district);
+    }
+    return base;
+  }
+
   function actionMergeReport(reportId) {
     const r = findReport(reportId);
     const u = getUser();
-    if (!r || (u.role !== "komunitas" && u.role !== "admin")) return;
-    const candidates = state.reports.filter((x) => x.id !== r.id && x.status !== "digabung" && x.status !== "ditolak");
+    if (!r || (u.role !== "komunitas" && u.role !== "petugas" && u.role !== "admin")) return;
+    if (u.role === "petugas" && r.assignedTo !== u.agency) {
+      showToast(`Petugas hanya dapat menggabungkan laporan milik ${u.agency}.`, "warning");
+      return;
+    }
+    const candidates = getMergeCandidates(r, u);
+    if (candidates.length === 0) {
+      showToast(
+        u.role === "petugas"
+          ? `Tidak ada laporan lain di ${u.agency} · ${r.district} yang dapat dijadikan induk.`
+          : "Tidak ada kandidat laporan induk yang tersedia.",
+        "info"
+      );
+      return;
+    }
     openModal(
       `Gabungkan Laporan Duplikat (${r.id})`,
-      "Pilih laporan induk pada lokasi dan masalah yang sama. Admin dapat memisahkan kembali bila keliru.",
+      u.role === "petugas"
+        ? `Opsi B: Petugas hanya dapat menggabungkan laporan di dinas & kecamatan yang sama (${u.agency} · ${r.district}). Admin dapat memisahkan kembali.`
+        : "Pilih laporan induk pada lokasi dan masalah yang sama. Admin dapat memisahkan kembali bila keliru.",
       `
-        <form id="merge-form" class="field" style="gap: 14px;">
+        <form id="merge-form" class="field" style="gap: 14px;" novalidate>
           <div class="field">
             <label class="field-label" for="merge-parent">Laporan Induk</label>
             <select class="select" id="merge-parent" autofocus>
-              ${candidates.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} - ${esc(c.title.slice(0, 60))}</option>`).join("")}
+              ${candidates.map((c) => `<option value="${esc(c.id)}">${esc(c.id)} - ${esc(c.title.slice(0, 56))}</option>`).join("")}
             </select>
+          </div>
+          <div class="field">
+            <label class="field-label" for="merge-reason">Alasan Penggabungan (Wajib)</label>
+            <textarea class="textarea" id="merge-reason" required placeholder="Contoh: Lokasi dan objek kerusakan sama setelah dicek di lapangan."></textarea>
+            <span class="field-error" id="merge-err" hidden></span>
           </div>
           <div style="display:flex; gap:8px; justify-content:flex-end;">
             <button type="button" class="btn btn-outline" id="m-cancel">Batal</button>
@@ -569,6 +598,13 @@
         root.querySelector("#merge-form").addEventListener("submit", (e) => {
           e.preventDefault();
           const parentId = root.querySelector("#merge-parent").value;
+          const reason = root.querySelector("#merge-reason").value.trim();
+          const err = root.querySelector("#merge-err");
+          if (!reason) {
+            err.textContent = "Tuliskan alasan penggabungan agar tercatat pada jejak audit.";
+            err.hidden = false;
+            return;
+          }
           r.previousStatus = r.status;
           r.status = "digabung";
           r.mergedInto = parentId;
@@ -577,12 +613,13 @@
             at: r.updatedAt,
             status: "digabung",
             actor: `${u.name} (${u.shortRole})`,
-            note: `Digabung ke laporan induk ${parentId}.`
+            note: `Digabung ke laporan induk ${parentId}. Alasan: ${reason}`
           });
-          addAudit(`Menggabungkan ${r.id} ke laporan induk ${parentId}.`);
+          addAudit(`${u.shortRole} menggabungkan ${r.id} ke laporan induk ${parentId}. Alasan: ${reason}`);
+          addNotification(`Laporan ${r.id} digabung ke laporan induk ${parentId}.`, `#laporan/${parentId}`);
           saveState();
           closeModal();
-          showToast(`${r.id} digabung ke ${parentId}.`);
+          showToast(`${r.id} digabung ke ${parentId}.`, "success");
           renderRoute();
         });
       }

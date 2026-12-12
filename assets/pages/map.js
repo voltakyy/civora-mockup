@@ -46,7 +46,8 @@
         <div class="map-legend" aria-label="Legenda kategori pin peta">
           <div class="map-legend-items">
             ${DATA.CATEGORIES.map((c) => `<span class="legend-item"><span class="legend-swatch" style="background:${c.color};"></span>${esc(c.label)}</span>`).join("")}
-            <span class="legend-item"><span class="legend-swatch-critical"></span>Urgensi Kritis</span>
+            <span class="legend-item legend-item-critical"><span class="legend-swatch-critical" aria-hidden="true"></span>Kritis (berkedip merah)</span>
+            <span class="legend-item legend-item-note">Tinggi &amp; Normal tidak berkedip</span>
           </div>
           <button type="button" class="pulse-pause-btn" data-toggle-pulse aria-pressed="${ui.motionPaused}">${ui.motionPaused ? "Aktifkan Kedipan Kritis" : "Jeda Kedipan"}</button>
         </div>

@@ -51,15 +51,18 @@
     const isCriticalActive = !isReferenceOnly && opts.urgency === "kritis" && !isTuntas && !isInactive;
     const pinClass = isInactive ? "civ-pin-muted" : catObj.pinClass;
     const refClass = isReferenceOnly ? " civ-pin-ref" : "";
+    const critClass = isCriticalActive ? " civ-pin-critical" : "";
 
     const doneHtml = isTuntas
       ? `<span class="civ-pin-done-mark" aria-hidden="true"><svg width="8" height="8" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg></span>`
+      : isCriticalActive
+      ? `<span class="civ-pin-crit-mark" aria-hidden="true">!</span>`
       : "";
     const pulseHtml = isCriticalActive ? `<span class="civ-pin-pulse" aria-hidden="true"></span>` : "";
 
     return window.L.divIcon({
       className: "",
-      html: `<div class="civ-pin-wrap">${pulseHtml}<div class="civ-pin ${pinClass}${refClass}"><span class="civ-pin-inner">${categoryPinIconSvg(opts.category)}</span></div>${doneHtml}</div>`,
+      html: `<div class="civ-pin-wrap">${pulseHtml}<div class="civ-pin ${pinClass}${refClass}${critClass}"><span class="civ-pin-inner">${categoryPinIconSvg(opts.category)}</span></div>${doneHtml}</div>`,
       iconSize: [32, 32],
       iconAnchor: [16, 30],
       popupAnchor: [0, -30]

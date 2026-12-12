@@ -94,6 +94,9 @@
   function showToast(message) {
     const region = document.getElementById("toast-region");
     if (!region) return;
+    while (region.children.length >= 2) {
+      region.firstElementChild.remove();
+    }
     const el = document.createElement("div");
     el.className = "toast";
     el.textContent = message;
