@@ -48,17 +48,11 @@
               <div style="padding:var(--s-4); display:flex; flex-direction:column; gap:12px;">
                 <p class="field-hint">Pin kecil pada peta menunjukkan laporan aktif warga lain. Geser pin utama atau ketuk peta untuk menandai titik tepat masalah.</p>
                 <div id="dup-warning-box"></div>
-                <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(180px, 1fr)); gap:12px;">
-                  <div class="field">
-                    <label class="field-label" for="rep-district">Kecamatan</label>
-                    <select class="select" id="rep-district">
-                      ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}" ${saved.district === d ? "selected" : ""}>${esc(d)}</option>`).join("")}
-                    </select>
-                  </div>
-                  <div class="field">
-                    <label class="field-label" for="rep-coords">Koordinat Terkunci</label>
-                    <input class="input tabular" id="rep-coords" readonly value="${saved.lat.toFixed(5)}, ${saved.lng.toFixed(5)}" />
-                  </div>
+                <div class="field">
+                  <label class="field-label" for="rep-district">Kecamatan</label>
+                  <select class="select" id="rep-district">
+                    ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}" ${saved.district === d ? "selected" : ""}>${esc(d)}</option>`).join("")}
+                  </select>
                 </div>
                 <div class="field">
                   <label class="field-label" for="rep-address">Patokan Lokasi / Nama Jalan (Wajib)</label>
@@ -202,7 +196,6 @@
       const onMove = (latlng) => {
         draftState.lat = latlng.lat;
         draftState.lng = latlng.lng;
-        document.getElementById("rep-coords").value = `${latlng.lat.toFixed(5)}, ${latlng.lng.toFixed(5)}`;
         checkNearbyDuplicates();
         syncDraft();
       };
@@ -222,7 +215,6 @@
         draftState.lng = lm.lng;
         document.getElementById("rep-district").value = lm.district;
         document.getElementById("rep-address").value = lm.address;
-        document.getElementById("rep-coords").value = `${lm.lat.toFixed(5)}, ${lm.lng.toFixed(5)}`;
         if (map && marker) {
           marker.setLatLng([lm.lat, lm.lng]);
           map.setView([lm.lat, lm.lng], 15);
@@ -240,7 +232,6 @@
           marker.setLatLng([lat, lng]);
           map.setView([lat, lng], 16);
         }
-        document.getElementById("rep-coords").value = `${lat.toFixed(5)}, ${lng.toFixed(5)}`;
         checkNearbyDuplicates();
         syncDraft();
         showToast(msg);
