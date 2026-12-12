@@ -2239,23 +2239,31 @@ body.motion-paused .civ-pin-pulse {
 }
 
 .search-result-list {
-  display: flex;
-  flex-direction: column;
+  display: block;
   border: 1px solid var(--border);
   border-radius: var(--r-sm);
-  max-height: 320px;
+  max-height: min(360px, 52dvh);
   overflow-y: auto;
+  overflow-x: hidden;
+  background: var(--surface);
 }
 
 .search-result-item {
   display: flex;
-  align-items: center;
+  flex-shrink: 0;
+  align-items: flex-start;
   justify-content: space-between;
   gap: var(--s-3);
-  padding: var(--s-3);
+  padding: var(--s-3) var(--s-4);
   border-bottom: 1px solid var(--border-hairline);
   background: var(--surface);
-  min-height: 48px;
+  min-height: 52px;
+  line-height: 1.4;
+}
+
+.search-result-item .dossier-code {
+  flex-shrink: 0;
+  margin-top: var(--s-1);
 }
 
 .search-result-item:last-child {
