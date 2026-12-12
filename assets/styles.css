@@ -6332,7 +6332,9 @@ a.ops-row:hover { background: #F7F9FB; }
   margin-bottom: 3px;
 }
 .ops-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
   font-size: 12px;
   font-weight: 700;
   color: var(--navy-700);
@@ -6374,7 +6376,9 @@ a.ops-row:hover { background: #F7F9FB; }
 .ops-table-compact td { padding: var(--s-2) var(--s-4); }
 .ops-table-empty { text-align: center; color: var(--ink-500); padding: var(--s-5) var(--s-4); }
 .ops-cell-code {
-  font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
   font-weight: 700;
   color: var(--navy-700);
   white-space: nowrap;
@@ -6493,6 +6497,16 @@ body:not(.is-landing) .side-badge.is-danger {
   background: #D63638;
   color: #FFFFFF;
 }
+/* Prevent slashed-zero glyphs everywhere */
+.tabular,
+.ops-code,
+.ops-cell-code,
+.dossier-code {
+  font-family: var(--font-sans);
+  font-variant-numeric: tabular-nums;
+  font-feature-settings: "zero" 0;
+}
+
 body:not(.is-landing) .side-link.is-active .side-badge {
   background: rgba(255, 255, 255, 0.25);
   color: #FFFFFF;
