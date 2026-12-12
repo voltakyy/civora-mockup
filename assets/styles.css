@@ -6342,94 +6342,32 @@ a.ops-row:hover { background: #F7F9FB; }
 .msw-act-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
 /* ==========================================================================
-   WordPress Municipal Theme Layer (TownPress / Pressville / wp-admin DNA)
-   Crisp #DCDCDE/#C3C4C7 borders, flat white metaboxes, solid top bar,
-   classic left-indicator sidebar menu, zebra tables, zero AI-slop bubbles.
+   Modern Civic Design System (Linear/Stripe Light Hairline × SGDS/Isomer)
+   Grounded in verified references:
+   - Canvas: #F9FAFB | Surface: #FFFFFF | Hairline: #E5E7EB
+   - Ink: #111827 / #374151 / #6B7280 | Zero thick stripes, zero blur shadows
+   - Font: Plus Jakarta Sans (zero: 0, no slashed zero)
    ========================================================================== */
-body:not(.is-landing) {
-  background: #F0F0F1;
-  color: #1D2327;
+:root {
+  --bg: #F9FAFB;
+  --surface-panel: #F3F4F6;
+  --surface: #FFFFFF;
+  --surface-hover: #F9FAFB;
+  --border-strong: #D1D5DB;
+  --border: #E5E7EB;
+  --border-hairline: #F3F4F6;
+  --ink-900: #111827;
+  --ink-700: #374151;
+  --ink-500: #6B7280;
+  --r-xs: 4px;
+  --r-sm: 6px;
+  --r-md: 8px;
+  --r-pill: 999px;
+  --shadow-card: none;
+  --shadow-overlay: 0 8px 24px rgba(17, 24, 39, 0.08);
+  --shadow-fab: 0 4px 12px rgba(17, 24, 39, 0.14);
 }
 
-body:not(.is-landing) .topbar {
-  background: #FFFFFF;
-  border-bottom: 3px solid var(--navy-700);
-  box-shadow: none;
-}
-
-body:not(.is-landing) .topbar-search {
-  background: #FFFFFF;
-  border: 1px solid #8C8F94;
-  border-radius: 3px;
-  box-shadow: none;
-}
-body:not(.is-landing) .topbar-search:hover {
-  border-color: var(--navy-700);
-}
-
-/* Classic WordPress dark-rail municipal sidebar feel (clean & calm) */
-body:not(.is-landing) .portal-sidebar {
-  background: #1D2327;
-  border-right: 1px solid #101517;
-  color: #F0F0F1;
-}
-body:not(.is-landing) .sidebar-group-label {
-  display: block;
-  color: #A7AAAD;
-  font-size: 11px;
-  font-weight: 700;
-  text-transform: uppercase;
-  letter-spacing: 0.06em;
-  border-bottom: 1px solid #32373C;
-  padding: 0 12px 6px;
-  margin-bottom: 6px;
-}
-body:not(.is-landing) .side-link {
-  color: #F0F0F1;
-  border-radius: 0;
-  border-left: 3px solid transparent;
-  font-weight: 500;
-  background: transparent;
-}
-body:not(.is-landing) .side-link:hover {
-  background: #2C3338;
-  color: #72AEE6;
-}
-body:not(.is-landing) .side-link.is-active,
-body:not(.is-landing) .side-link[aria-current="page"] {
-  background: #2271B1;
-  color: #FFFFFF;
-  border-left-color: #FFFFFF;
-  font-weight: 600;
-  box-shadow: none;
-}
-body:not(.is-landing) .side-link svg { color: currentColor; opacity: 0.9; }
-body:not(.is-landing) .sidebar-role-pill {
-  background: #2C3338 !important;
-  border: 0 !important;
-  border-left: 3px solid var(--orange-500) !important;
-  border-radius: 0 !important;
-  padding: 10px 12px !important;
-  margin-bottom: 16px !important;
-}
-body:not(.is-landing) .sidebar-role-pill span { color: #A7AAAD !important; }
-body:not(.is-landing) .sidebar-role-pill strong { color: #FFFFFF !important; }
-body:not(.is-landing) .sidebar-more-btn {
-  color: #C3C4C7;
-  border-top: 1px solid #32373C;
-  border-radius: 0;
-  background: transparent;
-}
-body:not(.is-landing) .sidebar-more-btn:hover { color: #FFFFFF; background: #2C3338; }
-body:not(.is-landing) .side-badge {
-  background: #3C434A;
-  color: #FFFFFF;
-  border-radius: 2px;
-}
-body:not(.is-landing) .side-badge.is-danger {
-  background: #D63638;
-  color: #FFFFFF;
-}
 /* Prevent slashed-zero glyphs everywhere */
 .tabular,
 .ops-code,
@@ -6440,134 +6378,236 @@ body:not(.is-landing) .side-badge.is-danger {
   font-feature-settings: "zero" 0;
 }
 
-body:not(.is-landing) .side-link.is-active .side-badge {
-  background: rgba(255, 255, 255, 0.25);
-  color: #FFFFFF;
+body:not(.is-landing) {
+  background: #F9FAFB;
+  color: #111827;
 }
 
-/* WordPress-style crisp flat metabox panels */
+/* Topbar: crisp light hairline (Linear / Stripe / SGDS) */
+body:not(.is-landing) .topbar {
+  background: #FFFFFF;
+  border-bottom: 1px solid #E5E7EB;
+  box-shadow: none;
+}
+
+body:not(.is-landing) .topbar-search {
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  box-shadow: none;
+}
+body:not(.is-landing) .topbar-search:hover {
+  background: #FFFFFF;
+  border-color: #D1D5DB;
+}
+
+/* Light modern sidebar rail (no heavy dark 2012 wp-admin block) */
+body:not(.is-landing) .portal-sidebar {
+  background: #FFFFFF;
+  border-right: 1px solid #E5E7EB;
+  color: #374151;
+}
+body:not(.is-landing) .sidebar-role-pill {
+  background: transparent !important;
+  border: 0 !important;
+  border-bottom: 1px solid #E5E7EB !important;
+  border-radius: 0 !important;
+  padding: 0 8px 12px !important;
+  margin-bottom: 16px !important;
+}
+body:not(.is-landing) .sidebar-role-pill span {
+  color: #6B7280 !important;
+  font-size: 11px;
+  font-weight: 500;
+  text-transform: none;
+  letter-spacing: 0;
+}
+body:not(.is-landing) .sidebar-role-pill strong {
+  color: #111827 !important;
+  font-size: 13px;
+  font-weight: 700;
+}
+body:not(.is-landing) .sidebar-group-label {
+  display: block;
+  color: #6B7280;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: none;
+  letter-spacing: 0;
+  border-bottom: 0;
+  padding: 0 8px 4px;
+  margin-bottom: 2px;
+}
+body:not(.is-landing) .side-link {
+  color: #374151;
+  border-radius: 6px;
+  border-left: 0;
+  font-weight: 500;
+  background: transparent;
+  padding: 7px 10px;
+}
+body:not(.is-landing) .side-link:hover {
+  background: #F3F4F6;
+  color: #111827;
+}
+body:not(.is-landing) .side-link.is-active,
+body:not(.is-landing) .side-link[aria-current="page"] {
+  background: #EEF2F6;
+  color: #111827;
+  font-weight: 600;
+  box-shadow: none;
+}
+body:not(.is-landing) .side-link svg { color: #6B7280; }
+body:not(.is-landing) .side-link.is-active svg,
+body:not(.is-landing) .side-link[aria-current="page"] svg { color: #12355B; }
+
+body:not(.is-landing) .sidebar-more-btn {
+  color: #6B7280;
+  border-top: 1px solid #F3F4F6;
+  border-radius: 6px;
+  background: transparent;
+}
+body:not(.is-landing) .sidebar-more-btn:hover { color: #111827; background: #F3F4F6; }
+
+body:not(.is-landing) .side-badge {
+  background: #F3F4F6;
+  color: #374151;
+  border-radius: 999px;
+  font-weight: 600;
+}
+body:not(.is-landing) .side-badge.is-danger {
+  background: #FEE2E2;
+  color: #991B1B;
+}
+
+/* Crisp hairline surfaces across ALL pages (zero shadows, zero thick stripes) */
 body:not(.is-landing) .panel,
 body:not(.is-landing) .ops-surface,
 body:not(.is-landing) .ops-stat-strip,
 body:not(.is-landing) .dash-card,
 body:not(.is-landing) .ledger {
   background: #FFFFFF;
-  border: 1px solid #C3C4C7;
-  border-radius: 3px;
+  border: 1px solid #E5E7EB;
+  border-radius: 8px;
   box-shadow: none;
 }
 
 body:not(.is-landing) .panel-head,
 body:not(.is-landing) .ops-surface-head {
-  background: #F6F7F7;
-  border-bottom: 1px solid #C3C4C7;
-  padding: 10px 16px;
+  background: #FFFFFF;
+  border-bottom: 1px solid #E5E7EB;
+  padding: 12px 16px;
 }
 
-/* Classic WordPress zebra tables & crisp column headers */
+/* Linear/Stripe operational tables (no noisy zebra striping) */
 .ops-table thead th {
-  background: #F6F7F7;
-  border-bottom: 1px solid #C3C4C7;
-  color: #1D2327;
-  font-size: 12px;
-  font-weight: 700;
-  text-transform: none;
-  letter-spacing: 0;
+  background: #F9FAFB;
+  border-bottom: 1px solid #E5E7EB;
+  color: #6B7280;
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
-.ops-table tbody tr:nth-child(even) td { background: #F9F9FA; }
-.ops-table tbody tr:hover td { background: #F0F6FC; }
+.ops-table td {
+  border-bottom: 1px solid #F3F4F6;
+}
+.ops-table tbody tr:hover td { background: #F9FAFB; }
 
-/* Classic crisp buttons (WordPress Core button feel) */
+/* Subtle unified buttons */
 body:not(.is-landing) .btn {
-  border-radius: 3px;
+  border-radius: 6px;
   box-shadow: none;
   font-weight: 600;
 }
 body:not(.is-landing) .btn-primary {
-  background: #2271B1;
-  border-color: #2271B1;
+  background: #12355B;
+  border-color: #12355B;
   color: #FFFFFF;
 }
 body:not(.is-landing) .btn-primary:hover:not(:disabled) {
-  background: #135E96;
-  border-color: #135E96;
+  background: #0D2744;
+  border-color: #0D2744;
 }
 body:not(.is-landing) .btn-outline,
 body:not(.is-landing) .btn-secondary {
-  background: #F6F7F7;
-  border-color: #8C8F94;
-  color: #1D2327;
+  background: #FFFFFF;
+  border-color: #D1D5DB;
+  color: #111827;
 }
 body:not(.is-landing) .btn-outline:hover:not(:disabled),
 body:not(.is-landing) .btn-secondary:hover:not(:disabled) {
-  background: #F0F0F1;
-  border-color: #1D2327;
+  background: #F9FAFB;
+  border-color: #9CA3AF;
 }
 body:not(.is-landing) .btn-danger-solid {
-  background: #B32D2E;
-  border-color: #B32D2E;
+  background: #B91C1C;
+  border-color: #B91C1C;
   color: #FFFFFF;
 }
 body:not(.is-landing) .btn-danger-solid:hover:not(:disabled) {
-  background: #8A2424;
-  border-color: #8A2424;
+  background: #991B1B;
+  border-color: #991B1B;
 }
 
-/* Crisp form inputs */
+/* Crisp form controls */
 body:not(.is-landing) .input,
 body:not(.is-landing) .select,
 body:not(.is-landing) .textarea {
-  border: 1px solid #8C8F94;
-  border-radius: 3px;
+  border: 1px solid #D1D5DB;
+  border-radius: 6px;
   box-shadow: none;
   background: #FFFFFF;
 }
 body:not(.is-landing) .input:focus,
 body:not(.is-landing) .select:focus,
 body:not(.is-landing) .textarea:focus {
-  border-color: #2271B1;
-  box-shadow: 0 0 0 1px #2271B1;
+  border-color: #12355B;
+  box-shadow: 0 0 0 2px rgba(18, 53, 91, 0.12);
 }
 
-/* Classic WordPress rectangular badges (no rounded pill soup) */
+/* Calm pill tags & codes */
 body:not(.is-landing) .badge,
-body:not(.is-landing) .dossier-code,
 body:not(.is-landing) .msw-stance-pill {
-  border-radius: 2px;
+  border-radius: 6px;
+  font-weight: 600;
+}
+body:not(.is-landing) .dossier-code {
+  background: #F3F4F6;
+  border: 1px solid #E5E7EB;
+  color: #374151;
+  border-radius: 4px;
 }
 
-/* Clean flat footer matching WordPress municipal portal */
+/* Calm footer & mobile nav */
 body:not(.is-landing) .portal-footer {
   background: #FFFFFF;
-  border-top: 1px solid #C3C4C7;
-  color: #50575E;
+  border-top: 1px solid #E5E7EB;
+  color: #6B7280;
 }
-
-/* Admin/Role Mobile Bottom Bar Crisp Alignment */
 body:not(.is-landing) .mobile-bottom-nav {
   background: #FFFFFF;
-  border-top: 2px solid var(--navy-700);
+  border-top: 1px solid #E5E7EB;
   box-shadow: none;
 }
 
-/* Accent color overrides per role on sidebar role strip */
-body[data-role="admin"]:not(.is-landing) .sidebar-role-pill { border-left-color: #D63638 !important; }
-body[data-role="petugas"]:not(.is-landing) .sidebar-role-pill { border-left-color: #72AEE6 !important; }
-body[data-role="komunitas"]:not(.is-landing) .sidebar-role-pill { border-left-color: #1A8F87 !important; }
-body[data-role="warga"]:not(.is-landing) .sidebar-role-pill { border-left-color: #F2994A !important; }
-body[data-role="guest"]:not(.is-landing) .sidebar-role-pill { border-left-color: #A7AAAD !important; }
+/* Subtle horizontal stat strip without loud boxes */
+body:not(.is-landing) .ops-stat span { color: #6B7280; font-weight: 500; }
+body:not(.is-landing) .ops-stat strong { color: #111827; font-weight: 700; letter-spacing: -0.02em; }
+body:not(.is-landing) .ops-stat strong.is-danger { color: #B91C1C; }
+body:not(.is-landing) .ops-stat strong.is-teal { color: #0F766E; }
 
-/* Ensure role badge counts inside dark sidebar stay readable */
-body:not(.is-landing) .sidebar-badge {
-  background: #3C434A;
-  color: #FFFFFF;
-  border-radius: 2px;
+/* Subtle modal polish */
+.modal-dialog {
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(17, 24, 39, 0.12);
 }
-body:not(.is-landing) .sidebar-badge.is-danger {
-  background: #D63638;
-  color: #FFFFFF;
+
+/* Clean flat rules header in Musyawarah */
+.msw-rules-head {
+  background: #F9FAFB;
+  border-bottom: 1px solid #E5E7EB;
 }
-body:not(.is-landing) .sidebar-link.is-active .sidebar-badge {
-  background: rgba(255, 255, 255, 0.25);
-  color: #FFFFFF;
-}
+.msw-rules-title { color: #111827; }
+.msw-rules-sub { color: #6B7280; font-weight: 500; }
