@@ -190,14 +190,14 @@
                 : `
                   <section class="acct-settings-box">
                     <div class="acct-settings-head">
-                      <h2>Pengaturan Akun &amp; Privasi</h2>
-                      <p>Data identitas, wilayah domisili, dan preferensi pelaporan Anda.</p>
+                      <h2>Profil &amp; Pengaturan Akun</h2>
+                      <p>Kelola nama tampilan, wilayah domisili, privasi, dan keamanan akun Anda.</p>
                     </div>
 
                     <div class="acct-meta-list">
                       <div class="acct-meta-row">
                         <span>Status Sesi</span>
-                        <strong>Terverifikasi OTP</strong>
+                        <strong>${u.role === "warga" ? "Terverifikasi OTP" : "Akun Tugas Aktif"}</strong>
                       </div>
                       <div class="acct-meta-row">
                         <span>Peran Aktif</span>
@@ -205,7 +205,15 @@
                       </div>
                       <div class="acct-meta-row">
                         <span>Kontak Terdaftar</span>
-                        <strong>+62 812-****-4410</strong>
+                        <strong>${u.role === "warga" ? "+62 812-****-4410" : esc(u.role) + "@semarangkota.go.id"}</strong>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label class="label" for="acct-display-name">Nama Tampilan (Privat)</label>
+                      <div style="display:flex; gap:var(--s-2);">
+                        <input type="text" id="acct-display-name" class="input" value="${esc(prefs.displayName || u.name)}" maxlength="48" />
+                        <button type="button" class="btn btn-outline btn-sm" id="btn-save-name" style="flex-shrink:0;">Simpan</button>
                       </div>
                     </div>
 
@@ -231,6 +239,13 @@
                           <small>Terima pemberitahuan saat laporan diverifikasi, ditindaklanjuti, atau tuntas.</small>
                         </span>
                         <span class="acct-switch-pill" aria-hidden="true">${prefs.statusNotif ? "Aktif" : "Nonaktif"}</span>
+                      </button>
+                    </div>
+
+                    <div class="acct-security-box">
+                      <div class="acct-security-title">Keamanan Akun</div>
+                      <button type="button" class="btn btn-outline btn-block" id="btn-account-security">
+                        ${u.role === "warga" ? "Perbarui Verifikasi Nomor HP (OTP)" : "Ubah Kata Sandi Akun"}
                       </button>
                     </div>
 
@@ -263,6 +278,92 @@
         updateChrome();
         showToast("Anda telah keluar dari akun.", "info");
         navigate("#masuk");
+      });
+    }
+
+    const saveNameBtn = document.getElementById("btn-save-name");
+    if (saveNameBtn) {
+      saveNameBtn.addEventListener("click", () => {
+        const val = (document.getElementById("acct-display-name")?.value || "").trim();
+        if (val.length < 2) {
+          showToast("Nama tampilan minimal 2 karakter.", "warning");
+          return;
+        }
+        state.accountPrefs.displayName = val;
+        saveState();
+        showToast("Nama tampilan berhasil diperbarui.", "success");
+      });
+    }
+
+    const secBtn = document.getElementById("btn-account-security");
+    if (secBtn) {
+      secBtn.addEventListener("click", () => {
+        if (u.role === "warga") {
+          openModal(
+            "Perbarui Verifikasi OTP",
+            "Pastikan nomor ponsel Anda masih aktif untuk menerima pemberitahuan status laporan.",
+            `
+              <form id="otp-refresh-form" class="field" style="gap:var(--s-3);" novalidate>
+                <div class="field"><label class="field-label" for="sec-phone">Nomor Ponsel Baru</label><input class="input tabular" id="sec-phone" placeholder="081234567890" value="081234564410" /></div>
+                <div class="field"><label class="field-label" for="sec-otp">Kode OTP Simulasi (123456)</label><input class="input tabular" id="sec-otp" maxlength="6" placeholder="123456" /></div>
+                <div style="display:flex; gap:var(--s-2); justify-content:flex-end;">
+                  <button type="button" class="btn btn-outline" id="sec-cancel">Batal</button>
+                  <button type="submit" class="btn btn-primary">Simpan Verifikasi</button>
+                </div>
+              </form>
+            `,
+            (root) => {
+              root.querySelector("#sec-cancel").addEventListener("click", closeModal);
+              root.querySelector("#otp-refresh-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                if (root.querySelector("#sec-otp").value.trim() !== "123456") {
+                  showToast("Masukkan kode OTP simulasi 123456.", "warning");
+                  return;
+                }
+                closeModal();
+                addAudit("Warga memperbarui verifikasi nomor ponsel (OTP).");
+                saveState();
+                showToast("Verifikasi nomor ponsel berhasil diperbarui.", "success");
+              });
+            }
+          );
+        } else {
+          openModal(
+            "Ubah Kata Sandi Akun",
+            "Gunakan minimal 8 karakter untuk menjaga keamanan ruang tugas Anda.",
+            `
+              <form id="pw-change-form" class="field" style="gap:var(--s-3);" novalidate>
+                <div class="field"><label class="field-label" for="pw-old">Kata Sandi Saat Ini</label><input class="input" type="password" id="pw-old" required /></div>
+                <div class="field"><label class="field-label" for="pw-new">Kata Sandi Baru</label><input class="input" type="password" id="pw-new" required minlength="8" /></div>
+                <div class="field"><label class="field-label" for="pw-conf">Ulangi Kata Sandi Baru</label><input class="input" type="password" id="pw-conf" required minlength="8" /></div>
+                <div style="display:flex; gap:var(--s-2); justify-content:flex-end;">
+                  <button type="button" class="btn btn-outline" id="pw-cancel">Batal</button>
+                  <button type="submit" class="btn btn-primary">Simpan Kata Sandi</button>
+                </div>
+              </form>
+            `,
+            (root) => {
+              root.querySelector("#pw-cancel").addEventListener("click", closeModal);
+              root.querySelector("#pw-change-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const nw = root.querySelector("#pw-new").value;
+                const cf = root.querySelector("#pw-conf").value;
+                if (nw.length < 8) {
+                  showToast("Kata sandi baru minimal 8 karakter.", "warning");
+                  return;
+                }
+                if (nw !== cf) {
+                  showToast("Konfirmasi kata sandi tidak cocok.", "warning");
+                  return;
+                }
+                closeModal();
+                addAudit(`${u.shortRole} memperbarui kata sandi akun.`);
+                saveState();
+                showToast("Kata sandi berhasil diperbarui.", "success");
+              });
+            }
+          );
+        }
       });
     }
 

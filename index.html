@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="assets/styles.css?v=25" />
+  <link rel="stylesheet" href="assets/styles.css?v=26" />
   <noscript>
     <style>
       #intro {
@@ -105,7 +105,8 @@
 
         <!-- Accessibility Text Size Toggle (Senior-Friendly A+) -->
         <button type="button" class="icon-btn text-size-btn portal-only" id="text-size-toggle"
-          aria-label="Perbesar ukuran teks agar lebih mudah dibaca" aria-pressed="false" title="Perbesar / normalkan ukuran teks">A+</button>
+          aria-label="Perbesar ukuran teks agar lebih mudah dibaca" aria-pressed="false"
+          title="Perbesar / normalkan ukuran teks">A+</button>
 
         <!-- Portal Actions -->
         <button type="button" class="icon-btn mobile-search-btn portal-only" id="mobile-search-btn"
@@ -217,27 +218,57 @@
         <details class="sidebar-more">
           <summary class="sidebar-more-btn">
             <span>Menu Lainnya</span>
-            <svg class="sidebar-more-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
+            <svg class="sidebar-more-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+              stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="6 9 12 15 18 9" />
+            </svg>
           </summary>
           <div class="sidebar-group sidebar-more-list">
             <a href="#laporan" class="side-link" data-nav="laporan-list">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="8" y1="6" x2="21" y2="6" /><line x1="8" y1="12" x2="21" y2="12" /><line x1="8" y1="18" x2="21" y2="18" /><line x1="3" y1="6" x2="3.01" y2="6" /><line x1="3" y1="12" x2="3.01" y2="12" /><line x1="3" y1="18" x2="3.01" y2="18" /></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="8" y1="6" x2="21" y2="6" />
+                <line x1="8" y1="12" x2="21" y2="12" />
+                <line x1="8" y1="18" x2="21" y2="18" />
+                <line x1="3" y1="6" x2="3.01" y2="6" />
+                <line x1="3" y1="12" x2="3.01" y2="12" />
+                <line x1="3" y1="18" x2="3.01" y2="18" />
+              </svg>
               <span>Daftar Semua Laporan</span>
             </a>
             <a href="#komunitas" class="side-link" data-nav="komunitas">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" /></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" />
+                <circle cx="9" cy="7" r="4" />
+                <path d="M23 21v-2a4 4 0 0 0-3-3.87" />
+                <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+              </svg>
               <span>Kerja Bakti &amp; Komunitas</span>
             </a>
             <a href="#aksi" class="side-link" data-nav="aksi">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" /><polyline points="22 4 12 14.01 9 11.01" /></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14" />
+                <polyline points="22 4 12 14.01 9 11.01" />
+              </svg>
               <span>Bukti Tuntas</span>
             </a>
             <a href="#analitik" class="side-link" data-nav="analitik">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="18" y1="20" x2="18" y2="10" /><line x1="12" y1="20" x2="12" y2="4" /><line x1="6" y1="20" x2="6" y2="14" /></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="18" y1="20" x2="18" y2="10" />
+                <line x1="12" y1="20" x2="12" y2="4" />
+                <line x1="6" y1="20" x2="6" y2="14" />
+              </svg>
               <span>Data Wilayah</span>
             </a>
             <a href="#transparansi" class="side-link" data-nav="transparansi">
-              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="2" y="7" width="20" height="14" rx="2" /><path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" /></svg>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <rect x="2" y="7" width="20" height="14" rx="2" />
+                <path d="M16 7V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v2" />
+              </svg>
               <span>Proyek Kota</span>
             </a>
           </div>
@@ -332,22 +363,22 @@
   <script src="assets/app/router.js?v=19" defer></script>
   <script src="assets/app/demo.js?v=19" defer></script>
   <script src="assets/pages/landing.js?v=24" defer></script>
-  <script src="assets/pages/dashboard.js?v=22" defer></script>
+  <script src="assets/pages/dashboard.js?v=26" defer></script>
   <script src="assets/pages/map.js?v=19" defer></script>
   <script src="assets/pages/reports-list.js?v=19" defer></script>
   <script src="assets/pages/report-detail.js?v=19" defer></script>
-  <script src="assets/pages/report-create.js?v=23" defer></script>
+  <script src="assets/pages/report-create.js?v=26" defer></script>
   <script src="assets/pages/services.js?v=19" defer></script>
   <script src="assets/pages/service-detail.js?v=19" defer></script>
   <script src="assets/pages/discussions.js?v=19" defer></script>
   <script src="assets/pages/discussion-detail.js?v=19" defer></script>
-  <script src="assets/pages/communities.js?v=19" defer></script>
+  <script src="assets/pages/communities.js?v=26" defer></script>
   <script src="assets/pages/campaigns.js?v=19" defer></script>
   <script src="assets/pages/analytics.js?v=19" defer></script>
   <script src="assets/pages/transparency.js?v=19" defer></script>
   <script src="assets/pages/notifications.js?v=19" defer></script>
   <script src="assets/pages/login.js?v=19" defer></script>
-  <script src="assets/pages/account.js?v=19" defer></script>
+  <script src="assets/pages/account.js?v=26" defer></script>
   <script src="assets/pages/account-workspaces.js?v=19" defer></script>
   <script src="assets/app/intro.js?v=19" defer></script>
   <script src="assets/app/bootstrap.js?v=22" defer></script>

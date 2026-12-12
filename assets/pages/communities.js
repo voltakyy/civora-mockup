@@ -37,7 +37,7 @@
                       ${
                         isStaffOnly
                           ? `<span class="tag-subtle">Mode Pantau</span>`
-                          : `<button type="button" class="btn ${joined ? "btn-teal" : "btn-outline"} btn-sm" data-join-com="${esc(c.id)}">${joined ? "Bergabung" : "Gabung"}</button>`
+                          : `<button type="button" class="btn ${joined ? "btn-teal" : "btn-primary"} btn-sm" data-join-com="${esc(c.id)}">${joined ? "&#10003; Sudah Gabung" : "+ Gabung"}</button>`
                       }
                     </div>
                   </div>
@@ -85,20 +85,54 @@
         const id = btn.getAttribute("data-join-com");
         const c = (state.communities || []).find((x) => x.id === id);
         if (!c) return;
-        requireLoginOrRun("bergabung ke komunitas", () => {
-          state.joinedCommunityIds = state.joinedCommunityIds || [];
-          if (state.joinedCommunityIds.includes(id)) {
-            state.joinedCommunityIds = state.joinedCommunityIds.filter((x) => x !== id);
-            c.members = Math.max(0, c.members - 1);
-            showToast(`Keluar dari ${c.name}.`);
-          } else {
-            state.joinedCommunityIds.push(id);
-            c.members += 1;
-            showToast(`Bergabung ke ${c.name}.`);
+        const already = (state.joinedCommunityIds || []).includes(id);
+        openModal(
+          already ? "Status Keanggotaan Komunitas" : "Gabung Komunitas Warga",
+          `${c.district} · ${c.focus}`,
+          `
+            <div style="display:flex; flex-direction:column; gap:var(--s-4);">
+              <img src="${esc(c.photo)}" alt="${esc(c.name)}" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:var(--r-sm);" />
+              <div>
+                <h2 style="font-size:var(--text-md); color:var(--ink-900); margin-bottom:var(--s-1);">${esc(c.name)}</h2>
+                <p style="font-size:var(--text-sm); color:var(--ink-700); line-height:1.5;">${esc(c.description)}</p>
+              </div>
+              <div class="banner ${already ? "banner-success" : "banner-info"}">
+                <span style="font-size:var(--text-xs); font-weight:600;">
+                  ${already ? "Anda sudah terdaftar sebagai anggota aktif komunitas ini." : `Saat ini terdapat ${c.members} anggota dan ${c.verifiedReports} laporan telah diverifikasi bersama.`}
+                </span>
+              </div>
+              <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--s-2); padding-top:var(--s-2); border-top:1px solid var(--border-hairline);">
+                <button type="button" class="btn btn-outline" id="com-modal-close">Tutup</button>
+                <button type="button" class="btn ${already ? "btn-danger-outline" : "btn-primary"}" id="com-modal-confirm">
+                  ${already ? "Keluar dari Komunitas" : "Konfirmasi Gabung"}
+                </button>
+              </div>
+            </div>
+          `,
+          (root) => {
+            root.querySelector("#com-modal-close").addEventListener("click", closeModal);
+            root.querySelector("#com-modal-confirm").addEventListener("click", () => {
+              closeModal();
+              requireLoginOrRun("bergabung ke komunitas", () => {
+                state.joinedCommunityIds = state.joinedCommunityIds || [];
+                if (already) {
+                  state.joinedCommunityIds = state.joinedCommunityIds.filter((x) => x !== id);
+                  c.members = Math.max(0, c.members - 1);
+                  addAudit(`Warga keluar dari komunitas ${c.name}.`);
+                  showToast(`Anda keluar dari ${c.name}.`, "info");
+                } else {
+                  state.joinedCommunityIds.push(id);
+                  c.members += 1;
+                  addAudit(`Warga bergabung ke komunitas ${c.name}.`);
+                  addNotification(`Selamat bergabung dengan ${c.name}.`, "#komunitas");
+                  showToast(`Berhasil bergabung ke ${c.name}.`, "success");
+                }
+                saveState();
+                renderRoute();
+              });
+            });
           }
-          saveState();
-          renderRoute();
-        });
+        );
       });
     });
 

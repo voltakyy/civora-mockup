@@ -57,58 +57,21 @@
       <div class="container">
         ${renderDraftRecoveryStrip()}
 
-        <div class="page-head">
+        <div class="dash-top-strip">
           <div>
-            <span class="sd-kicker">Kota Semarang &middot; ${esc(u.shortRole)}</span>
             <h1>Beranda Kerja</h1>
-            <p>Pilih laporan atau layanan yang ingin Anda pantau atau tindak lanjuti hari ini.</p>
+            <p>${esc(u.shortRole)} &middot; <span class="tabular">${active.length}</span> laporan diproses &middot; <span class="tabular">${tuntas.length}</span> selesai</p>
           </div>
-          <a href="#peta" class="btn btn-outline btn-sm">Buka Peta</a>
+          <div class="dash-top-actions">
+            <a href="#peta" class="btn btn-outline btn-sm">Peta</a>
+            <a href="#lapor" class="btn btn-action btn-sm">+ Lapor</a>
+          </div>
         </div>
 
-        <!-- Row 1: Asymmetric Action Hero (7fr) + Progress/KPI Stack (5fr) -->
-        <section class="dash-bento" aria-label="Ringkasan aksi dan progres">
-          <div class="dash-hero-card">
-            <div>
-              <span class="dash-hero-kicker">Mulai Cepat</span>
-              <h2>Periksa laporan aktif atau kirim laporan baru</h2>
-              <p>Saat ini ada ${active.length} laporan yang sedang ditangani di Kota Semarang. Klik tombol di bawah untuk langsung melihat salah satunya.</p>
-            </div>
-            <div class="dash-hero-btns">
-              <button type="button" class="btn btn-action" id="btn-pick-active">Lihat 1 Laporan Aktif &rarr;</button>
-              <a href="#lapor" class="btn btn-outline-light">+ Buat Laporan Baru</a>
-            </div>
-          </div>
-
-          <div class="dash-kpi-stack">
-            <div class="dash-kpi-box">
-              <div class="dash-kpi-head">
-                <span class="dash-kpi-lbl">Tuntas Terverifikasi</span>
-                <span class="tag-subtle tabular">${pctDone}%</span>
-              </div>
-              <div class="dash-kpi-val">${tuntas.length}<small> / ${total}</small></div>
-              <div class="dash-progress-track" role="progressbar" aria-valuenow="${pctDone}" aria-valuemin="0" aria-valuemax="100" aria-label="Persentase laporan tuntas">
-                <div class="dash-progress-fill" style="width:${pctDone}%;"></div>
-              </div>
-            </div>
-
-            <div class="dash-kpi-pair">
-              <div class="dash-kpi-box">
-                <span class="dash-kpi-lbl">Laporan Dipantau</span>
-                <div class="dash-kpi-val" style="margin-top:var(--s-2);">${myReportsCount}</div>
-              </div>
-              <div class="dash-kpi-box">
-                <span class="dash-kpi-lbl">Tiket Layanan</span>
-                <div class="dash-kpi-val" style="margin-top:var(--s-2);">${state.serviceTickets.length}</div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <!-- Row 2: Full-Width Search + Live Result Count -->
+        <!-- Compact Search + Result Count -->
         <div class="dash-search-row">
           <label for="dash-search-input" style="position:absolute; width:1px; height:1px; overflow:hidden;">Cari laporan wilayah</label>
-          <input type="search" id="dash-search-input" class="input" placeholder="Cari judul laporan, kecamatan, kode CVR, atau kategori..." value="${esc(f.q)}" />
+          <input type="search" id="dash-search-input" class="input" placeholder="Cari judul laporan, kecamatan, atau kode CVR..." value="${esc(f.q)}" />
           <span class="dash-result-count">${filtered.length} Hasil</span>
         </div>
 

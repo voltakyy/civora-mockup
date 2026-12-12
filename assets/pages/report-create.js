@@ -38,10 +38,9 @@
                 <h2 class="panel-title">1. Titik Lokasi &amp; Pemeriksaan Duplikat</h2>
                 <button type="button" class="btn btn-outline btn-sm" id="btn-browser-gps">Gunakan Lokasi Saya</button>
               </div>
-              <div style="padding:10px var(--s-4); border-bottom:1px solid var(--border-hairline); display:flex; flex-wrap:wrap; gap:6px; align-items:center;">
-                <span class="tag-subtle">Lompat cepat:</span>
-                ${LANDMARKS.map((lm, idx) => `<button type="button" class="pulse-pause-btn" data-lm-idx="${idx}">${esc(lm.label)}</button>`).join("")}
-              </div>
+                <div class="landmark-grid">
+                  ${LANDMARKS.map((lm, idx) => `<button type="button" class="btn btn-outline btn-sm" data-lm-idx="${idx}">${esc(lm.label)}</button>`).join("")}
+                </div>
               <div style="height:270px; border-bottom:1px solid var(--border);">
                 <div id="picker-map"></div>
               </div>
@@ -115,8 +114,22 @@
                   </div>
                 </div>
 
-                <div style="display:flex; flex-direction:column; gap:8px; padding-top:4px;">
-                  <button type="submit" class="btn btn-action btn-block">Kirim Laporan</button>
+                <div class="report-summary-box" id="report-summary-box" aria-live="polite">
+                  <div class="report-summary-title">Ringkasan Sebelum Dikirim</div>
+                  <div class="report-summary-row"><span>Kategori</span><strong id="sum-cat">${esc(getCategoryLabel(saved.category))}</strong></div>
+                  <div class="report-summary-row"><span>Wilayah</span><strong id="sum-dist">${esc(saved.district)}</strong></div>
+                  <div class="report-summary-row"><span>Urgensi</span><strong id="sum-urg">${saved.urgency === "kritis" ? "Kritis" : saved.urgency === "tinggi" ? "Tinggi" : "Normal"}</strong></div>
+                  <div class="report-summary-row"><span>Bukti Foto</span><strong id="sum-photo">${saved.photoDataUrl ? "Siap (EXIF dihapus)" : "Belum dilampirkan"}</strong></div>
+                </div>
+
+                <label class="acct-check-consent" for="rep-consent">
+                  <input type="checkbox" id="rep-consent" />
+                  <span>Saya menyatakan laporan ini benar sesuai kondisi lapangan dan dapat dipertanggungjawabkan.</span>
+                </label>
+                <span class="field-error" id="err-consent" hidden></span>
+
+                <div style="display:flex; flex-direction:column; gap:var(--s-2); padding-top:var(--s-1);">
+                  <button type="submit" class="btn btn-action btn-block">Kirim Laporan Resmi</button>
                   <button type="button" class="btn btn-outline btn-block" id="btn-save-draft">Simpan ke Draf Offline</button>
                 </div>
               </div>
@@ -141,6 +154,14 @@
       }
       const ind = document.getElementById("draft-indicator");
       if (ind) ind.textContent = `Tersimpan ${nowLabel().slice(11)}`;
+      const sumCat = document.getElementById("sum-cat");
+      const sumDist = document.getElementById("sum-dist");
+      const sumUrg = document.getElementById("sum-urg");
+      const sumPhoto = document.getElementById("sum-photo");
+      if (sumCat) sumCat.textContent = getCategoryLabel(draftState.category);
+      if (sumDist) sumDist.textContent = draftState.district;
+      if (sumUrg) sumUrg.textContent = draftState.urgency === "kritis" ? "Kritis" : draftState.urgency === "tinggi" ? "Tinggi" : "Normal";
+      if (sumPhoto) sumPhoto.textContent = draftState.photoDataUrl ? "Siap (EXIF dihapus)" : "Belum dilampirkan";
     }
 
     function checkNearbyDuplicates() {
@@ -307,6 +328,17 @@
         el.textContent = "Tuliskan deskripsi singkat kondisi di lapangan.";
         el.hidden = false;
         hasErr = true;
+      }
+      const consentChk = document.getElementById("rep-consent");
+      const consentErr = document.getElementById("err-consent");
+      if (consentChk && !consentChk.checked) {
+        if (consentErr) {
+          consentErr.textContent = "Centang pernyataan kebenaran laporan sebelum mengirim.";
+          consentErr.hidden = false;
+        }
+        hasErr = true;
+      } else if (consentErr) {
+        consentErr.hidden = true;
       }
       if (hasErr) return;
 
