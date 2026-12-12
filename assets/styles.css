@@ -991,15 +991,15 @@ a.ledger-row:hover,
 }
 
 .badge-diverifikasi {
-  background: var(--info-bg);
-  color: var(--info);
-  border-color: var(--info-border);
+  background: #E0F2FE;
+  color: #075985;
+  border-color: #BAE6FD;
 }
 
 .badge-ditindaklanjuti {
-  background: var(--warning-bg);
-  color: var(--warning);
-  border-color: var(--warning-border);
+  background: var(--info-bg);
+  color: var(--info);
+  border-color: #6B93BC;
 }
 
 .badge-tuntas {
@@ -1026,7 +1026,7 @@ a.ledger-row:hover,
   border-color: var(--danger-border);
 }
 
-/* Dedicated 3-Level Urgency Scale: Normal (Light Slate) -> Tinggi (Mustard Gold) -> Kritis (Crimson Red) */
+/* Dedicated 3-Level Urgency Scale: Normal (Light Slate) -> Tinggi (#ED9953) -> Kritis (Solid Crimson) */
 .urgency-dot {
   width: 7px;
   height: 7px;
@@ -1046,23 +1046,23 @@ a.ledger-row:hover,
 }
 
 .badge-urgency-tinggi {
-  background: #FEF9C3;
-  color: #854D0E;
-  border-color: #EAB308;
+  background: #ED9953;
+  color: #1C1208;
+  border-color: #D47E35;
 }
 
 .badge-urgency-tinggi .urgency-dot {
-  background: #CA8A04;
+  background: #1C1208;
 }
 
 .badge-urgency-kritis {
-  background: #FEECEB;
-  color: #991B1B;
-  border-color: #F3A6A0;
+  background: #B91C1C;
+  color: #FFFFFF;
+  border-color: #991B1B;
 }
 
 .badge-urgency-kritis .urgency-dot {
-  background: #DC2626;
+  background: #FFFFFF;
 }
 
 .badge-dibuka_kembali {
@@ -3488,9 +3488,9 @@ body.is-landing .app-main {
 }
 
 .dash-card-chip.is-tinggi {
-  background: #FEF9C3;
-  color: #854D0E;
-  border: 1px solid #EAB308;
+  background: #ED9953;
+  color: #1C1208;
+  border: 1px solid #D47E35;
 }
 
 .dash-card-chip.is-kritis {
