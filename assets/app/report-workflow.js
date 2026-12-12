@@ -326,7 +326,7 @@
   function actionDisputeTuntas(reportId) {
     const r = findReport(reportId);
     if (!r || r.status !== "tuntas") return;
-    requireLoginOrRun("mengajukan sanggahan bukti tuntas", () => {
+    requireCapOrRun("mengajukan sanggahan bukti tuntas", "disputeOrAppeal", () => {
       let disputePhoto = "";
       openModal(
         `Sanggah Status Tuntas (${r.id})`,
@@ -462,7 +462,7 @@
   function actionSubmitAppeal(reportId) {
     const r = findReport(reportId);
     if (!r || r.status !== "ditolak" || r.appealStatus !== "none") return;
-    requireLoginOrRun("mengajukan banding penolakan", () => {
+    requireCapOrRun("mengajukan banding penolakan", "disputeOrAppeal", () => {
       openModal(
         `Ajukan Banding (1x) untuk ${r.id}`,
         "Permohonan peninjauan ulang satu kali kepada Admin / Moderator.",

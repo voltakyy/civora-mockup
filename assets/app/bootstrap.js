@@ -14,9 +14,6 @@
     });
   });
 
-  const demoBtn = document.getElementById("open-demo-mode-btn");
-  if (demoBtn) demoBtn.addEventListener("click", openDemoModeModal);
-
   // Senior-friendly readable text-size toggle (persists across sessions)
   const TEXT_SIZE_KEY = "civora_large_text";
   const applyTextSize = (large) => {
@@ -54,11 +51,7 @@
     if (!hasHash) window.location.hash = "#beranda";
     renderRoute();
     syncTopbarScroll();
-    const params = new URLSearchParams(window.location.search);
-    if (params.get("demo") === "1") {
-      finishIntro();
-      openDemoModeModal();
-    } else if (parseHash().name === "beranda") {
+    if (parseHash().name === "beranda") {
       playIntroCurtain(false);
     }
   });

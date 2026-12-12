@@ -1,5 +1,25 @@
 "use strict";
   function renderCreateReportView(main) {
+    const u = getUser();
+    if (!canRole(u.role, "createReport")) {
+      main.innerHTML = `
+        <div class="container">
+          <section class="panel panel-pad" style="max-width:640px; margin:24px auto;">
+            <span class="badge badge-ditolak" style="margin-bottom:10px;">Pemisahan Kewenangan (RBAC)</span>
+            <h1 style="margin-bottom:8px;">Akses Buat Laporan Dibatasi untuk Peran ${esc(u.shortRole)}</h1>
+            <p style="margin-bottom:16px; color:var(--ink-700);">
+              Sesuai prinsip tata kelola CIVORA, akun <strong>${esc(u.shortRole)}</strong> bertugas memverifikasi, menindaklanjuti, atau memoderasi laporan—bukan membuat laporan warga baru.
+            </p>
+            <div style="display:flex; flex-wrap:wrap; gap:8px;">
+              <a href="#laporan" class="btn btn-primary">Buka Daftar Laporan</a>
+              <a href="#dashboard" class="btn btn-outline">Kembali ke Ringkasan</a>
+            </div>
+          </section>
+        </div>
+      `;
+      return;
+    }
+
     let rawSaved = null;
     try { rawSaved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (_) {}
     const saved = rawSaved || {

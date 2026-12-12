@@ -95,7 +95,7 @@
         const id = btn.getAttribute("data-join-cmp");
         const cmp = (state.campaigns || []).find((x) => x.id === id);
         if (!cmp) return;
-        requireLoginOrRun("mendaftar sebagai relawan kampanye", () => {
+        requireCapOrRun("mendaftar sebagai relawan kampanye", "joinVolunteer", () => {
           state.joinedCampaignIds = state.joinedCampaignIds || [];
           if (state.joinedCampaignIds.includes(id)) {
             state.joinedCampaignIds = state.joinedCampaignIds.filter((x) => x !== id);

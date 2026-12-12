@@ -64,7 +64,7 @@
                    ${r.appealStatus === "rejected" ? `<div style="margin-top:4px;">Status Banding: Ditolak (Final).</div>` : ""}
                  </div>
                  ${
-                   r.appealStatus === "none" && (u.role === "warga" || u.role === "guest")
+                   r.appealStatus === "none" && canRole(u.role, "disputeOrAppeal")
                      ? `<button type="button" class="btn btn-outline btn-sm" id="btn-appeal">Ajukan Banding (1x)</button>`
                      : ""
                  }
@@ -168,7 +168,7 @@
                   ${isFollowed ? `Dipantau (${r.followers} warga)` : `Ikut Pantau (${r.followers} warga)`}
                 </button>
                 ${
-                  r.status === "tuntas" && (u.role === "warga" || u.role === "guest")
+                  r.status === "tuntas" && canRole(u.role, "disputeOrAppeal")
                     ? `<button type="button" class="btn btn-danger-outline btn-block" id="btn-dispute">Belum Selesai? Sanggah</button>
                        <span class="field-hint" style="text-align:center;">Batas waktu sanggah: ${esc(r.disputeWindowLabel || "[BATAS SANGGAH]")}</span>`
                     : ""

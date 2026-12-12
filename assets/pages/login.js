@@ -7,10 +7,8 @@
   }
 
   /* ========================================================================
-     VIEW 6: AKUN & RUANG TUGAS (#akun) — Clean Citizen View, No Demo Clutter
-     ======================================================================== */
-  /* ========================================================================
-     VIEW 10A: HALAMAN MASUK (#masuk) - Layar penuh, gaya tirai Navy CIVORA
+     VIEW 10A: HALAMAN MASUK & DAFTAR (#masuk)
+     Alur 2-Langkah: 1. Email & Kata Sandi -> 2. Verifikasi Sesi OTP 6 Digit
      ======================================================================== */
   let authResendTimer = null;
 
@@ -20,10 +18,29 @@
       authResendTimer = null;
     }
     if (!ui.auth) {
-      ui.auth = { tab: "warga", step: 1, phone: "", consent: false, staffRole: "petugas", resendAt: 0, error: "" };
+      ui.auth = {
+        mode: "login", // "login" | "register"
+        step: 1,       // 1 = credentials / register form, 2 = OTP session verification
+        email: "warga@civora.id",
+        password: "",
+        regName: "",
+        regEmail: "",
+        regPhone: "",
+        regPass: "",
+        regPassConfirm: "",
+        consent: false,
+        pendingAccount: null,
+        pendingIsNew: false,
+        expectedOtp: "",
+        otpAttempts: 0,
+        resendAt: 0,
+        error: ""
+      };
     }
+
     const a = ui.auth;
     const u = getUser();
+    const signedIn = isAuthenticated();
     const totalReports = state.reports.length;
     const tuntasCount = state.reports.filter((r) => r.status === "tuntas").length;
     const svcCount = DATA.SERVICES.length;
@@ -35,68 +52,46 @@
         <circle cx="84" cy="50" r="6" fill="#3CC7BC" />
       </svg>`;
 
-    const maskPhone = (p) => {
-      const d = p.replace(/\D/g, "").replace(/^0/, "");
-      if (d.length < 6) return `+62 ${d}`;
-      return `+62 ${d.slice(0, 3)}-****-${d.slice(-4)}`;
-    };
-
-    const staffRoles = [
-      { id: "komunitas", title: "Komunitas Lapangan", desc: "RT/RW, relawan, pengurus kampung" },
-      { id: "petugas", title: "Petugas Dinas Teknis", desc: "Menindaklanjuti dan unggah bukti tuntas" },
-      { id: "admin", title: "Admin / Moderator", desc: "Kualitas data, duplikat, banding" },
-    ];
+    const noticeBox = ui.authNotice && !signedIn
+      ? `<div class="auth-demo-note" role="status">${esc(ui.authNotice)}</div>`
+      : "";
 
     const errorBox = a.error
       ? `<div class="auth-error" role="alert">${esc(a.error)}</div>`
       : "";
 
     let formHtml = "";
-    if (u.role !== "guest") {
+    if (signedIn) {
       formHtml = `
         <div class="auth-signed">
           <div class="auth-signed-avatar" aria-hidden="true">${esc(u.avatar)}</div>
           <div>
-            <h2 class="auth-title">Anda sudah masuk</h2>
-            <p class="auth-sub">Sesi aktif sebagai <strong>${esc(u.name)}</strong> (${esc(u.shortRole)}).</p>
+            <h2 class="auth-title">Sesi Anda sudah aktif</h2>
+            <p class="auth-sub">
+              Masuk sebagai <strong>${esc(u.name)}</strong> (${esc(u.shortRole)})<br/>
+              <span class="tabular" style="font-size:12px; color:var(--ink-500);">${esc(u.email || "-")} &middot; ${esc(u.authMethod || "Email + Sandi + OTP")}</span>
+            </p>
           </div>
           <div class="auth-actions-col">
-            <a href="#akun" class="btn btn-primary btn-block">Buka Akun Saya</a>
-            <button type="button" class="btn btn-outline btn-block" id="auth-switch">Keluar &amp; Ganti Akun</button>
+            <a href="${esc(ui.returnHash || "#dashboard")}" class="btn btn-primary btn-block">Masuk ke Portal CIVORA</a>
+            <a href="#akun" class="btn btn-outline btn-block">Pengaturan Akun &amp; Peran</a>
+            <button type="button" class="btn btn-danger-outline btn-block" id="auth-switch">Keluar &amp; Ganti Akun</button>
           </div>
         </div>`;
-    } else if (a.tab === "warga" && a.step === 1) {
-      formHtml = `
-        <form class="auth-form" id="auth-phone-form" novalidate>
-          <div class="auth-stepper" aria-label="Langkah 1 dari 2">
-            <span class="auth-step is-active">1. Nomor ponsel</span>
-            <span class="auth-step">2. Kode OTP</span>
-          </div>
-          ${errorBox}
-          <div class="auth-field">
-            <label class="label" for="auth-phone">Nomor ponsel aktif</label>
-            <div class="auth-phone-wrap">
-              <span class="auth-phone-prefix" aria-hidden="true">+62</span>
-              <input type="tel" id="auth-phone" class="input" inputmode="numeric" autocomplete="tel-national" placeholder="812 3456 7890" value="${esc(a.phone)}" aria-describedby="auth-phone-help" />
-            </div>
-            <small id="auth-phone-help" class="auth-help">Kode verifikasi dikirim lewat SMS atau WhatsApp. Nomor tidak ditampilkan ke publik.</small>
-          </div>
-          <label class="auth-check">
-            <input type="checkbox" id="auth-consent" ${a.consent ? "checked" : ""} />
-            <span>Saya setuju data saya diproses untuk layanan CIVORA sesuai [KEBIJAKAN PRIVASI: diverifikasi Pemkot].</span>
-          </label>
-          <button type="submit" class="btn btn-action btn-block">Kirim Kode OTP</button>
-        </form>`;
-    } else if (a.tab === "warga" && a.step === 2) {
+    } else if (a.step === 2 && a.pendingAccount) {
       const left = Math.max(0, Math.ceil((a.resendAt - Date.now()) / 1000));
+      const targetAcc = a.pendingAccount;
+      const roleInfo = DATA.ROLES[targetAcc.role] || DATA.ROLES.warga;
       formHtml = `
         <form class="auth-form" id="auth-otp-form" novalidate>
           <div class="auth-stepper" aria-label="Langkah 2 dari 2">
-            <span class="auth-step is-done">1. Nomor ponsel</span>
-            <span class="auth-step is-active">2. Kode OTP</span>
+            <span class="auth-step is-done">1. ${a.mode === "register" ? "Data Akun" : "Email & Sandi"}</span>
+            <span class="auth-step is-active">2. Verifikasi OTP</span>
           </div>
-          <p class="auth-sub">Kode 6 digit dikirim ke <strong class="tabular">${esc(maskPhone(a.phone))}</strong>.
-            <button type="button" class="auth-link-btn" id="auth-change-phone">Ubah nomor</button>
+          <p class="auth-sub">
+            Email &amp; kata sandi terverifikasi untuk <strong>${esc(targetAcc.name)}</strong> (${esc(roleInfo.shortRole)}).<br/>
+            Masukkan kode OTP 6 digit yang dikirim ke <strong class="tabular">${esc(targetAcc.phoneMasked || targetAcc.email)}</strong>.
+            <button type="button" class="auth-link-btn" id="auth-back-step1">Ubah akun</button>
           </p>
           ${errorBox}
           <fieldset class="auth-otp" aria-label="Kode OTP 6 digit">
@@ -104,46 +99,95 @@
               .map((i) => `<input class="auth-otp-box tabular" type="text" inputmode="numeric" maxlength="1" autocomplete="${i === 0 ? "one-time-code" : "off"}" aria-label="Digit ${i + 1}" data-otp="${i}" />`)
               .join("")}
           </fieldset>
-          <div class="auth-demo-note">Mode demo: gunakan kode <strong class="tabular">123456</strong>.</div>
-          <button type="submit" class="btn btn-action btn-block">Verifikasi &amp; Masuk</button>
-          <div class="auth-resend">
-            <span id="auth-resend-label">${left > 0 ? `Kirim ulang dalam <strong class="tabular">${left}</strong> detik` : "Tidak menerima kode?"}</span>
-            <button type="button" class="auth-link-btn" id="auth-resend" ${left > 0 ? "disabled" : ""}>Kirim ulang</button>
+          <div class="auth-demo-note" style="display:flex; align-items:center; justify-content:space-between; gap:8px; flex-wrap:wrap;">
+            <span>Simulasi OTP sesi ini: <strong class="tabular">${esc(a.expectedOtp)}</strong></span>
+            <button type="button" class="auth-link-btn" id="auth-autofill-otp">Isi otomatis</button>
           </div>
+          <button type="submit" class="btn btn-action btn-block">Verifikasi OTP &amp; Buka Portal</button>
+          <div class="auth-resend">
+            <span id="auth-resend-label">${left > 0 ? `Kirim ulang dalam <strong class="tabular">${left}</strong> detik` : "Belum menerima kode?"}</span>
+            <button type="button" class="auth-link-btn" id="auth-resend" ${left > 0 ? "disabled" : ""}>Kirim ulang kode baru</button>
+          </div>
+        </form>`;
+    } else if (a.mode === "register") {
+      formHtml = `
+        <form class="auth-form" id="auth-register-form" novalidate>
+          <div class="auth-stepper" aria-label="Langkah 1 dari 2">
+            <span class="auth-step is-active">1. Data Akun</span>
+            <span class="auth-step">2. Verifikasi OTP</span>
+          </div>
+          ${errorBox}
+          <div class="auth-field">
+            <label class="label" for="reg-name">Nama lengkap</label>
+            <input type="text" id="reg-name" class="input" autocomplete="name" placeholder="Nama lengkap Anda" value="${esc(a.regName)}" required />
+          </div>
+          <div class="auth-field">
+            <label class="label" for="reg-email">Email aktif</label>
+            <input type="email" id="reg-email" class="input" autocomplete="email" placeholder="nama@email.com" value="${esc(a.regEmail)}" required />
+          </div>
+          <div class="auth-field">
+            <label class="label" for="reg-phone">Nomor ponsel (untuk OTP)</label>
+            <input type="tel" id="reg-phone" class="input" inputmode="numeric" autocomplete="tel" placeholder="081234567890" value="${esc(a.regPhone)}" required />
+            <small class="auth-help">Nomor ponsel dipakai untuk verifikasi sesi OTP dan tidak ditampilkan ke publik.</small>
+          </div>
+          <div class="auth-field">
+            <label class="label" for="reg-pass">Kata sandi</label>
+            <div class="auth-pass-wrap">
+              <input type="password" id="reg-pass" class="input" autocomplete="new-password" placeholder="Minimal 8 karakter" value="${esc(a.regPass)}" required />
+              <button type="button" class="auth-pass-toggle" id="reg-pass-toggle" aria-pressed="false" aria-controls="reg-pass">Tampilkan</button>
+            </div>
+          </div>
+          <div class="auth-field">
+            <label class="label" for="reg-pass-confirm">Konfirmasi kata sandi</label>
+            <input type="password" id="reg-pass-confirm" class="input" autocomplete="new-password" placeholder="Ulangi kata sandi" value="${esc(a.regPassConfirm)}" required />
+          </div>
+          <label class="auth-check">
+            <input type="checkbox" id="reg-consent" ${a.consent ? "checked" : ""} />
+            <span>Saya setuju data saya diproses untuk layanan CIVORA sesuai [KEBIJAKAN PRIVASI: diverifikasi Pemkot].</span>
+          </label>
+          <button type="submit" class="btn btn-action btn-block">Daftar &amp; Lanjut ke Verifikasi OTP</button>
         </form>`;
     } else {
       formHtml = `
-        <form class="auth-form" id="auth-staff-form" novalidate>
+        <form class="auth-form" id="auth-login-form" novalidate>
+          <div class="auth-stepper" aria-label="Langkah 1 dari 2">
+            <span class="auth-step is-active">1. Email &amp; Sandi</span>
+            <span class="auth-step">2. Verifikasi OTP</span>
+          </div>
+          ${noticeBox}
           ${errorBox}
-          <fieldset class="auth-role-list">
-            <legend class="label">Peran tugas</legend>
-            ${staffRoles
-              .map(
-                (r) => `
-                <label class="auth-role ${a.staffRole === r.id ? "is-checked" : ""}">
-                  <input type="radio" name="auth-role" value="${r.id}" ${a.staffRole === r.id ? "checked" : ""} />
-                  <span>
-                    <strong>${esc(r.title)}</strong>
-                    <small>${esc(r.desc)}</small>
-                  </span>
-                </label>`
-              )
-              .join("")}
-          </fieldset>
           <div class="auth-field">
-            <label class="label" for="auth-email">Email kedinasan</label>
-            <input type="email" id="auth-email" class="input" autocomplete="username" placeholder="nama@[domain-dinas]" value="demo.${esc(a.staffRole)}@civora.id" />
+            <label class="label" for="auth-email">Email akun</label>
+            <input type="email" id="auth-email" class="input" autocomplete="username" placeholder="warga@civora.id" value="${esc(a.email)}" required />
           </div>
           <div class="auth-field">
             <label class="label" for="auth-pass">Kata sandi</label>
             <div class="auth-pass-wrap">
-              <input type="password" id="auth-pass" class="input" autocomplete="current-password" value="civora2026" />
+              <input type="password" id="auth-pass" class="input" autocomplete="current-password" placeholder="Masukkan kata sandi" value="${esc(a.password)}" required />
               <button type="button" class="auth-pass-toggle" id="auth-pass-toggle" aria-pressed="false" aria-controls="auth-pass">Tampilkan</button>
             </div>
-            <small class="auth-help">Lupa kata sandi? Hubungi [ADMIN SISTEM: diverifikasi Pemkot].</small>
+            <small class="auth-help">Setelah email &amp; kata sandi benar, sistem mengirim kode OTP 6 digit untuk verifikasi sesi.</small>
           </div>
-          <div class="auth-demo-note">Mode demo: kredensial sudah terisi untuk peran yang dipilih.</div>
-          <button type="submit" class="btn btn-primary btn-block">Masuk Ruang Tugas</button>
+          <button type="submit" class="btn btn-action btn-block">Lanjut ke Verifikasi OTP</button>
+
+          <div class="auth-pilot-block">
+            <div class="auth-pilot-head">
+              <strong>Akun Pilot Semarang</strong>
+              <span>Sandi: <code class="tabular">Password123!</code></span>
+            </div>
+            <div class="auth-pilot-grid">
+              ${(DATA.DEMO_ACCOUNTS || [])
+                .map(
+                  (acc) => `
+                  <button type="button" class="auth-pilot-btn ${a.email.toLowerCase() === acc.email.toLowerCase() ? "is-selected" : ""}" data-fill-email="${esc(acc.email)}">
+                    <span class="auth-pilot-tag">${esc(acc.roleTag)}</span>
+                    <strong>${esc(acc.name)}</strong>
+                    <small class="tabular">${esc(acc.email)}</small>
+                  </button>`
+                )
+                .join("")}
+            </div>
+          </div>
         </form>`;
     }
 
@@ -156,19 +200,19 @@
           </a>
 
           <div class="auth-panel-body">
-            <h1 class="auth-panel-title">Satu akun untuk laporan, layanan, dan musyawarah warga.</h1>
+            <h1 class="auth-panel-title">Akses terpadu berbasis peran dengan verifikasi 2-langkah.</h1>
             <ul class="auth-trust">
               <li>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3CC7BC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span><strong>Identitas terlindungi</strong>Nama dan nomor ponsel tidak tampil di peta publik.</span>
+                <span><strong>Keamanan 2-Langkah</strong>Masuk dengan email &amp; kata sandi, lalu konfirmasi sesi menggunakan kode OTP 6 digit.</span>
               </li>
               <li>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3CC7BC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/></svg>
-                <span><strong>Foto aman</strong>Metadata lokasi EXIF dihapus sebelum foto disimpan.</span>
+                <span><strong>Pemisahan Peran (RBAC)</strong>Warga melapor &amp; berpartisipasi; Komunitas memverifikasi; Dinas menindaklanjuti; Admin memoderasi.</span>
               </li>
               <li>
                 <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3CC7BC" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                <span><strong>Status jujur</strong>Setiap laporan bisa dilacak sampai bukti tuntas.</span>
+                <span><strong>Jejak Audit Terbuka</strong>Setiap sesi login, disposisi laporan, dan bukti tuntas tercatat pada riwayat sistem.</span>
               </li>
             </ul>
           </div>
@@ -182,21 +226,21 @@
 
         <section class="auth-main" aria-labelledby="auth-heading">
           <div class="auth-topline">
-            <a href="#beranda" class="auth-back">&larr; Beranda</a>
-            <a href="#dashboard" class="auth-back">Lihat peta tanpa masuk</a>
+            <a href="#beranda" class="auth-back">&larr; Kembali ke Beranda</a>
+            <span class="tag-subtle">Akses Portal Terproteksi</span>
           </div>
 
           <div class="auth-card">
             <div class="auth-card-head">
-              <h2 id="auth-heading" class="auth-title">Masuk ke CIVORA</h2>
-              <p class="auth-sub">Pilih jenis akun Anda.</p>
+              <h2 id="auth-heading" class="auth-title">${signedIn ? "Status Sesi CIVORA" : a.mode === "register" ? "Daftar Akun Warga" : "Masuk ke Portal CIVORA"}</h2>
+              <p class="auth-sub">${signedIn ? "Anda telah terautentikasi." : a.step === 2 ? "Langkah verifikasi keamanan sesi (OTP)." : "Gunakan email & kata sandi Anda untuk melanjutkan ke verifikasi OTP."}</p>
             </div>
 
             ${
-              u.role === "guest"
-                ? `<div class="auth-seg" role="tablist" aria-label="Jenis akun">
-                    <button type="button" role="tab" class="auth-seg-btn" aria-selected="${a.tab === "warga"}" data-auth-tab="warga">Warga</button>
-                    <button type="button" role="tab" class="auth-seg-btn" aria-selected="${a.tab === "staff"}" data-auth-tab="staff">Petugas &amp; Komunitas</button>
+              !signedIn && a.step === 1
+                ? `<div class="auth-seg" role="tablist" aria-label="Mode autentikasi">
+                    <button type="button" role="tab" class="auth-seg-btn" aria-selected="${a.mode === "login"}" data-auth-mode="login">Masuk</button>
+                    <button type="button" role="tab" class="auth-seg-btn" aria-selected="${a.mode === "register"}" data-auth-mode="register">Daftar Akun</button>
                   </div>`
                 : ""
             }
@@ -211,9 +255,10 @@
 
     const rerender = () => renderLoginView(main);
 
-    main.querySelectorAll("[data-auth-tab]").forEach((btn) => {
+    main.querySelectorAll("[data-auth-mode]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        a.tab = btn.getAttribute("data-auth-tab");
+        a.mode = btn.getAttribute("data-auth-mode");
+        a.step = 1;
         a.error = "";
         rerender();
       });
@@ -222,30 +267,86 @@
     const switchBtn = document.getElementById("auth-switch");
     if (switchBtn) {
       switchBtn.addEventListener("click", () => {
-        state.currentRole = "guest";
-        saveState();
+        logoutSession();
         updateChrome();
-        ui.auth = null;
-        showToast("Anda telah keluar. Silakan masuk dengan akun lain.", "info");
+        showToast("Anda telah keluar dari portal. Silakan masuk dengan akun lain.", "info");
         renderLoginView(main);
       });
     }
 
-    const phoneForm = document.getElementById("auth-phone-form");
-    if (phoneForm) {
-      const phoneEl = document.getElementById("auth-phone");
-      phoneEl.addEventListener("input", () => {
-        phoneEl.value = phoneEl.value.replace(/[^\d\s]/g, "");
+    const loginForm = document.getElementById("auth-login-form");
+    if (loginForm) {
+      const emailEl = document.getElementById("auth-email");
+      const passEl = document.getElementById("auth-pass");
+      const toggle = document.getElementById("auth-pass-toggle");
+
+      toggle.addEventListener("click", () => {
+        const show = passEl.type === "password";
+        passEl.type = show ? "text" : "password";
+        toggle.textContent = show ? "Sembunyikan" : "Tampilkan";
+        toggle.setAttribute("aria-pressed", String(show));
       });
-      phoneForm.addEventListener("submit", (e) => {
+
+      main.querySelectorAll("[data-fill-email]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const targetEmail = btn.getAttribute("data-fill-email");
+          a.email = targetEmail;
+          a.password = "Password123!";
+          a.error = "";
+          emailEl.value = a.email;
+          passEl.value = a.password;
+          main.querySelectorAll("[data-fill-email]").forEach((b) => {
+            b.classList.toggle("is-selected", b === btn);
+          });
+          showToast(`Kredensial ${targetEmail} diisi. Klik "Lanjut ke Verifikasi OTP".`, "info");
+        });
+      });
+
+      loginForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        const digits = phoneEl.value.replace(/\D/g, "").replace(/^0/, "");
-        a.phone = phoneEl.value;
-        a.consent = document.getElementById("auth-consent").checked;
-        if (digits.length < 9 || digits.length > 13 || digits[0] !== "8") {
-          a.error = "Nomor ponsel belum valid. Gunakan format 8xx, contoh 812 3456 7890.";
+        a.email = emailEl.value.trim();
+        a.password = passEl.value;
+        const res = authenticateCredentials(a.email, a.password);
+        if (!res.ok) {
+          a.error = res.error;
           rerender();
-          document.getElementById("auth-phone").focus();
+          return;
+        }
+        a.error = "";
+        a.pendingAccount = res.account;
+        a.pendingIsNew = false;
+        a.expectedOtp = generateOtpCode();
+        a.otpAttempts = 0;
+        a.resendAt = Date.now() + 30000;
+        a.step = 2;
+        rerender();
+        showToast(`Email & sandi cocok. Kode OTP sesi: ${a.expectedOtp}`, "info");
+      });
+    }
+
+    const regForm = document.getElementById("auth-register-form");
+    if (regForm) {
+      const passEl = document.getElementById("reg-pass");
+      const toggle = document.getElementById("reg-pass-toggle");
+      toggle.addEventListener("click", () => {
+        const show = passEl.type === "password";
+        passEl.type = show ? "text" : "password";
+        toggle.textContent = show ? "Sembunyikan" : "Tampilkan";
+        toggle.setAttribute("aria-pressed", String(show));
+      });
+
+      regForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        a.regName = document.getElementById("reg-name").value.trim();
+        a.regEmail = document.getElementById("reg-email").value.trim();
+        a.regPhone = document.getElementById("reg-phone").value.trim();
+        a.regPass = passEl.value;
+        a.regPassConfirm = document.getElementById("reg-pass-confirm").value;
+        a.consent = document.getElementById("reg-consent").checked;
+
+        if (a.regPass !== a.regPassConfirm) {
+          a.error = "Konfirmasi kata sandi tidak cocok.";
+          rerender();
           return;
         }
         if (!a.consent) {
@@ -253,18 +354,33 @@
           rerender();
           return;
         }
+        const res = registerCitizenAccount({
+          name: a.regName,
+          email: a.regEmail,
+          phone: a.regPhone,
+          password: a.regPass
+        });
+        if (!res.ok) {
+          a.error = res.error;
+          rerender();
+          return;
+        }
         a.error = "";
-        a.step = 2;
+        a.pendingAccount = res.account;
+        a.pendingIsNew = true;
+        a.expectedOtp = generateOtpCode();
+        a.otpAttempts = 0;
         a.resendAt = Date.now() + 30000;
+        a.step = 2;
         rerender();
-        showToast("Kode OTP dikirim (mode demo: 123456).", "info");
+        showToast(`Data akun valid. Kode OTP verifikasi: ${a.expectedOtp}`, "info");
       });
     }
 
     const otpForm = document.getElementById("auth-otp-form");
     if (otpForm) {
       const boxes = [...otpForm.querySelectorAll("[data-otp]")];
-      boxes[0].focus();
+      if (boxes[0]) boxes[0].focus();
       boxes.forEach((box, i) => {
         box.addEventListener("input", () => {
           box.value = box.value.replace(/\D/g, "").slice(-1);
@@ -284,8 +400,20 @@
         });
       });
 
-      document.getElementById("auth-change-phone").addEventListener("click", () => {
+      const autoFillBtn = document.getElementById("auth-autofill-otp");
+      if (autoFillBtn) {
+        autoFillBtn.addEventListener("click", () => {
+          String(a.expectedOtp).split("").forEach((ch, idx) => {
+            if (boxes[idx]) boxes[idx].value = ch;
+          });
+          if (boxes[5]) boxes[5].focus();
+        });
+      }
+
+      document.getElementById("auth-back-step1").addEventListener("click", () => {
         a.step = 1;
+        a.pendingAccount = null;
+        a.expectedOtp = "";
         a.error = "";
         rerender();
       });
@@ -302,80 +430,54 @@
         if (left > 0) {
           resendLabel.innerHTML = `Kirim ulang dalam <strong class="tabular">${left}</strong> detik`;
         } else {
-          resendLabel.textContent = "Tidak menerima kode?";
+          resendLabel.textContent = "Belum menerima kode?";
           resendBtn.disabled = false;
           clearInterval(authResendTimer);
           authResendTimer = null;
         }
       }, 1000);
+
       resendBtn.addEventListener("click", () => {
+        a.expectedOtp = generateOtpCode();
+        a.otpAttempts = 0;
         a.resendAt = Date.now() + 30000;
         a.error = "";
         rerender();
-        showToast("Kode OTP baru dikirim (mode demo: 123456).", "info");
+        showToast(`Kode OTP baru dikirim: ${a.expectedOtp}`, "info");
       });
 
       otpForm.addEventListener("submit", (e) => {
         e.preventDefault();
         const code = boxes.map((b) => b.value).join("");
         if (code.length !== 6) {
-          a.error = "Masukkan 6 digit kode OTP.";
+          a.error = "Masukkan lengkap 6 digit kode OTP.";
           rerender();
           return;
         }
-        if (code !== "123456") {
-          a.error = "Kode OTP salah. Periksa kembali pesan yang Anda terima.";
+        if (code !== a.expectedOtp) {
+          a.otpAttempts = (a.otpAttempts || 0) + 1;
+          if (a.otpAttempts >= 5) {
+            a.expectedOtp = generateOtpCode();
+            a.otpAttempts = 0;
+            a.resendAt = Date.now() + 30000;
+            a.error = `Terlalu banyak percobaan salah. Kode OTP baru telah diterbitkan (${a.expectedOtp}).`;
+          } else {
+            a.error = `Kode OTP tidak cocok (${a.otpAttempts}/5 percobaan). Periksa kembali kode OTP sesi ini.`;
+          }
           rerender();
           return;
         }
-        state.currentRole = "warga";
-        saveState();
-        updateChrome();
-        ui.auth = null;
-        showToast("Berhasil masuk sebagai Warga terverifikasi.", "success");
-        const back = ui.returnHash || "#akun";
-        ui.returnHash = null;
-        navigate(back);
-      });
-    }
 
-    const staffForm = document.getElementById("auth-staff-form");
-    if (staffForm) {
-      staffForm.querySelectorAll('input[name="auth-role"]').forEach((radio) => {
-        radio.addEventListener("change", () => {
-          a.staffRole = radio.value;
-          a.error = "";
-          rerender();
-        });
-      });
-      const passEl = document.getElementById("auth-pass");
-      const toggle = document.getElementById("auth-pass-toggle");
-      toggle.addEventListener("click", () => {
-        const show = passEl.type === "password";
-        passEl.type = show ? "text" : "password";
-        toggle.textContent = show ? "Sembunyikan" : "Tampilkan";
-        toggle.setAttribute("aria-pressed", String(show));
-      });
-      staffForm.addEventListener("submit", (e) => {
-        e.preventDefault();
-        const email = document.getElementById("auth-email").value.trim();
-        const pass = passEl.value;
-        if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
-          a.error = "Format email kedinasan belum benar.";
-          rerender();
-          return;
+        if (a.pendingIsNew && a.pendingAccount) {
+          persistRegisteredAccount(a.pendingAccount);
         }
-        if (pass.length < 8) {
-          a.error = "Kata sandi minimal 8 karakter.";
-          rerender();
-          return;
-        }
-        state.currentRole = a.staffRole;
-        saveState();
-        updateChrome();
+        const verifiedAccount = a.pendingAccount;
+        completeLoginSession(verifiedAccount, a.pendingIsNew ? "Registrasi + OTP" : "Email + Kata Sandi + OTP");
         ui.auth = null;
-        showToast(`Berhasil masuk sebagai ${DATA.ROLES[state.currentRole].shortRole}.`, "success");
-        const back = ui.returnHash || "#akun";
+        ui.authNotice = "";
+        updateChrome();
+        showToast(`Selamat datang, ${getUser().name} (${getUser().shortRole}).`, "success");
+        const back = ui.returnHash && ui.returnHash !== "#masuk" ? ui.returnHash : "#dashboard";
         ui.returnHash = null;
         navigate(back);
       });

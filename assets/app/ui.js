@@ -169,59 +169,26 @@
     });
   }
 
-  /* ---------- Lightweight OTP Login ---------- */
-  function requireLoginOrRun(actionLabel, callback) {
-    if (state.currentRole !== "guest") {
-      callback();
-      return;
+  /* ---------- Authenticated & RBAC Action Guard ---------- */
+  function requireLoginOrRun(actionLabel, callback, requiredCap) {
+    if (!isAuthenticated()) {
+      ui.returnHash = window.location.hash && window.location.hash !== "#" ? window.location.hash : "#dashboard";
+      ui.authNotice = `Silakan masuk (Email, Kata Sandi & verifikasi OTP) untuk ${actionLabel}.`;
+      showToast(`Masuk terlebih dahulu untuk ${actionLabel}.`, "info");
+      navigate("#masuk");
+      return false;
     }
-    ui.pendingActionAfterOtp = callback;
-    openModal(
-      "Verifikasi Nomor HP (OTP)",
-      `Diperlukan akun warga ringan untuk ${actionLabel}. Nama dan nomor HP tidak ditampilkan ke publik.`,
-      `
-        <form id="otp-form" class="field" style="gap: 14px;" novalidate>
-          <div class="field">
-            <label class="field-label" for="otp-phone">Nomor HP Aktif (SMS / WhatsApp)</label>
-            <input class="input" id="otp-phone" type="tel" value="0812-3456-4410" autocomplete="tel" autofocus required />
-            <span class="field-hint">Dipakai untuk pemberitahuan status laporan dan mencegah laporan spam.</span>
-          </div>
-          <div class="field">
-            <label class="field-label" for="otp-code">Kode OTP 6 Digit (Simulasi: 123456)</label>
-            <input class="input tabular" id="otp-code" type="text" inputmode="numeric" value="123456" maxlength="6" required />
-            <span class="field-error" id="otp-err" hidden></span>
-          </div>
-          <div style="display:flex; gap:8px; justify-content:flex-end;">
-            <button type="button" class="btn btn-outline" id="otp-cancel">Batal</button>
-            <button type="submit" class="btn btn-primary">Verifikasi &amp; Lanjutkan</button>
-          </div>
-        </form>
-      `,
-      (root) => {
-        root.querySelector("#otp-cancel").addEventListener("click", () => {
-          ui.pendingActionAfterOtp = null;
-          closeModal();
-        });
-        root.querySelector("#otp-form").addEventListener("submit", (e) => {
-          e.preventDefault();
-          const code = root.querySelector("#otp-code").value.trim();
-          const errEl = root.querySelector("#otp-err");
-          if (code.length < 4) {
-            errEl.textContent = "Masukkan minimal 4 digit kode OTP untuk melanjutkan.";
-            errEl.hidden = false;
-            return;
-          }
-          state.currentRole = "warga";
-          saveState();
-          updateChrome();
-          closeModal();
-          showToast("Verifikasi berhasil. Sesi aktif sebagai Warga Semarang.");
-          const cb = ui.pendingActionAfterOtp;
-          ui.pendingActionAfterOtp = null;
-          if (typeof cb === "function") cb();
-        });
-      }
-    );
+    const u = getUser();
+    if (requiredCap && !canRole(u.role, requiredCap)) {
+      showToast(`Peran ${u.shortRole} tidak memiliki kewenangan untuk ${actionLabel} (aturan pemisahan peran CIVORA).`, "warning");
+      return false;
+    }
+    if (typeof callback === "function") callback();
+    return true;
+  }
+
+  function requireCapOrRun(actionLabel, requiredCap, callback) {
+    return requireLoginOrRun(actionLabel, callback, requiredCap);
   }
 
   /* ---------- 8-Status Workflow & Role SoD Engine ---------- */

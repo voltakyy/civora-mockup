@@ -11,10 +11,8 @@
     const prefs = state.accountPrefs;
     const shortIntro =
       u.role === "guest"
-        ? "Akses baca publik aktif. Masuk lewat OTP untuk melapor dan memantau layanan."
-        : u.role === "warga"
-        ? "Akun warga terverifikasi OTP. Identitas pribadi disembunyikan dari publik."
-        : `Ruang tugas aktif untuk ${u.shortRole} Kota Semarang.`;
+        ? "Belum masuk. Silakan autentikasi dengan Email, Kata Sandi, dan verifikasi OTP."
+        : `${u.shortRole} · ${u.email || "-"} · Terverifikasi (${u.authMethod || "Email + Sandi + OTP"}).`;
 
     const districts = [
       "Tembalang",
@@ -273,10 +271,9 @@
     const signOutBtn = document.getElementById("btn-sign-out");
     if (signOutBtn) {
       signOutBtn.addEventListener("click", () => {
-        state.currentRole = "guest";
-        saveState();
+        logoutSession();
         updateChrome();
-        showToast("Anda telah keluar dari akun.", "info");
+        showToast("Anda telah keluar dari portal CIVORA.", "info");
         navigate("#masuk");
       });
     }

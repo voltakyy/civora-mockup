@@ -36,6 +36,28 @@
     if (mobAkun) mobAkun.textContent = isStaff ? "Tugas" : "Akun";
     if (sideAkunLabel) sideAkunLabel.textContent = isStaff ? `Ruang Tugas (${u.shortRole})` : "Akun & Peran";
 
+    const openReportsCount = (state.reports || []).filter(
+      (r) => r.status !== "tuntas" && r.status !== "ditolak" && r.status !== "digabung"
+    ).length;
+    const sideCountEl = document.querySelector(".side-link-sub");
+    if (sideCountEl) sideCountEl.textContent = `${openReportsCount} status terbuka`;
+
+    const canCreate = canRole(u.role, "createReport");
+    document.querySelectorAll('.topbar-lapor-btn, .portal-sidebar [data-nav="lapor"], .mobile-bottom-nav [data-nav="lapor"]').forEach((el) => {
+      el.hidden = !canCreate;
+    });
+
+    const landingLogin = document.querySelector(".landing-login-link");
+    if (landingLogin) {
+      if (isAuthenticated()) {
+        landingLogin.textContent = "Buka Portal";
+        landingLogin.setAttribute("href", "#dashboard");
+      } else {
+        landingLogin.textContent = "Masuk";
+        landingLogin.setAttribute("href", "#masuk");
+      }
+    }
+
     const route = parseHash();
     const activeNav =
       route.name === "laporan"
@@ -84,10 +106,29 @@
     return { name: "beranda" };
   }
 
+  const PUBLIC_ROUTES = new Set(["beranda", "masuk"]);
+
   function renderRoute() {
     closeMobileSidebar();
     destroyMaps();
     const route = parseHash();
+
+    if (!PUBLIC_ROUTES.has(route.name) && !isAuthenticated()) {
+      const requested = window.location.hash && window.location.hash !== "#" ? window.location.hash : "#dashboard";
+      ui.returnHash = requested;
+      ui.authNotice = `Silakan masuk (Email, Kata Sandi & verifikasi OTP) untuk mengakses halaman ${requested}.`;
+      document.body.classList.toggle("is-landing", false);
+      document.body.classList.toggle("is-auth", true);
+      updateChrome();
+      if (window.location.hash !== "#masuk") {
+        history.replaceState(null, "", "#masuk");
+      }
+      const main = document.getElementById("main-content");
+      renderLoginView(main);
+      window.scrollTo({ top: 0, behavior: "auto" });
+      return;
+    }
+
     document.body.classList.toggle("is-landing", route.name === "beranda");
     document.body.classList.toggle("is-auth", route.name === "masuk");
     updateChrome();

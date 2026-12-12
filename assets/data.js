@@ -39,27 +39,30 @@ window.CIVORA_DATA = {
     guest: {
       id: "guest",
       role: "guest",
-      name: "Tamu Publik",
-      shortRole: "Mode Baca Publik",
+      name: "Belum Masuk",
+      shortRole: "Tamu",
       avatar: "T",
-      description: "Dapat melihat peta, bukti tuntas, layanan, dan musyawarah. Masuk via OTP untuk melapor atau berinteraksi."
+      description: "Akses terbatas pada halaman beranda publik. Masuk dengan Email, Kata Sandi, dan verifikasi OTP untuk membuka portal."
     },
     warga: {
       id: "warga-1",
       role: "warga",
-      name: "Warga Semarang",
+      name: "Raka Pratama",
+      email: "warga@civora.id",
       phoneMasked: "0812-****-4410",
-      shortRole: "Warga (OTP)",
-      avatar: "W",
+      shortRole: "Warga Pilot",
+      avatar: "R",
       wilayah: "Kec. Tembalang",
       description: "Membuat laporan < 60 detik, melacak layanan, ikut musyawarah, menyanggah status Tuntas, dan mengajukan banding 1x pada Ditolak."
     },
     komunitas: {
       id: "komunitas-1",
       role: "komunitas",
-      name: "Pengurus RW 04 Tembalang",
+      name: "Sari Kusuma",
+      email: "komunitas@civora.id",
+      phoneMasked: "0813-****-8890",
       shortRole: "Komunitas Lapangan",
-      avatar: "K",
+      avatar: "S",
       wilayah: "Kec. Tembalang",
       agency: "Komunitas Lapangan",
       description: "Memverifikasi laporan wilayah, menggabungkan duplikat, dan menutup Tuntas khusus laporan yang ditugaskan kepadanya (tidak boleh menutup laporan yang diverifikasi sendiri)."
@@ -67,21 +70,81 @@ window.CIVORA_DATA = {
     petugas: {
       id: "petugas-1",
       role: "petugas",
-      name: "Petugas [NAMA DINAS A]",
+      name: "Budi Santoso",
+      email: "dinas@civora.id",
+      phoneMasked: "0811-****-3310",
       shortRole: "Petugas Dinas",
-      avatar: "P",
+      avatar: "B",
       agency: "[NAMA DINAS A]",
       description: "Menerima tugas terverifikasi, menindaklanjuti, mengalihkan ke dinas lain (maks. 2x sebelum eskalasi Admin), dan mengunggah bukti tuntas."
     },
     admin: {
       id: "admin-1",
       role: "admin",
-      name: "Moderator CIVORA",
+      name: "Nadia Admin",
+      email: "admin@civora.id",
+      phoneMasked: "0811-****-0001",
       shortRole: "Admin / Moderator",
-      avatar: "A",
+      avatar: "N",
       description: "Mengelola eskalasi [BATAS WAKTU], meninjau banding Ditolak, membatalkan verifikasi, memisahkan laporan Digabung, dan memoderasi musyawarah."
     }
   },
+
+  DEMO_ACCOUNTS: [
+    {
+      id: "warga-1",
+      role: "warga",
+      roleTag: "Warga Pilot",
+      name: "Raka Pratama",
+      email: "warga@civora.id",
+      password: "Password123!",
+      phone: "081234564410",
+      phoneMasked: "0812-****-4410",
+      wilayah: "Kec. Tembalang",
+      avatar: "R",
+      desc: "Buat laporan berpeta, ajukan layanan, dukung musyawarah & daftar relawan."
+    },
+    {
+      id: "komunitas-1",
+      role: "komunitas",
+      roleTag: "Komunitas Lapangan",
+      name: "Sari Kusuma",
+      email: "komunitas@civora.id",
+      password: "Password123!",
+      phone: "081322018890",
+      phoneMasked: "0813-****-8890",
+      wilayah: "Kec. Tembalang",
+      agency: "Komunitas Lapangan",
+      avatar: "S",
+      desc: "Verifikasi lapangan, kelola kerja bakti & tutup tugas komunitas."
+    },
+    {
+      id: "petugas-1",
+      role: "petugas",
+      roleTag: "Mitra Instansi",
+      name: "Budi Santoso",
+      email: "dinas@civora.id",
+      aliases: ["petugas@civora.id"],
+      password: "Password123!",
+      phone: "081127003310",
+      phoneMasked: "0811-****-3310",
+      agency: "[NAMA DINAS A]",
+      avatar: "B",
+      desc: "Tindaklanjuti laporan terverifikasi, alihkan dinas & unggah bukti tuntas."
+    },
+    {
+      id: "admin-1",
+      role: "admin",
+      roleTag: "Admin Kota",
+      name: "Nadia Admin",
+      email: "admin@civora.id",
+      password: "Password123!",
+      phone: "081127000001",
+      phoneMasked: "0811-****-0001",
+      avatar: "N",
+      desc: "Kelola eskalasi, banding penolakan, unmerge & moderasi lintas modul."
+    }
+  ],
 
   STATUS_META: {
     diterima: {

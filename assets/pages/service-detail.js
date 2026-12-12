@@ -126,7 +126,7 @@
         }
         if (bad) return;
 
-        requireLoginOrRun("mengajukan permohonan layanan", () => {
+        requireCapOrRun("mengajukan permohonan layanan", "applyService", () => {
           const id = `LYN-2026-${String(state.serviceTickets.length + 1).padStart(2, "0")}`;
           state.serviceTickets.unshift({
             id,

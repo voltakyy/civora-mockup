@@ -148,7 +148,7 @@
         const id = btn.getAttribute("data-join-evt");
         const ev = (state.events || []).find((x) => x.id === id);
         if (!ev) return;
-        requireLoginOrRun("mendaftar kegiatan kerja bakti", () => {
+        requireCapOrRun("mendaftar kegiatan kerja bakti", "joinVolunteer", () => {
           state.joinedEventIds = state.joinedEventIds || [];
           if (state.joinedEventIds.includes(id)) {
             state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
@@ -180,7 +180,7 @@
     });
 
     document.getElementById("btn-new-topic").addEventListener("click", () => {
-      requireLoginOrRun("membuat topik musyawarah", () => {
+      requireCapOrRun("membuat topik musyawarah", "createReport", () => {
         openModal(
           "Buat Topik Musyawarah Baru",
           "Topik langsung tayang secara terbuka dan dimoderasi setelah tayang.",

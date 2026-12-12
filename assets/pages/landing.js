@@ -228,7 +228,7 @@
               <p>Buka portal untuk melihat peta laporan, mengajukan layanan harian, atau masuk dengan nomor HP (OTP).</p>
               <div class="sd-portal-actions">
                 <a href="#dashboard" class="btn btn-primary btn-block">Masuk ke Portal CIVORA</a>
-                <a href="#masuk" class="btn btn-outline btn-block">Masuk / Daftar Pakai Nomor HP</a>
+                <a href="#masuk" class="btn btn-outline btn-block">${isAuthenticated() ? "Status Sesi & Ganti Akun" : "Masuk / Daftar Akun"}</a>
                 <button type="button" class="btn btn-ghost btn-block" id="btn-replay-intro">Putar Ulang Animasi Pembuka</button>
               </div>
             </div>

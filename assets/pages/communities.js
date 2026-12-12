@@ -113,7 +113,7 @@
             root.querySelector("#com-modal-close").addEventListener("click", closeModal);
             root.querySelector("#com-modal-confirm").addEventListener("click", () => {
               closeModal();
-              requireLoginOrRun("bergabung ke komunitas", () => {
+              requireCapOrRun("bergabung ke komunitas", "joinVolunteer", () => {
                 state.joinedCommunityIds = state.joinedCommunityIds || [];
                 if (already) {
                   state.joinedCommunityIds = state.joinedCommunityIds.filter((x) => x !== id);
@@ -141,7 +141,7 @@
         const id = btn.getAttribute("data-com-evt");
         const ev = (state.events || []).find((x) => x.id === id);
         if (!ev) return;
-        requireLoginOrRun("mendaftar kerja bakti", () => {
+        requireCapOrRun("mendaftar kerja bakti", "joinVolunteer", () => {
           state.joinedEventIds = state.joinedEventIds || [];
           if (state.joinedEventIds.includes(id)) {
             state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
