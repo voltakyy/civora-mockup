@@ -81,7 +81,6 @@
         <div class="land-wrap cin-hero-inner">
           <div class="cin-hero-grid">
             <div class="cin-hero-copy">
-              <span class="cin-eyebrow"><span class="sd-trust-dot" aria-hidden="true"></span>Portal Warga Kota Semarang &middot; Satu Pintu Resmi</span>
               <h1 class="cin-h1">Lapor masalah kota, urus layanan, &amp; <em>pantau hasilnya.</em></h1>
               <p class="cin-lead">Warga tidak perlu bingung mencari dinas yang berwenang. Cukup lapor di satu pintu, lalu pantau perkembangan hingga ada bukti foto selesai.</p>
               <div class="cin-cta-row">
