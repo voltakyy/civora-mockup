@@ -17,6 +17,28 @@
   const demoBtn = document.getElementById("open-demo-mode-btn");
   if (demoBtn) demoBtn.addEventListener("click", openDemoModeModal);
 
+  // Senior-friendly readable text-size toggle (persists across sessions)
+  const TEXT_SIZE_KEY = "civora_large_text";
+  const applyTextSize = (large) => {
+    document.documentElement.classList.toggle("text-lg-mode", large);
+    const btn = document.getElementById("text-size-toggle");
+    if (btn) {
+      btn.setAttribute("aria-pressed", String(large));
+      btn.textContent = large ? "A-" : "A+";
+      btn.title = large ? "Kembalikan ukuran teks normal" : "Perbesar ukuran teks agar lebih mudah dibaca";
+    }
+  };
+  try { applyTextSize(localStorage.getItem(TEXT_SIZE_KEY) === "1"); } catch (_) {}
+  const textSizeBtn = document.getElementById("text-size-toggle");
+  if (textSizeBtn) {
+    textSizeBtn.addEventListener("click", () => {
+      const next = !document.documentElement.classList.contains("text-lg-mode");
+      applyTextSize(next);
+      try { localStorage.setItem(TEXT_SIZE_KEY, next ? "1" : "0"); } catch (_) {}
+      showToast(next ? "Ukuran teks diperbesar agar lebih nyaman dibaca." : "Ukuran teks dikembalikan ke normal.", "info");
+    });
+  }
+
   const syncTopbarScroll = () => {
     const tb = document.querySelector(".topbar");
     if (!tb) return;

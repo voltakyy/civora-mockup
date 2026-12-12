@@ -14,7 +14,8 @@
 
     const filtered = state.reports.filter((r) => {
       if (f.category !== "all" && r.category !== f.category) return false;
-      if (f.status !== "all" && r.status !== f.status) return false;
+      if (f.status === "diproses" && !["diterima", "diverifikasi", "ditindaklanjuti", "dialihkan", "dibuka_kembali"].includes(r.status)) return false;
+      if (f.status === "tuntas" && r.status !== "tuntas") return false;
       if (f.onlyCritical && r.urgency !== "kritis") return false;
       if (f.onlyMine && !(r.reporterId === "warga-1" || state.followedIds.includes(r.id))) return false;
       const q = f.q.trim().toLowerCase();
@@ -48,10 +49,8 @@
 
     const statusChoices = [
       { id: "all", label: "Semua" },
-      { id: "diterima", label: "Diterima" },
-      { id: "diverifikasi", label: "Diverifikasi" },
-      { id: "ditindaklanjuti", label: "Ditindaklanjuti" },
-      { id: "tuntas", label: "Tuntas" },
+      { id: "diproses", label: "Sedang Diproses" },
+      { id: "tuntas", label: "Sudah Selesai" },
     ];
 
     main.innerHTML = `
@@ -61,22 +60,22 @@
         <div class="page-head">
           <div>
             <span class="sd-kicker">Kota Semarang &middot; ${esc(u.shortRole)}</span>
-            <h1>Pusat Aksi &amp; Pantauan Wilayah</h1>
-            <p>Laporan berpeta dan layanan warga Kota Semarang yang siap Anda pantau atau tindak lanjuti.</p>
+            <h1>Beranda Kerja</h1>
+            <p>Pilih laporan atau layanan yang ingin Anda pantau atau tindak lanjuti hari ini.</p>
           </div>
-          <a href="#peta" class="btn btn-outline btn-sm">Buka Peta Penuh</a>
+          <a href="#peta" class="btn btn-outline btn-sm">Buka Peta</a>
         </div>
 
         <!-- Row 1: Asymmetric Action Hero (7fr) + Progress/KPI Stack (5fr) -->
         <section class="dash-bento" aria-label="Ringkasan aksi dan progres">
           <div class="dash-hero-card">
             <div>
-              <span class="dash-hero-kicker">Akses Cepat Tindak Lanjut</span>
-              <h2>Pilih satu laporan aktif untuk diperiksa atau ditindaklanjuti</h2>
-              <p>Sistem menyaring dari ${active.length} laporan aktif Kota Semarang sesuai filter Anda. Seluruh jejak status tercatat terbuka.</p>
+              <span class="dash-hero-kicker">Mulai Cepat</span>
+              <h2>Periksa laporan aktif atau kirim laporan baru</h2>
+              <p>Saat ini ada ${active.length} laporan yang sedang ditangani di Kota Semarang. Klik tombol di bawah untuk langsung melihat salah satunya.</p>
             </div>
             <div class="dash-hero-btns">
-              <button type="button" class="btn btn-action" id="btn-pick-active">Pilihkan 1 Laporan Aktif &rarr;</button>
+              <button type="button" class="btn btn-action" id="btn-pick-active">Lihat 1 Laporan Aktif &rarr;</button>
               <a href="#lapor" class="btn btn-outline-light">+ Buat Laporan Baru</a>
             </div>
           </div>

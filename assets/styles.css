@@ -4152,7 +4152,7 @@ body.is-landing .topbar-actions .landing-login-link:hover {
   margin-bottom: var(--s-1);
 }
 
-.intl-steps-grid li > div > span {
+.intl-steps-grid li>div>span {
   display: block;
   font-size: var(--text-xs);
   color: var(--ink-500);
@@ -4271,6 +4271,7 @@ body.is-landing .topbar-actions .landing-login-link:hover {
     grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: var(--s-8);
   }
+
   .intl-spotlight-grid {
     grid-template-columns: minmax(0, 7fr) minmax(0, 5fr);
     gap: var(--s-10);
@@ -5503,5 +5504,91 @@ body.is-landing .topbar-actions .landing-cta-btn {
   .cin-track-bar {
     grid-template-columns: minmax(0, 260px) minmax(0, 1fr) auto;
     gap: var(--s-6);
+  }
+}
+
+
+/* ==========================================================================
+   Senior-Friendly Accessibility Mode (A+ Readable Text) & Collapsible Sidebar
+   ========================================================================== */
+html.text-lg-mode {
+  font-size: 18px;
+}
+
+.text-size-btn {
+  font-size: var(--text-xs);
+  font-weight: 800;
+  color: var(--navy-700);
+}
+
+.text-size-btn[aria-pressed="true"] {
+  background: var(--navy-700);
+  color: #FFFFFF;
+  border-color: var(--navy-700);
+}
+
+@media (max-width: 479px) {
+  .text-size-btn {
+    display: none !important;
+  }
+}
+
+.sidebar-more {
+  margin-top: var(--s-2);
+  border-top: 1px solid var(--border-hairline);
+  padding-top: var(--s-2);
+}
+
+.sidebar-more-btn {
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  min-height: 44px;
+  padding: 0 var(--s-3);
+  border-radius: var(--r-sm);
+  font-size: var(--text-xs);
+  font-weight: 700;
+  color: var(--ink-500);
+  cursor: pointer;
+}
+
+.sidebar-more-btn::-webkit-details-marker {
+  display: none;
+}
+
+.sidebar-more-btn:hover {
+  background: var(--surface-hover);
+  color: var(--navy-700);
+}
+
+.sidebar-more-chev {
+  transition: transform var(--dur-fast) var(--ease);
+}
+
+.sidebar-more[open] .sidebar-more-chev {
+  transform: rotate(180deg);
+}
+
+.sidebar-more-list {
+  margin-top: var(--s-1);
+}
+
+/* Calm 4-Card Grid for Simplified Landing Page */
+.cin-four-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--s-4);
+}
+
+@media (min-width: 640px) {
+  .cin-four-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 1024px) {
+  .cin-four-grid {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
