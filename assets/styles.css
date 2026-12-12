@@ -5600,3 +5600,50 @@ html.text-lg-mode {
     grid-template-columns: repeat(4, minmax(0, 1fr));
   }
 }
+
+
+/* Balanced Centered Section Headings & Core Task Cards on Landing (#beranda) */
+body.is-landing .cin-sec-head {
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  justify-content: center;
+  gap: var(--s-3);
+}
+
+body.is-landing .cin-sec-head p {
+  margin-left: auto;
+  margin-right: auto;
+}
+
+body.is-landing .cin-four-grid .sd-dir-cell {
+  align-items: center;
+  text-align: center;
+  padding: var(--s-6) var(--s-5);
+}
+
+body.is-landing .cin-four-grid .sd-dir-top {
+  justify-content: center;
+  width: 100%;
+  position: relative;
+}
+
+body.is-landing .cin-four-grid .sd-dir-idx {
+  position: absolute;
+  top: 0;
+  right: 0;
+}
+
+body.is-landing .cin-four-grid .sd-dir-cell p {
+  max-width: 28ch;
+}
+
+body.is-landing .sd-portal-box {
+  text-align: center;
+}
+
+body.is-landing .sd-portal-box p {
+  margin-left: auto;
+  margin-right: auto;
+  max-width: 38ch;
+}
