@@ -271,10 +271,19 @@
     const signOutBtn = document.getElementById("btn-sign-out");
     if (signOutBtn) {
       signOutBtn.addEventListener("click", () => {
-        logoutSession();
-        updateChrome();
-        showToast("Anda telah keluar dari portal CIVORA.", "info");
-        navigate("#masuk");
+        openConfirmDialog({
+          title: "Keluar dari akun CIVORA?",
+          subtitle: `${u.name} · ${u.shortRole}`,
+          message: "Sesi portal Anda akan diakhiri. Anda perlu masuk kembali dengan Email, Kata Sandi, dan OTP untuk membuka portal.",
+          confirmLabel: "Ya, Keluar",
+          tone: "danger",
+          onConfirm: () => {
+            logoutSession();
+            updateChrome();
+            showToast("Anda telah keluar dari portal CIVORA.", "info");
+            navigate("#masuk");
+          }
+        });
       });
     }
 

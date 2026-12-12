@@ -69,11 +69,21 @@
 
     document.getElementById("btn-flag-detail").addEventListener("click", () => {
       if (d.flagged) return;
-      d.flagged = true;
-      addAudit(`Topik ${d.id} dilaporkan untuk tinjauan moderator.`);
-      saveState();
-      showToast("Konten dikirim ke antrean Moderasi Admin.");
-      renderRoute();
+      openConfirmDialog({
+        title: "Laporkan topik untuk moderasi?",
+        subtitle: `${d.id} · ${d.district}`,
+        message: "Topik ini akan dikirim ke antrean tinjauan Moderator CIVORA.",
+        details: [{ label: "Topik", value: d.title }],
+        confirmLabel: "Kirim ke Moderasi",
+        tone: "danger",
+        onConfirm: () => {
+          d.flagged = true;
+          addAudit(`Topik ${d.id} dilaporkan untuk tinjauan moderator.`);
+          saveState();
+          showToast("Konten dikirim ke antrean Moderasi Admin.", "info");
+          renderRoute();
+        }
+      });
     });
 
     document.getElementById("comment-form").addEventListener("submit", (e) => {

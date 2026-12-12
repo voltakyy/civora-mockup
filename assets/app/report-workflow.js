@@ -117,20 +117,33 @@
     const r = findReport(reportId);
     const u = getUser();
     if (!r || (u.role !== "petugas" && u.role !== "admin")) return;
-    r.status = "ditindaklanjuti";
-    r.isOverdue = false;
-    r.updatedAt = nowLabel();
-    r.timeline.push({
-      at: r.updatedAt,
-      status: "ditindaklanjuti",
-      actor: u.name,
-      note: `Tugas diterima oleh ${r.assignedTo} untuk penanganan di lapangan.`
+    openConfirmDialog({
+      title: `Mulai tindak lanjut ${r.id}?`,
+      subtitle: `${r.district} · ${r.assignedTo}`,
+      message: "Status laporan akan berubah menjadi Ditindaklanjuti dan tercatat pada linimasa publik.",
+      details: [
+        { label: "Laporan", value: r.title },
+        { label: "Unit pelaksana", value: r.assignedTo }
+      ],
+      confirmLabel: "Ya, Mulai Tindak Lanjut",
+      tone: "primary",
+      onConfirm: () => {
+        r.status = "ditindaklanjuti";
+        r.isOverdue = false;
+        r.updatedAt = nowLabel();
+        r.timeline.push({
+          at: r.updatedAt,
+          status: "ditindaklanjuti",
+          actor: u.name,
+          note: `Tugas diterima oleh ${r.assignedTo} untuk penanganan di lapangan.`
+        });
+        addAudit(`Memulai tindak lanjut ${r.id}.`);
+        addNotification(`Laporan ${r.id} sedang Ditindaklanjuti oleh ${r.assignedTo}.`, `#laporan/${r.id}`);
+        saveState();
+        showToast(`Laporan ${r.id} berstatus Ditindaklanjuti.`, "success");
+        renderRoute();
+      }
     });
-    addAudit(`Memulai tindak lanjut ${r.id}.`);
-    addNotification(`Laporan ${r.id} sedang Ditindaklanjuti oleh ${r.assignedTo}.`, `#laporan/${r.id}`);
-    saveState();
-    showToast(`Laporan ${r.id} berstatus Ditindaklanjuti.`);
-    renderRoute();
   }
 
   function actionTransferReport(reportId) {

@@ -267,10 +267,19 @@
     const switchBtn = document.getElementById("auth-switch");
     if (switchBtn) {
       switchBtn.addEventListener("click", () => {
-        logoutSession();
-        updateChrome();
-        showToast("Anda telah keluar dari portal. Silakan masuk dengan akun lain.", "info");
-        renderLoginView(main);
+        openConfirmDialog({
+          title: "Keluar & ganti akun?",
+          subtitle: `${u.name} · ${u.shortRole}`,
+          message: "Sesi aktif saat ini akan ditutup agar Anda bisa masuk menggunakan akun lain.",
+          confirmLabel: "Keluar & Ganti Akun",
+          tone: "danger",
+          onConfirm: () => {
+            logoutSession();
+            updateChrome();
+            showToast("Anda telah keluar dari portal. Silakan masuk dengan akun lain.", "info");
+            renderLoginView(main);
+          }
+        });
       });
     }
 

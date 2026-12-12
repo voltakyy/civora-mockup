@@ -131,15 +131,35 @@
         const topic = state.discussions.find((x) => x.id === id);
         if (!topic) return;
         state.supportedDiscussionIds = state.supportedDiscussionIds || [];
-        if (state.supportedDiscussionIds.includes(id)) {
-          state.supportedDiscussionIds = state.supportedDiscussionIds.filter((x) => x !== id);
-          topic.supportCount = Math.max(0, (topic.supportCount || 1) - 1);
-        } else {
-          state.supportedDiscussionIds.push(id);
-          topic.supportCount = (topic.supportCount || 0) + 1;
-        }
-        saveState();
-        renderRoute();
+        const supported = state.supportedDiscussionIds.includes(id);
+        openConfirmDialog({
+          title: supported ? "Batalkan dukungan topik?" : "Dukung topik musyawarah ini?",
+          subtitle: `${topic.id} · ${topic.district}`,
+          message: supported
+            ? "Dukungan Anda untuk usulan warga ini akan ditarik kembali."
+            : "Satu akun dapat memberikan satu dukungan untuk membantu memprioritaskan bahasan warga.",
+          details: [
+            { label: "Topik", value: topic.title },
+            { label: "Dukungan saat ini", value: `${topic.supportCount || 0} warga` }
+          ],
+          confirmLabel: supported ? "Batalkan Dukungan" : "Ya, Dukung Topik",
+          tone: supported ? "danger" : "teal",
+          onConfirm: () => {
+            requireCapOrRun("mendukung topik musyawarah", "voteProposal", () => {
+              if (supported) {
+                state.supportedDiscussionIds = state.supportedDiscussionIds.filter((x) => x !== id);
+                topic.supportCount = Math.max(0, (topic.supportCount || 1) - 1);
+                showToast("Dukungan dibatalkan.", "info");
+              } else {
+                state.supportedDiscussionIds.push(id);
+                topic.supportCount = (topic.supportCount || 0) + 1;
+                showToast("Dukungan tercatat.", "success");
+              }
+              saveState();
+              renderRoute();
+            });
+          }
+        });
       });
     });
 
@@ -148,20 +168,36 @@
         const id = btn.getAttribute("data-join-evt");
         const ev = (state.events || []).find((x) => x.id === id);
         if (!ev) return;
-        requireCapOrRun("mendaftar kegiatan kerja bakti", "joinVolunteer", () => {
-          state.joinedEventIds = state.joinedEventIds || [];
-          if (state.joinedEventIds.includes(id)) {
-            state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
-            ev.participants = Math.max(0, ev.participants - 1);
-            showToast(`Pendaftaran ${ev.title} dibatalkan.`);
-          } else {
-            state.joinedEventIds.push(id);
-            ev.participants += 1;
-            addNotification(`Terdaftar pada kerja bakti: ${ev.title} (${ev.day} ${ev.month}).`, "#akun");
-            showToast(`Terdaftar pada ${ev.title}.`);
+        const already = (state.joinedEventIds || []).includes(id);
+        openConfirmDialog({
+          title: already ? "Batalkan pendaftaran kerja bakti?" : "Daftar ikut kerja bakti?",
+          subtitle: `${ev.day} ${ev.month} · ${ev.location || ev.district || "Kota Semarang"}`,
+          message: already
+            ? "Nama Anda akan dihapus dari daftar peserta kegiatan ini."
+            : "Kehadiran Anda akan dicatat pada agenda kerja bakti dan masuk ke pengingat akun.",
+          details: [
+            { label: "Kegiatan", value: ev.title },
+            { label: "Peserta terdaftar", value: `${ev.participants} warga` }
+          ],
+          confirmLabel: already ? "Batalkan Pendaftaran" : "Ya, Daftar Ikut",
+          tone: already ? "danger" : "teal",
+          onConfirm: () => {
+            requireCapOrRun("mendaftar kegiatan kerja bakti", "joinVolunteer", () => {
+              state.joinedEventIds = state.joinedEventIds || [];
+              if (already) {
+                state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
+                ev.participants = Math.max(0, ev.participants - 1);
+                showToast(`Pendaftaran ${ev.title} dibatalkan.`, "info");
+              } else {
+                state.joinedEventIds.push(id);
+                ev.participants += 1;
+                addNotification(`Terdaftar pada kerja bakti: ${ev.title} (${ev.day} ${ev.month}).`, "#akun");
+                showToast(`Terdaftar pada ${ev.title}.`, "success");
+              }
+              saveState();
+              renderRoute();
+            });
           }
-          saveState();
-          renderRoute();
         });
       });
     });
@@ -171,11 +207,21 @@
         const id = btn.getAttribute("data-flag-topic");
         const topic = state.discussions.find((x) => x.id === id);
         if (!topic || topic.flagged) return;
-        topic.flagged = true;
-        addAudit(`Topik musyawarah ${id} dilaporkan ke antrean moderator.`);
-        saveState();
-        showToast("Topik dikirim ke antrean Moderasi Admin.");
-        renderRoute();
+        openConfirmDialog({
+          title: "Laporkan topik untuk moderasi?",
+          subtitle: `${topic.id} · ${topic.district}`,
+          message: "Topik ini akan ditandai dan dikirim ke antrean tinjauan Moderator CIVORA.",
+          details: [{ label: "Topik", value: topic.title }],
+          confirmLabel: "Kirim ke Moderasi",
+          tone: "danger",
+          onConfirm: () => {
+            topic.flagged = true;
+            addAudit(`Topik musyawarah ${id} dilaporkan ke antrean moderator.`);
+            saveState();
+            showToast("Topik dikirim ke antrean Moderasi Admin.", "info");
+            renderRoute();
+          }
+        });
       });
     });
 

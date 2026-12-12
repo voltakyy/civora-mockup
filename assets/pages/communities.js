@@ -141,20 +141,36 @@
         const id = btn.getAttribute("data-com-evt");
         const ev = (state.events || []).find((x) => x.id === id);
         if (!ev) return;
-        requireCapOrRun("mendaftar kerja bakti", "joinVolunteer", () => {
-          state.joinedEventIds = state.joinedEventIds || [];
-          if (state.joinedEventIds.includes(id)) {
-            state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
-            ev.participants = Math.max(0, ev.participants - 1);
-            showToast("Pendaftaran dibatalkan.");
-          } else {
-            state.joinedEventIds.push(id);
-            ev.participants += 1;
-            addNotification(`Terdaftar pada kerja bakti: ${ev.title}.`, "#akun");
-            showToast(`Terdaftar pada ${ev.title}.`);
+        const already = (state.joinedEventIds || []).includes(id);
+        openConfirmDialog({
+          title: already ? "Batalkan pendaftaran kerja bakti?" : "Daftar ikut kerja bakti?",
+          subtitle: `${ev.day} ${ev.month} · ${ev.location || ev.district || "Kota Semarang"}`,
+          message: already
+            ? "Nama Anda akan dihapus dari daftar peserta kegiatan ini."
+            : "Kehadiran Anda akan dicatat pada agenda kerja bakti dan masuk ke pengingat akun.",
+          details: [
+            { label: "Kegiatan", value: ev.title },
+            { label: "Peserta terdaftar", value: `${ev.participants} warga` }
+          ],
+          confirmLabel: already ? "Batalkan Pendaftaran" : "Ya, Daftar Ikut",
+          tone: already ? "danger" : "teal",
+          onConfirm: () => {
+            requireCapOrRun("mendaftar kerja bakti", "joinVolunteer", () => {
+              state.joinedEventIds = state.joinedEventIds || [];
+              if (already) {
+                state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
+                ev.participants = Math.max(0, ev.participants - 1);
+                showToast("Pendaftaran dibatalkan.", "info");
+              } else {
+                state.joinedEventIds.push(id);
+                ev.participants += 1;
+                addNotification(`Terdaftar pada kerja bakti: ${ev.title}.`, "#akun");
+                showToast(`Terdaftar pada ${ev.title}.`, "success");
+              }
+              saveState();
+              renderRoute();
+            });
           }
-          saveState();
-          renderRoute();
         });
       });
     });

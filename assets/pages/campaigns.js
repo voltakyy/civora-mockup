@@ -95,20 +95,36 @@
         const id = btn.getAttribute("data-join-cmp");
         const cmp = (state.campaigns || []).find((x) => x.id === id);
         if (!cmp) return;
-        requireCapOrRun("mendaftar sebagai relawan kampanye", "joinVolunteer", () => {
-          state.joinedCampaignIds = state.joinedCampaignIds || [];
-          if (state.joinedCampaignIds.includes(id)) {
-            state.joinedCampaignIds = state.joinedCampaignIds.filter((x) => x !== id);
-            cmp.volunteers = Math.max(0, cmp.volunteers - 1);
-            showToast("Pendaftaran relawan dibatalkan.");
-          } else {
-            state.joinedCampaignIds.push(id);
-            cmp.volunteers += 1;
-            addNotification(`Terdaftar sebagai relawan: ${cmp.title}.`, "#aksi");
-            showToast(`Terdaftar relawan: ${cmp.title}.`);
+        const already = (state.joinedCampaignIds || []).includes(id);
+        openConfirmDialog({
+          title: already ? "Batalkan pendaftaran relawan?" : "Daftar sebagai relawan kampanye?",
+          subtitle: `${cmp.district || "Kota Semarang"} · ${cmp.organizer || "Komunitas CIVORA"}`,
+          message: already
+            ? "Status relawan Anda pada kampanye ini akan dibatalkan."
+            : "Anda akan tercatat dalam daftar relawan kampanye dan menerima info jadwal aksi.",
+          details: [
+            { label: "Kampanye", value: cmp.title },
+            { label: "Relawan terdaftar", value: `${cmp.volunteers} orang` }
+          ],
+          confirmLabel: already ? "Batalkan Relawan" : "Ya, Daftar Relawan",
+          tone: already ? "danger" : "teal",
+          onConfirm: () => {
+            requireCapOrRun("mendaftar sebagai relawan kampanye", "joinVolunteer", () => {
+              state.joinedCampaignIds = state.joinedCampaignIds || [];
+              if (already) {
+                state.joinedCampaignIds = state.joinedCampaignIds.filter((x) => x !== id);
+                cmp.volunteers = Math.max(0, cmp.volunteers - 1);
+                showToast("Pendaftaran relawan dibatalkan.", "info");
+              } else {
+                state.joinedCampaignIds.push(id);
+                cmp.volunteers += 1;
+                addNotification(`Terdaftar sebagai relawan: ${cmp.title}.`, "#aksi");
+                showToast(`Terdaftar relawan: ${cmp.title}.`, "success");
+              }
+              saveState();
+              renderRoute();
+            });
           }
-          saveState();
-          renderRoute();
         });
       });
     });

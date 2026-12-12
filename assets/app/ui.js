@@ -191,4 +191,62 @@
     return requireLoginOrRun(actionLabel, callback, requiredCap);
   }
 
+  /* ---------- Clean Confirmation Dialog Helper (Non-Slop, Institutional) ---------- */
+  function openConfirmDialog({
+    title,
+    subtitle = "",
+    message = "",
+    details = [],
+    confirmLabel = "Lanjutkan",
+    cancelLabel = "Batal",
+    tone = "primary", // "primary" | "teal" | "danger"
+    onConfirm
+  }) {
+    const btnClass =
+      tone === "danger"
+        ? "btn-danger-outline"
+        : tone === "teal"
+        ? "btn-teal"
+        : "btn-primary";
+
+    const detailsHtml = Array.isArray(details) && details.length > 0
+      ? `<dl class="confirm-meta">
+          ${details
+            .map(
+              (item) => `
+              <div class="confirm-meta-row">
+                <dt>${esc(item.label)}</dt>
+                <dd>${esc(item.value)}</dd>
+              </div>`
+            )
+            .join("")}
+        </dl>`
+      : "";
+
+    openModal(
+      title,
+      subtitle,
+      `
+        <div class="confirm-body">
+          ${message ? `<p class="confirm-msg">${esc(message)}</p>` : ""}
+          ${detailsHtml}
+          <div class="confirm-actions">
+            <button type="button" class="btn btn-outline" id="confirm-cancel-btn">${esc(cancelLabel)}</button>
+            <button type="button" class="btn ${btnClass}" id="confirm-ok-btn">${esc(confirmLabel)}</button>
+          </div>
+        </div>
+      `,
+      (root) => {
+        const cancelBtn = root.querySelector("#confirm-cancel-btn");
+        const okBtn = root.querySelector("#confirm-ok-btn");
+        cancelBtn.addEventListener("click", closeModal);
+        okBtn.addEventListener("click", () => {
+          closeModal();
+          if (typeof onConfirm === "function") onConfirm();
+        });
+        cancelBtn.focus();
+      }
+    );
+  }
+
   /* ---------- 8-Status Workflow & Role SoD Engine ---------- */

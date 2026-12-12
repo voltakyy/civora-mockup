@@ -204,17 +204,33 @@
     }
 
     document.getElementById("btn-follow").addEventListener("click", () => {
-      if (state.followedIds.includes(r.id)) {
-        state.followedIds = state.followedIds.filter((id) => id !== r.id);
-        r.followers = Math.max(0, r.followers - 1);
-        showToast(`Berhenti memantau ${r.id}.`);
-      } else {
-        state.followedIds.push(r.id);
-        r.followers += 1;
-        showToast(`Memantau pembaruan ${r.id}.`);
-      }
-      saveState();
-      renderRoute();
+      const following = state.followedIds.includes(r.id);
+      openConfirmDialog({
+        title: following ? "Berhenti memantau laporan?" : "Ikut pantau laporan ini?",
+        subtitle: `${r.id} · ${r.district}`,
+        message: following
+          ? "Anda tidak akan lagi menerima pembaruan status untuk laporan ini di Pusat Notifikasi."
+          : "Pembaruan status dan bukti penanganan laporan ini akan masuk ke Pusat Notifikasi Anda.",
+        details: [
+          { label: "Laporan", value: r.title },
+          { label: "Pemantau saat ini", value: `${r.followers} warga` }
+        ],
+        confirmLabel: following ? "Berhenti Pantau" : "Ya, Ikut Pantau",
+        tone: following ? "danger" : "teal",
+        onConfirm: () => {
+          if (following) {
+            state.followedIds = state.followedIds.filter((id) => id !== r.id);
+            r.followers = Math.max(0, r.followers - 1);
+            showToast(`Berhenti memantau ${r.id}.`, "info");
+          } else {
+            state.followedIds.push(r.id);
+            r.followers += 1;
+            showToast(`Memantau pembaruan ${r.id}.`, "success");
+          }
+          saveState();
+          renderRoute();
+        }
+      });
     });
 
     const disputeBtn = document.getElementById("btn-dispute");
