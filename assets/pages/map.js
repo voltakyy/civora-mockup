@@ -123,11 +123,15 @@
       });
     }
 
-    document.getElementById("sheet-toggle").addEventListener("click", () => {
+    const sheetToggleBtn = document.getElementById("sheet-toggle");
+    sheetToggleBtn.addEventListener("click", () => {
       if (window.innerWidth >= 1024) return;
       ui.sheetExpanded = !ui.sheetExpanded;
       const sheet = document.getElementById("map-sheet");
       if (sheet) sheet.classList.toggle("is-expanded", ui.sheetExpanded);
+      sheetToggleBtn.setAttribute("aria-expanded", String(ui.sheetExpanded));
+      const labelEl = sheetToggleBtn.querySelector(".sheet-summary span:last-child");
+      if (labelEl) labelEl.textContent = ui.sheetExpanded ? "Tutup Daftar" : "Buka Daftar";
     });
 
     const map = createLeafletMap("main-map", SEMARANG_CENTER, 12, ui.mapLayer);

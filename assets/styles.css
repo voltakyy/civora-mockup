@@ -1157,7 +1157,8 @@ a.summary-cell:hover {
 .map-workspace {
   display: flex;
   flex-direction: column;
-  height: calc(100dvh - var(--topbar-h) - var(--mobnav-h));
+  height: auto;
+  min-height: calc(100dvh - var(--topbar-h) - var(--mobnav-h));
   position: relative;
 }
 
@@ -1253,7 +1254,8 @@ a.summary-cell:hover {
 
 .map-stage {
   position: relative;
-  flex: 1;
+  flex: 0 0 auto;
+  height: clamp(280px, 46dvh, 420px);
   min-height: 280px;
   z-index: 1;
   isolation: isolate;
@@ -1307,15 +1309,19 @@ a.summary-cell:hover {
 .map-sheet {
   background: var(--surface);
   border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
   z-index: 20;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
-  max-height: 44%;
+  min-height: 0;
+  max-height: 320px;
+  overflow: hidden;
   transition: max-height var(--dur-base) var(--ease);
 }
 
 .map-sheet.is-expanded {
-  max-height: 76%;
+  max-height: 72dvh;
 }
 
 .sheet-handle-btn {
@@ -1350,7 +1356,10 @@ a.summary-cell:hover {
 }
 
 .sheet-list {
+  flex: 1;
+  min-height: 0;
   overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
   display: flex;
   flex-direction: column;
 }
@@ -3952,17 +3961,28 @@ body.is-landing .app-main {
 
   .map-workspace {
     height: calc(100dvh - var(--topbar-h));
+    min-height: 0;
+    overflow: hidden;
   }
 
   .map-body {
     flex-direction: row;
+    overflow: hidden;
+  }
+
+  .map-stage {
+    flex: 1;
+    height: auto;
+    min-height: 0;
   }
 
   .map-sheet {
     order: -1;
+    flex: 0 0 372px;
     width: 372px;
     max-height: none !important;
     border-top: 0;
+    border-bottom: 0;
     border-right: 1px solid var(--border);
   }
 
