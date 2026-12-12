@@ -17,11 +17,21 @@
   const demoBtn = document.getElementById("open-demo-mode-btn");
   if (demoBtn) demoBtn.addEventListener("click", openDemoModeModal);
 
-  window.addEventListener("hashchange", renderRoute);
+  const syncTopbarScroll = () => {
+    const tb = document.querySelector(".topbar");
+    if (!tb) return;
+    tb.classList.toggle("is-scrolled", window.scrollY > 40);
+  };
+  window.addEventListener("scroll", syncTopbarScroll, { passive: true });
+  window.addEventListener("hashchange", () => {
+    renderRoute();
+    syncTopbarScroll();
+  });
   window.addEventListener("DOMContentLoaded", () => {
     const hasHash = Boolean(window.location.hash && window.location.hash !== "#");
     if (!hasHash) window.location.hash = "#beranda";
     renderRoute();
+    syncTopbarScroll();
     const params = new URLSearchParams(window.location.search);
     if (params.get("demo") === "1") {
       finishIntro();

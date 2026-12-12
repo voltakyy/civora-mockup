@@ -1,4 +1,5 @@
 "use strict";
+  let introTimers = [];
   function finishIntro() {
     introTimers.forEach((t) => clearTimeout(t));
     introTimers = [];

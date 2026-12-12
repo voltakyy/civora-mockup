@@ -14,7 +14,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap"
     rel="stylesheet" />
   <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" crossorigin="" />
-  <link rel="stylesheet" href="assets/styles.css?v=17" />
+  <link rel="stylesheet" href="assets/styles.css?v=20" />
   <noscript>
     <style>
       #intro {
@@ -68,8 +68,8 @@
         </button>
         <a href="#beranda" class="brand" aria-label="Beranda CIVORA Kota Semarang">
           <svg class="brand-logo" width="32" height="32" viewBox="0 0 100 100" aria-hidden="true">
-            <path class="brand-ring" d="M76.05 28.14 A34 34 0 1 0 76.05 71.86" fill="none" stroke="#12355B" stroke-width="12"
-              stroke-linecap="round" />
+            <path class="brand-ring" d="M76.05 28.14 A34 34 0 1 0 76.05 71.86" fill="none" stroke="#12355B"
+              stroke-width="12" stroke-linecap="round" />
             <path fill-rule="evenodd" fill="#F2994A"
               d="M50 70 C50 70 37 56 37 46 A13 13 0 0 1 63 46 C63 56 50 70 50 70Z M50 41 a5 5 0 1 0 0.01 0Z" />
             <circle cx="84" cy="50" r="6" fill="#1A8F87" />
@@ -81,11 +81,12 @@
         </a>
       </div>
 
-      <!-- Landing-Only Clean In-Page Links -->
+      <!-- Landing-Only Clean Centered Pill Nav -->
       <nav class="landing-top-nav landing-only" aria-label="Navigasi bagian beranda">
         <button type="button" class="landing-nav-link" data-scroll-sec="sec-layanan">Layanan</button>
+        <button type="button" class="landing-nav-link" data-scroll-sec="sec-peta">Peta</button>
         <button type="button" class="landing-nav-link" data-scroll-sec="sec-bukti">Bukti Tuntas</button>
-        <button type="button" class="landing-nav-link" data-scroll-sec="sec-mulai">Mulai</button>
+        <button type="button" class="landing-nav-link" data-scroll-sec="sec-mulai">Informasi</button>
       </nav>
 
       <!-- Portal-Only Quick Search -->
@@ -101,8 +102,9 @@
       </button>
 
       <div class="topbar-actions">
-        <!-- Landing Single Primary Action -->
-        <a href="#dashboard" class="btn btn-primary landing-only">Masuk Portal</a>
+        <!-- Landing Clear Action Pair -->
+        <a href="#masuk" class="landing-nav-link landing-only landing-login-link">Masuk</a>
+        <a href="#lapor" class="btn btn-action landing-only landing-cta-btn">Buat Laporan</a>
 
         <!-- Portal Actions -->
         <button type="button" class="icon-btn mobile-search-btn portal-only" id="mobile-search-btn"
@@ -358,33 +360,33 @@
   <div id="toast-region" class="toast-region" role="status" aria-live="polite" aria-atomic="true"></div>
 
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" crossorigin="" defer></script>
-  <script src="assets/data.js?v=17" defer></script>
-  <script src="assets/app/state.js?v=18" defer></script>
-  <script src="assets/app/ui.js?v=18" defer></script>
-  <script src="assets/app/report-workflow.js?v=18" defer></script>
-  <script src="assets/app/map.js?v=18" defer></script>
-  <script src="assets/app/router.js?v=18" defer></script>
-  <script src="assets/app/demo.js?v=18" defer></script>
-  <script src="assets/pages/landing.js?v=18" defer></script>
-  <script src="assets/pages/dashboard.js?v=18" defer></script>
-  <script src="assets/pages/map.js?v=18" defer></script>
-  <script src="assets/pages/reports-list.js?v=18" defer></script>
-  <script src="assets/pages/report-detail.js?v=18" defer></script>
-  <script src="assets/pages/report-create.js?v=18" defer></script>
-  <script src="assets/pages/services.js?v=18" defer></script>
-  <script src="assets/pages/service-detail.js?v=18" defer></script>
-  <script src="assets/pages/discussions.js?v=18" defer></script>
-  <script src="assets/pages/discussion-detail.js?v=18" defer></script>
-  <script src="assets/pages/communities.js?v=18" defer></script>
-  <script src="assets/pages/campaigns.js?v=18" defer></script>
-  <script src="assets/pages/analytics.js?v=18" defer></script>
-  <script src="assets/pages/transparency.js?v=18" defer></script>
-  <script src="assets/pages/notifications.js?v=18" defer></script>
-  <script src="assets/pages/login.js?v=18" defer></script>
-  <script src="assets/pages/account.js?v=18" defer></script>
-  <script src="assets/pages/account-workspaces.js?v=18" defer></script>
-  <script src="assets/app/intro.js?v=18" defer></script>
-  <script src="assets/app/bootstrap.js?v=18" defer></script>
+  <script src="assets/data.js?v=19" defer></script>
+  <script src="assets/app/state.js?v=19" defer></script>
+  <script src="assets/app/ui.js?v=19" defer></script>
+  <script src="assets/app/report-workflow.js?v=19" defer></script>
+  <script src="assets/app/map.js?v=19" defer></script>
+  <script src="assets/app/router.js?v=19" defer></script>
+  <script src="assets/app/demo.js?v=19" defer></script>
+  <script src="assets/pages/landing.js?v=20" defer></script>
+  <script src="assets/pages/dashboard.js?v=19" defer></script>
+  <script src="assets/pages/map.js?v=19" defer></script>
+  <script src="assets/pages/reports-list.js?v=19" defer></script>
+  <script src="assets/pages/report-detail.js?v=19" defer></script>
+  <script src="assets/pages/report-create.js?v=19" defer></script>
+  <script src="assets/pages/services.js?v=19" defer></script>
+  <script src="assets/pages/service-detail.js?v=19" defer></script>
+  <script src="assets/pages/discussions.js?v=19" defer></script>
+  <script src="assets/pages/discussion-detail.js?v=19" defer></script>
+  <script src="assets/pages/communities.js?v=19" defer></script>
+  <script src="assets/pages/campaigns.js?v=19" defer></script>
+  <script src="assets/pages/analytics.js?v=19" defer></script>
+  <script src="assets/pages/transparency.js?v=19" defer></script>
+  <script src="assets/pages/notifications.js?v=19" defer></script>
+  <script src="assets/pages/login.js?v=19" defer></script>
+  <script src="assets/pages/account.js?v=19" defer></script>
+  <script src="assets/pages/account-workspaces.js?v=19" defer></script>
+  <script src="assets/app/intro.js?v=19" defer></script>
+  <script src="assets/app/bootstrap.js?v=20" defer></script>
 </body>
 
 </html>

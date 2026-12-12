@@ -24,14 +24,12 @@
     const nameEl = document.getElementById("topbar-user-name");
     const roleEl = document.getElementById("topbar-role-label");
     const mobAkun = document.getElementById("mob-akun-label");
-    const sideRoleName = document.getElementById("sidebar-role-name");
     const sideAkunLabel = document.getElementById("sidebar-akun-label");
     const notifCount = document.getElementById("topbar-notif-count");
 
     if (avatar) avatar.textContent = u.avatar;
     if (nameEl) nameEl.textContent = u.name;
     if (roleEl) roleEl.textContent = u.shortRole;
-    if (sideRoleName) sideRoleName.textContent = `${u.name} (${u.shortRole})`;
     if (notifCount) notifCount.textContent = String((state.notifications || []).length);
 
     const isStaff = u.role === "komunitas" || u.role === "petugas" || u.role === "admin";

@@ -606,6 +606,3 @@
   }
   if (sidebarCloseBtn) sidebarCloseBtn.addEventListener("click", closeMobileSidebar);
   if (sidebarBackdrop) sidebarBackdrop.addEventListener("click", closeMobileSidebar);
-
-  /* ---------- Intro Curtain Controller (Once per session + Skippable) ---------- */
-  let introTimers = [];
