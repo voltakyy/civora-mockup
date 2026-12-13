@@ -1,8 +1,7 @@
 "use strict";
   function renderWargaWorkspace(host, u) {
-    const activeTab = ["laporan", "layanan", "kegiatan", "draf"].includes(ui.akunTab) ? ui.akunTab : "laporan";
+    const activeTab = ["laporan", "layanan", "draf"].includes(ui.akunTab) ? ui.akunTab : "laporan";
     const myReports = state.reports.filter((r) => r.reporterId === "warga-1" || state.followedIds.includes(r.id));
-    const myEvents = (state.events || []).filter((ev) => (state.joinedEventIds || []).includes(ev.id));
     const draft = loadDraft();
 
     host.innerHTML = `
@@ -10,7 +9,6 @@
         <div class="tabs" role="tablist" aria-label="Aktivitas warga">
           <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "laporan"}" data-tab="laporan">Laporan (${myReports.length})</button>
           <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "layanan"}" data-tab="layanan">Layanan (${state.serviceTickets.length})</button>
-          <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "kegiatan"}" data-tab="kegiatan">Kerja Bakti (${myEvents.length})</button>
           <button type="button" role="tab" class="tab-btn" aria-selected="${activeTab === "draf"}" data-tab="draf">Draf (${draft ? 1 : 0})</button>
         </div>
       </div>
@@ -69,30 +67,6 @@
                       <h2 class="ledger-title">${esc(t.serviceTitle)}</h2>
                       <div class="ledger-sub">${esc(t.note)} &middot; Pelaksana: <strong>${esc(t.agency)}</strong></div>
                     </div>
-                  </div>
-                `
-                )
-                .join("")}
-            </div>`;
-    } else if (activeTab === "kegiatan") {
-      body.innerHTML =
-        myEvents.length === 0
-          ? `<div class="empty-state"><h2>Belum terdaftar pada kerja bakti</h2><p>Pilih agenda kerja bakti lingkungan terdekat pada halaman Komunitas.</p><a href="#komunitas" class="btn btn-primary btn-sm">Lihat Agenda Kerja Bakti</a></div>`
-          : `<div class="ledger">
-              ${myEvents
-                .map(
-                  (ev) => `
-                  <div class="ledger-row" style="align-items:center;">
-                    <div class="date-stamp">
-                      <span class="date-stamp-month">${esc(ev.month)}</span>
-                      <span class="date-stamp-day tabular">${esc(ev.day)}</span>
-                    </div>
-                    <div class="ledger-main">
-                      <span class="badge badge-tuntas" style="width:fit-content;">Terdaftar &middot; Grup WA</span>
-                      <h2 class="ledger-title">${esc(ev.title)}</h2>
-                      <div class="ledger-sub">${esc(ev.location)} &middot; ${esc(ev.time)}</div>
-                    </div>
-                    ${ev.waGroupUrl ? `<a href="${esc(ev.waGroupUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Buka Grup WA</a>` : ""}
                   </div>
                 `
                 )

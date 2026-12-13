@@ -12,6 +12,8 @@
     category: "all",
     segment: "all", // "all" | "aktif" | "tuntas"
     adminFilter: "all", // "all" | "eskalasi" | "banding" | "digabung"
+    district: "all",
+    kelurahan: "all",
     q: ""
   };
 
@@ -86,13 +88,37 @@
     `;
   }
 
+  function renderDashWilayahBar() {
+    const kels = getKelurahanList(dashUi.district);
+    return `
+      <div class="dash-wilayah-bar" role="region" aria-label="Filter wilayah kecamatan dan kelurahan">
+        <div class="dash-wilayah-field">
+          <label for="dash-district-sel" class="sr-only">Filter Kecamatan</label>
+          <select class="select" id="dash-district-sel" aria-label="Pilih kecamatan Kota Semarang">
+            <option value="all" ${dashUi.district === "all" ? "selected" : ""}>Semua 16 Kecamatan</option>
+            ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}" ${dashUi.district === d ? "selected" : ""}>${esc(d)}</option>`).join("")}
+          </select>
+        </div>
+        <div class="dash-wilayah-field">
+          <label for="dash-kelurahan-sel" class="sr-only">Filter Kelurahan</label>
+          <select class="select" id="dash-kelurahan-sel" aria-label="Pilih kelurahan" ${kels.length === 0 ? "disabled" : ""}>
+            <option value="all">${kels.length === 0 ? "Pilih Kecamatan dulu" : `Semua Kelurahan (${kels.length})`}</option>
+            ${kels.map((k) => `<option value="${esc(k)}" ${dashUi.kelurahan === k ? "selected" : ""}>Kel. ${esc(k)}</option>`).join("")}
+          </select>
+        </div>
+      </div>
+    `;
+  }
+
   function getDashFilteredReports(sourceList) {
     const q = (dashUi.q || "").trim().toLowerCase();
     return sourceList.filter((r) => {
       if (dashUi.category !== "all" && r.category !== dashUi.category) return false;
+      if (dashUi.district !== "all" && r.district !== dashUi.district) return false;
+      if (dashUi.kelurahan !== "all" && (r.kelurahan || "") !== dashUi.kelurahan) return false;
       if (dashUi.segment === "tuntas" && r.status !== "tuntas") return false;
       if (dashUi.segment === "aktif" && ["tuntas", "ditolak", "digabung"].includes(r.status)) return false;
-      if (q && !`${r.id} ${r.title} ${r.district} ${r.address}`.toLowerCase().includes(q)) return false;
+      if (q && !`${r.id} ${r.title} ${r.district} ${r.kelurahan || ""} ${r.address}`.toLowerCase().includes(q)) return false;
       return true;
     });
   }
@@ -106,6 +132,21 @@
         renderDashboardView(main);
         const next = document.getElementById("dash-live-search");
         if (next) { next.focus(); try { next.setSelectionRange(pos, pos); } catch (_) {} }
+      });
+    }
+    const distSel = document.getElementById("dash-district-sel");
+    if (distSel) {
+      distSel.addEventListener("change", (e) => {
+        dashUi.district = e.target.value;
+        dashUi.kelurahan = "all";
+        renderDashboardView(main);
+      });
+    }
+    const kelSel = document.getElementById("dash-kelurahan-sel");
+    if (kelSel) {
+      kelSel.addEventListener("change", (e) => {
+        dashUi.kelurahan = e.target.value;
+        renderDashboardView(main);
       });
     }
     main.querySelectorAll("[data-dash-cat]").forEach((btn) => {
@@ -137,6 +178,8 @@
         dashUi.category = "all";
         dashUi.segment = "all";
         dashUi.adminFilter = "all";
+        dashUi.district = "all";
+        dashUi.kelurahan = "all";
         dashUi.q = "";
         renderDashboardView(main);
       });
@@ -210,6 +253,7 @@
       <div class="container airy-container">
         ${renderAiryTopHeader("Mode Baca Publik · Kota Semarang", "Pantauan Laporan Warga", "Cari jalan, kelurahan, atau kode CVR...", "#peta", "Buka Peta & Heatmap")}
         ${renderCategoryCircles()}
+        ${renderDashWilayahBar()}
         ${renderAiryPhotoFeed(filtered, "Laporan Terbaru Kota", "#laporan", `Lihat Semua (${state.reports.length})`)}
 
         <section class="airy-inline-cta" aria-label="Masuk untuk melapor">
@@ -236,6 +280,7 @@
         ${renderDraftRecoveryStrip()}
         ${renderAiryTopHeader("Halo, selamat datang", dispName, "Cari laporan, jalan, atau kelurahan...", "#peta", "Buka Peta & Heatmap")}
         ${renderCategoryCircles()}
+        ${renderDashWilayahBar()}
         ${renderAiryPhotoFeed(filtered, "Laporan Sekitar Semarang", "#laporan", `Lihat Semua (${state.reports.length})`)}
 
         <section class="airy-inline-cta" aria-label="Pintasan aktivitas warga">
@@ -258,7 +303,14 @@
     const needVerify = state.reports.filter((r) => r.status === "diterima");
     const assigned = state.reports.filter((r) => r.assignedTo === "Komunitas Lapangan" && (r.status === "diverifikasi" || r.status === "ditindaklanjuti"));
     const q = (dashUi.q || "").trim().toLowerCase();
-    const listVerify = needVerify.filter((r) => !q || `${r.id} ${r.title} ${r.address}`.toLowerCase().includes(q));
+    const matchWilayah = (r) => {
+      if (dashUi.district !== "all" && r.district !== dashUi.district) return false;
+      if (dashUi.kelurahan !== "all" && (r.kelurahan || "") !== dashUi.kelurahan) return false;
+      if (q && !`${r.id} ${r.title} ${r.address} ${r.district} ${r.kelurahan || ""}`.toLowerCase().includes(q)) return false;
+      return true;
+    };
+    const listVerify = needVerify.filter(matchWilayah);
+    const listAssigned = assigned.filter(matchWilayah);
 
     main.innerHTML = `
       <div class="container airy-container">
@@ -267,9 +319,11 @@
         <div class="ops-stat-strip" role="region" aria-label="Ringkasan komunitas">
           <a href="#tugas" class="ops-stat" data-jump-tab="verifikasi"><span>Perlu Verifikasi</span><strong class="tabular is-teal">${needVerify.length}</strong></a>
           <a href="#tugas" class="ops-stat" data-jump-tab="tugas"><span>Tugas Komunitas</span><strong class="tabular">${assigned.length}</strong></a>
-          <a href="#komunitas" class="ops-stat"><span>Kerja Bakti</span><strong class="tabular">${(state.events || []).length}</strong></a>
+          <a href="#komunitas" class="ops-stat"><span>Komunitas Aktif</span><strong class="tabular">${(state.communities || []).length}</strong></a>
           <a href="#laporan" class="ops-stat"><span>Semua Laporan</span><strong class="tabular">${state.reports.length}</strong></a>
         </div>
+
+        ${renderDashWilayahBar()}
 
         <section class="ops-surface">
           <div class="ops-surface-head">
@@ -278,7 +332,7 @@
           </div>
           <div class="ops-rows">
             ${listVerify.length === 0
-              ? `<div class="ops-empty">Tidak ada laporan baru menunggu verifikasi saat ini.</div>`
+              ? `<div class="ops-empty">Tidak ada laporan baru menunggu verifikasi pada filter ini.</div>`
               : listVerify.map((r) => `
                 <a href="#laporan/${esc(r.id)}" class="ops-row">
                   <div class="ops-row-main">
@@ -294,13 +348,13 @@
 
         <section class="ops-surface">
           <div class="ops-surface-head">
-            <h2>Tugas Lapangan Komunitas (${assigned.length})</h2>
+            <h2>Tugas Lapangan Komunitas (${listAssigned.length})</h2>
             <a href="#tugas" class="prose-link" data-jump-tab="tugas">Lihat semua</a>
           </div>
           <div class="ops-rows">
-            ${assigned.length === 0
-              ? `<div class="ops-empty">Belum ada tugas lapangan yang ditugaskan ke komunitas.</div>`
-              : assigned.map((r) => `
+            ${listAssigned.length === 0
+              ? `<div class="ops-empty">Belum ada tugas lapangan yang cocok pada filter ini.</div>`
+              : listAssigned.map((r) => `
                 <a href="#laporan/${esc(r.id)}" class="ops-row">
                   <div class="ops-row-main">
                     <div class="ops-meta-line"><span class="ops-code">${esc(r.id)}</span><span>${esc(DATA.STATUS_META[r.status]?.label || r.status)}</span></div>
@@ -323,7 +377,9 @@
     const q = (dashUi.q || "").trim().toLowerCase();
     const queue = state.reports.filter((r) => {
       if (r.assignedTo !== u.agency || (r.status !== "diverifikasi" && r.status !== "ditindaklanjuti")) return false;
-      if (q && !`${r.id} ${r.title} ${r.address} ${r.district}`.toLowerCase().includes(q)) return false;
+      if (dashUi.district !== "all" && r.district !== dashUi.district) return false;
+      if (dashUi.kelurahan !== "all" && (r.kelurahan || "") !== dashUi.kelurahan) return false;
+      if (q && !`${r.id} ${r.title} ${r.address} ${r.district} ${r.kelurahan || ""}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -337,6 +393,8 @@
           <a href="#laporan" class="ops-stat"><span>Laporan Kota</span><strong class="tabular">${state.reports.length}</strong></a>
           <a href="#aksi" class="ops-stat"><span>Bukti Tuntas</span><strong class="tabular is-teal">${state.reports.filter((r) => r.status === "tuntas").length}</strong></a>
         </div>
+
+        ${renderDashWilayahBar()}
 
         <section class="ops-surface">
           <div class="ops-surface-head">
@@ -408,7 +466,9 @@
       if (dashUi.adminFilter === "eskalasi" && !item.isEsc) return false;
       if (dashUi.adminFilter === "banding" && !item.isApp) return false;
       if (dashUi.adminFilter === "digabung" && !item.isMrg) return false;
-      if (q && !`${item.r.id} ${item.r.title} ${item.r.assignedTo} ${item.r.district}`.toLowerCase().includes(q)) return false;
+      if (dashUi.district !== "all" && item.r.district !== dashUi.district) return false;
+      if (dashUi.kelurahan !== "all" && (item.r.kelurahan || "") !== dashUi.kelurahan) return false;
+      if (q && !`${item.r.id} ${item.r.title} ${item.r.assignedTo} ${item.r.district} ${item.r.kelurahan || ""}`.toLowerCase().includes(q)) return false;
       return true;
     });
 
@@ -422,6 +482,8 @@
           <a href="#tugas" class="ops-stat" data-jump-tab="duplikat"><span>Digabung</span><strong class="tabular">${counts.admMerged}</strong></a>
           <a href="#tugas" class="ops-stat" data-jump-tab="musyawarah"><span>Moderasi Forum</span><strong class="tabular">${counts.admMod}</strong></a>
         </div>
+
+        ${renderDashWilayahBar()}
 
         <div class="airy-seg-bar">
           <div class="airy-seg-group" role="tablist" aria-label="Filter antrean admin">

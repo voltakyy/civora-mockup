@@ -208,7 +208,7 @@
       },
       warga: {
         title: "Laporan & Aktivitas Saya",
-        sub: "Pantau laporan yang Anda kirim atau ikuti, tiket layanan harian, kerja bakti, serta draf offline."
+        sub: "Pantau laporan yang Anda kirim atau ikuti, tiket layanan harian, serta draf offline."
       },
       komunitas: {
         title: "Meja Kerja Komunitas Lapangan",
@@ -304,7 +304,7 @@
     const prefs = ensureAccountPrefs();
     const dispName = prefs.displayName || u.name;
     const myReports = state.reports.filter((r) => r.reporterId === "warga-1" || state.followedIds.includes(r.id));
-    const districts = ["Tembalang", "Banyumanik", "Semarang Tengah", "Semarang Selatan", "Pedurungan", "Gayamsari", "Candisari", "Gajahmungkur", "Ngaliyan"];
+    const districts = DATA.DISTRICTS.map((d) => d.replace(/^Kec\.\s*/, ""));
 
     main.innerHTML = renderProfileShell({
       pageTitle: "Profil Warga",
@@ -318,7 +318,7 @@
       ],
       quickAccess: [
         { title: "Laporan Saya", sub: "Pantau status & bukti tuntas", href: "#tugas", tab: "laporan", icon: ACCT_ICONS.doc },
-        { title: "Kerja Bakti & Draf", sub: "Cek jadwal & draf tersimpan", href: "#tugas", tab: "kegiatan", icon: ACCT_ICONS.check }
+        { title: "Layanan & Draf", sub: "Cek tiket layanan & draf tersimpan", href: "#tugas", tab: "layanan", icon: ACCT_ICONS.check }
       ],
       prefTitle: "Pengaturan Warga",
       prefs: [
@@ -421,7 +421,7 @@
       ],
       prefTitle: "Pengaturan Wilayah",
       prefs: [
-        { title: "Agenda Kerja Bakti", sub: `${(state.events || []).length} jadwal aktif di wilayah binaan`, href: "#komunitas", icon: ACCT_ICONS.pin },
+        { title: "Komunitas Lapangan", sub: `${(state.communities || []).length} komunitas wilayah aktif di Semarang`, href: "#komunitas", icon: ACCT_ICONS.pin },
         { id: "kom-toggle-notif", title: "Notifikasi Laporan Wilayah", sub: "Pemberitahuan otomatis untuk laporan masuk baru", icon: ACCT_ICONS.bell, badge: prefs.statusNotif ? "Aktif" : "Nonaktif", badgeOn: prefs.statusNotif }
       ],
       supportTitle: "Kewenangan & Keamanan",

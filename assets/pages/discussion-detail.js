@@ -21,6 +21,7 @@ const mswUi = {
   filter: "all",
   stance: "usulan",
   replyTo: null,
+  collapsedThreads: {},
   lastSentAt: 0,
   lastText: "",
   cooldownTimer: null,
@@ -121,8 +122,93 @@ function renderDiscussionDetailView(main, topicId) {
     return item.stance === mswUi.filter;
   });
 
-  // Sort official responses to top so verified answers aren't buried
-  const sorted = filtered.slice().sort((a, b) => Number(b.official) - Number(a.official));
+  // Build nested reply tree (parent -> children), promoting orphans if parent filtered out
+  const nodeMap = new Map();
+  filtered.forEach((item) => {
+    nodeMap.set(item.raw.id, { ...item, children: [] });
+  });
+  const roots = [];
+  nodeMap.forEach((node) => {
+    const pid = node.raw.replyToId;
+    if (pid && nodeMap.has(pid) && pid !== node.raw.id) {
+      nodeMap.get(pid).children.push(node);
+    } else {
+      roots.push(node);
+    }
+  });
+  // Sort roots so official responses stay visible near the top
+  roots.sort((a, b) => Number(b.official) - Number(a.official));
+
+  function countDescendants(node) {
+    return node.children.reduce((sum, ch) => sum + 1 + countDescendants(ch), 0);
+  }
+
+  function renderCommentNode(node, depth) {
+    const { raw: c, stance, official, upvotes, children } = node;
+    const sm = mswGetStanceMeta(stance);
+    const upvoted = state.supportedCommentIds.includes(c.id);
+    const descCount = countDescendants(node);
+    const isCollapsed = Boolean(mswUi.collapsedThreads[c.id]);
+    const isReplyTarget = mswUi.replyTo && mswUi.replyTo.id === c.id;
+    const showOrphanQuote = Boolean(c.replyToAuthor && depth === 0);
+    const cappedDepth = Math.min(depth, 3);
+
+    return `
+      <div class="msw-thread-node depth-${cappedDepth}">
+        <article class="msw-comment-card ${official ? "is-official" : ""} ${depth > 0 ? "is-reply" : ""} ${isReplyTarget ? "is-reply-target" : ""}" data-comment-id="${esc(c.id)}">
+          <div class="msw-comment-head">
+            <div class="msw-comment-author">
+              <strong>${esc(c.authorLabel)}</strong>
+              <span class="badge ${official ? "badge-tuntas" : "badge-diterima"}">${official ? "Tanggapan Resmi" : esc(c.roleBadge || "Warga")}</span>
+              <span class="msw-stance-pill ${sm.cls}">${esc(sm.label)}</span>
+              ${official ? `<span class="msw-pin-tag">Disematkan</span>` : ""}
+            </div>
+            <span class="tag-subtle">${renderRelativeTime(c.at)}</span>
+          </div>
+
+          ${
+            showOrphanQuote
+              ? `<div class="msw-quote-box"><strong>Membalas ${esc(c.replyToAuthor)}:</strong> ${esc(c.replyToExcerpt || "")}</div>`
+              : depth > 0 && c.replyToAuthor
+                ? `<div class="msw-reply-tag">Membalas <strong>${esc(c.replyToAuthor)}</strong></div>`
+                : ""
+          }
+
+          <p class="msw-comment-body">${esc(c.text)}</p>
+
+          <div class="msw-comment-actions">
+            ${
+              isStaffOnly
+                ? `<span class="tag-subtle tabular">${upvotes} dukungan</span>`
+                : `<button type="button" class="msw-act-btn ${upvoted ? "is-active" : ""}" data-upvote-id="${esc(c.id)}">
+                     ${upvoted ? "✓ Didukung" : "Dukung Poin"} (<span class="tabular">${upvotes}</span>)
+                   </button>`
+            }
+            <button type="button" class="msw-act-btn" data-reply-id="${esc(c.id)}">Balas</button>
+            ${
+              descCount > 0
+                ? `<button type="button" class="msw-act-btn msw-thread-toggle" data-toggle-thread="${esc(c.id)}" aria-expanded="${!isCollapsed}">
+                     ${isCollapsed ? `+ Lihat ${descCount} balasan` : `− Sembunyikan ${descCount} balasan`}
+                   </button>`
+                : ""
+            }
+            <button type="button" class="msw-act-btn is-flag" data-flag-comment="${esc(c.id)}" ${c.flagged ? "disabled" : ""}>
+              ${c.flagged ? "Dilaporkan" : "Laporkan"}
+            </button>
+          </div>
+        </article>
+        ${
+          children.length > 0 && !isCollapsed
+            ? `<div class="msw-thread-children" role="group" aria-label="Balasan untuk ${esc(c.authorLabel)}">
+                 ${children.map((ch) => `<div class="msw-thread-branch">${renderCommentNode(ch, depth + 1)}</div>`).join("")}
+               </div>`
+            : ""
+        }
+      </div>
+    `;
+  }
+
+  const sorted = filtered;
 
   const filterChips = [
     { id: "all", label: `Semua (${stats.total})` },
@@ -157,151 +243,96 @@ function renderDiscussionDetailView(main, topicId) {
         </div>
       </nav>
 
-      <article class="panel panel-pad msw-topic-card">
-        <h1 class="msw-topic-title">${esc(d.title)}</h1>
-        <p class="msw-topic-body">${esc(d.body)}</p>
-        <div class="msw-topic-meta">
-          <span>Dibuka oleh <strong>${esc(d.authorLabel)}</strong></span>
-          <span aria-hidden="true">&middot;</span>
-          <span class="tabular">${esc(d.createdAt)}</span>
+      <article class="panel msw-topic-card msw-topic-compact">
+        <div class="msw-topic-compact-body">
+          <h1 class="msw-topic-title">${esc(d.title)}</h1>
+          <p class="msw-topic-body">${esc(d.body)}</p>
+          <div class="msw-topic-meta">
+            <span>Dibuka oleh <strong>${esc(d.authorLabel)}</strong></span>
+            <span aria-hidden="true">&middot;</span>
+            <span class="tabular">${esc(d.createdAt)}</span>
+            <span aria-hidden="true">&middot;</span>
+            <span class="tabular"><strong>${stats.total}</strong> tanggapan (${stats.resmi} resmi &middot; ${stats.usulan} usulan &middot; ${stats.totalUpvotes} dukungan poin)</span>
+          </div>
         </div>
-
-        <div class="msw-summary-grid" aria-label="Ringkasan posisi diskusi">
-          <div class="msw-sum-cell"><span>Total Tanggapan</span><strong class="tabular">${stats.total}</strong></div>
-          <div class="msw-sum-cell is-official"><span>Tanggapan Resmi</span><strong class="tabular">${stats.resmi}</strong></div>
-          <div class="msw-sum-cell"><span>Usulan Solusi</span><strong class="tabular">${stats.usulan}</strong></div>
-          <div class="msw-sum-cell"><span>Bukti Lapangan</span><strong class="tabular">${stats.bukti}</strong></div>
-          <div class="msw-sum-cell"><span>Dukungan Poin</span><strong class="tabular">${stats.totalUpvotes}</strong></div>
+        <div class="msw-topic-quick-bar">
+          <details class="msw-rules-inline">
+            <summary class="msw-rules-inline-sum">Aturan Forum &amp; Anti-Spam (Jeda 3 dtk &middot; Tanpa NIK/HP)</summary>
+            <ul class="msw-rules-list" style="margin-top:8px;">
+              <li><strong>Jeda kirim 3 detik:</strong> Tombol kirim otomatis terkunci 3 detik setelah mengirim untuk mencegah spam/bot.</li>
+              <li><strong>Panjang 10–500 karakter:</strong> Fokus pada fakta, lokasi, atau usulan solusi terkait topik ini.</li>
+              <li><strong>Tanpa spam &amp; data pribadi:</strong> Pesan berulang, >2 tautan, NIK (16 digit), dan nomor HP pribadi ditolak otomatis.</li>
+            </ul>
+          </details>
+          <button type="button" class="btn btn-primary btn-sm msw-jump-compose" id="msw-jump-compose">Tulis Tanggapan</button>
         </div>
       </article>
 
-      <details class="panel msw-rules" open>
-        <summary class="msw-rules-head">
-          <span class="msw-rules-title">Aturan Forum Warga &amp; Perlindungan Anti-Spam</span>
-          <span class="msw-rules-sub">Jeda kirim 3 detik &middot; Tanpa data pribadi &middot; Terpantau moderator</span>
-        </summary>
-        <ul class="msw-rules-list">
-          <li><strong>Jeda kirim 3 detik:</strong> Setelah mengirim tanggapan, tombol kirim otomatis terkunci 3 detik untuk mencegah spam dan bot.</li>
-          <li><strong>Panjang &amp; isi jelas:</strong> Tulis 10–500 karakter yang fokus pada fakta, lokasi, atau usulan solusi terkait topik ini.</li>
-          <li><strong>Tanpa pesan berulang:</strong> Tanggapan identik berturut-turut dan tautan berlebihan (lebih dari 2 tautan) ditolak otomatis.</li>
-          <li><strong>Jaga privasi:</strong> Jangan menuliskan NIK (16 digit), nomor HP pribadi, atau alamat rumah lengkap warga lain di forum publik.</li>
-          <li><strong>Sopan &amp; tanpa SARA:</strong> Kritik ditujukan pada masalah layanan, bukan menyerang individu. Warga dapat menandai komentar untuk tinjauan Moderator.</li>
-        </ul>
-      </details>
+      <div class="msw-room-grid">
+        <section class="panel msw-chat-col" aria-labelledby="msw-list-heading">
+          <div class="panel-head" style="flex-wrap:wrap; gap:8px;">
+            <h2 class="panel-title" id="msw-list-heading">Diskusi Warga (${sorted.length}/${stats.total})</h2>
+            <select class="select msw-inline-filter" id="msw-filter-select" aria-label="Filter tanggapan">
+              ${filterChips
+                .map(
+                  (f) => `<option value="${f.id}" ${mswUi.filter === f.id ? "selected" : ""}>${esc(f.label)}</option>`
+                )
+                .join("")}
+            </select>
+          </div>
 
-      <section class="panel msw-composer-panel" aria-labelledby="msw-composer-heading">
-        <div class="panel-head">
-          <h2 class="panel-title" id="msw-composer-heading">Sampaikan Tanggapan Terstruktur</h2>
-          <span class="tag-subtle">Pilih jenis tanggapan agar mudah ditinjau warga &amp; dinas</span>
-        </div>
-        <div class="panel-pad">
-          <form id="comment-form" class="msw-form" novalidate>
-            <div id="msw-reply-banner" class="msw-reply-banner" ${mswUi.replyTo ? "" : "hidden"}>
-              <div>
-                <strong>Membalas ${mswUi.replyTo ? esc(mswUi.replyTo.authorLabel) : ""}</strong>
-                <span>${mswUi.replyTo ? esc(mswUi.replyTo.excerpt) : ""}</span>
+          <div class="msw-comment-list">
+            ${
+              roots.length === 0
+                ? `<div class="msw-empty"><p style="margin-bottom:10px;">Belum ada tanggapan pada filter ini.</p><button type="button" class="btn btn-outline btn-sm" data-msw-filter="all">Tampilkan Semua Tanggapan</button></div>`
+                : roots.map((node) => renderCommentNode(node, 0)).join("")
+            }
+          </div>
+        </section>
+
+        <aside class="panel msw-composer-panel msw-composer-sticky" id="msw-composer-panel" aria-labelledby="msw-composer-heading">
+          <div class="panel-head">
+            <h2 class="panel-title" id="msw-composer-heading">Kirim Tanggapan</h2>
+            <span class="tag-subtle">Anti-spam 3 dtk</span>
+          </div>
+          <div class="panel-pad">
+            <form id="comment-form" class="msw-form" novalidate>
+              <div id="msw-reply-banner" class="msw-reply-banner" ${mswUi.replyTo ? "" : "hidden"}>
+                <div>
+                  <strong>Membalas ${mswUi.replyTo ? esc(mswUi.replyTo.authorLabel) : ""}</strong>
+                  <span>${mswUi.replyTo ? esc(mswUi.replyTo.excerpt) : ""}</span>
+                </div>
+                <button type="button" class="btn btn-ghost btn-sm" id="msw-cancel-reply">Batal</button>
               </div>
-              <button type="button" class="btn btn-ghost btn-sm" id="msw-cancel-reply">Batal</button>
-            </div>
 
-            <div class="field">
-              <span class="field-label">Jenis / Sikap Tanggapan</span>
-              <div class="msw-stance-grid" role="radiogroup" aria-label="Pilih jenis tanggapan">
-                ${MSW_STANCES.map(
-                  (st) => `
-                  <button type="button" class="msw-stance-btn ${st.cls} ${mswUi.stance === st.id ? "is-active" : ""}" data-stance="${st.id}" role="radio" aria-checked="${mswUi.stance === st.id ? "true" : "false"}">
-                    ${esc(st.label)}
-                  </button>`
-                ).join("")}
+              <div class="field">
+                <label class="field-label" for="msw-stance-select">Jenis Tanggapan</label>
+                <select class="select" id="msw-stance-select" aria-label="Pilih jenis tanggapan">
+                  ${MSW_STANCES.map(
+                    (st) => `<option value="${st.id}" ${mswUi.stance === st.id ? "selected" : ""}>${esc(st.label)}</option>`
+                  ).join("")}
+                </select>
               </div>
-            </div>
 
-            <div class="msw-honeypot" aria-hidden="true">
-              <label for="msw-hp-website">Kosongkan kolom ini</label>
-              <input type="text" id="msw-hp-website" name="website_hp" tabindex="-1" autocomplete="off" />
-            </div>
-
-            <div class="field">
-              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
-                <label class="field-label" for="comment-text">Isi Tanggapan</label>
-                <span class="msw-char-count tabular" id="msw-char-count">0/${MSW_MAX_LEN}</span>
+              <div class="msw-honeypot" aria-hidden="true">
+                <label for="msw-hp-website">Kosongkan kolom ini</label>
+                <input type="text" id="msw-hp-website" name="website_hp" tabindex="-1" autocomplete="off" />
               </div>
-              <textarea class="textarea msw-textarea" id="comment-text" maxlength="${MSW_MAX_LEN}" placeholder="Contoh: Di sisi selatan Jl. Mulawarman perlu pengerukan sedimen sebelum hujan sore. Usul kerja bakti hari Minggu pukul 07.00."></textarea>
-              <span class="field-error" id="err-comment" hidden></span>
-            </div>
 
-            <div class="msw-form-foot">
-              <span class="tag-subtle">Terhubung ke perlindungan anti-spam (jeda 3 dtk, cek duplikat, batas tautan &amp; NIK/HP).</span>
-              <button type="submit" class="btn btn-primary" id="msw-submit-btn">Kirim Tanggapan</button>
-            </div>
-          </form>
-        </div>
-      </section>
+              <div class="field">
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <label class="field-label" for="comment-text" style="margin:0;">Isi Tanggapan</label>
+                  <span class="msw-char-count tabular" id="msw-char-count">0/${MSW_MAX_LEN}</span>
+                </div>
+                <textarea class="textarea msw-textarea" id="comment-text" rows="4" maxlength="${MSW_MAX_LEN}" placeholder="Tulis fakta lapangan, lokasi, atau usulan solusi (10–500 karakter)."></textarea>
+                <span class="field-error" id="err-comment" hidden></span>
+              </div>
 
-      <section class="panel" aria-labelledby="msw-list-heading">
-        <div class="panel-head" style="flex-wrap:wrap; gap:10px;">
-          <h2 class="panel-title" id="msw-list-heading">Alur Forum Warga (${sorted.length} dari ${stats.total})</h2>
-          <span class="tag-subtle">Tanggapan Resmi disematkan di paling atas</span>
-        </div>
-
-        <div class="msw-filter-select-bar">
-          <label class="filter-select-lbl" for="msw-filter-select">Tampilkan Tanggapan</label>
-          <select class="select filter-select-ctrl" id="msw-filter-select" aria-label="Filter tanggapan">
-            ${filterChips
-              .map(
-                (f) => `<option value="${f.id}" ${mswUi.filter === f.id ? "selected" : ""}>${esc(f.label)}</option>`
-              )
-              .join("")}
-          </select>
-        </div>
-
-        <div class="msw-comment-list">
-          ${
-            sorted.length === 0
-              ? `<div class="msw-empty"><p style="margin-bottom:10px;">Belum ada tanggapan pada filter ini.</p><button type="button" class="btn btn-outline btn-sm" data-msw-filter="all">Tampilkan Semua Tanggapan</button></div>`
-              : sorted
-                  .map(({ raw: c, stance, official, upvotes }) => {
-                    const sm = mswGetStanceMeta(stance);
-                    const upvoted = state.supportedCommentIds.includes(c.id);
-                    return `
-                    <article class="msw-comment-card ${official ? "is-official" : ""}" data-comment-id="${esc(c.id)}">
-                      <div class="msw-comment-head">
-                        <div class="msw-comment-author">
-                          <strong>${esc(c.authorLabel)}</strong>
-                          <span class="badge ${official ? "badge-tuntas" : "badge-diterima"}">${official ? "Tanggapan Resmi" : esc(c.roleBadge || "Warga")}</span>
-                          <span class="msw-stance-pill ${sm.cls}">${esc(sm.label)}</span>
-                          ${official ? `<span class="msw-pin-tag">Disematkan</span>` : ""}
-                        </div>
-                        <span class="tag-subtle">${renderRelativeTime(c.at)}</span>
-                      </div>
-
-                      ${
-                        c.replyToAuthor
-                          ? `<div class="msw-quote-box"><strong>Membalas ${esc(c.replyToAuthor)}:</strong> ${esc(c.replyToExcerpt || "")}</div>`
-                          : ""
-                      }
-
-                      <p class="msw-comment-body">${esc(c.text)}</p>
-
-                      <div class="msw-comment-actions">
-                        ${
-                          isStaffOnly
-                            ? `<span class="tag-subtle tabular">${upvotes} dukungan</span>`
-                            : `<button type="button" class="msw-act-btn ${upvoted ? "is-active" : ""}" data-upvote-id="${esc(c.id)}">
-                                 ${upvoted ? "✓ Didukung" : "Dukung Poin"} (<span class="tabular">${upvotes}</span>)
-                               </button>`
-                        }
-                        <button type="button" class="msw-act-btn" data-reply-id="${esc(c.id)}">Balas</button>
-                        <button type="button" class="msw-act-btn is-flag" data-flag-comment="${esc(c.id)}" ${c.flagged ? "disabled" : ""}>
-                          ${c.flagged ? "Dilaporkan" : "Laporkan"}
-                        </button>
-                      </div>
-                    </article>`;
-                  })
-                  .join("")
-          }
-        </div>
-      </section>
+              <button type="submit" class="btn btn-primary btn-block" id="msw-submit-btn">Kirim Tanggapan</button>
+            </form>
+          </div>
+        </aside>
+      </div>
     </div>
   `;
 
@@ -372,24 +403,39 @@ function renderDiscussionDetailView(main, topicId) {
     });
   });
 
-  main.querySelectorAll("[data-stance]").forEach((btn) => {
-    btn.addEventListener("click", () => {
-      mswUi.stance = btn.getAttribute("data-stance");
-      main.querySelectorAll("[data-stance]").forEach((b) => {
-        const active = b.getAttribute("data-stance") === mswUi.stance;
-        b.classList.toggle("is-active", active);
-        b.setAttribute("aria-checked", active ? "true" : "false");
-      });
+  const stanceSel = document.getElementById("msw-stance-select");
+  if (stanceSel) {
+    stanceSel.addEventListener("change", (e) => {
+      mswUi.stance = e.target.value;
     });
-  });
+  }
+  const jumpComposeBtn = document.getElementById("msw-jump-compose");
+  if (jumpComposeBtn) {
+    jumpComposeBtn.addEventListener("click", () => {
+      const box = document.getElementById("comment-text");
+      if (box) {
+        box.scrollIntoView({ behavior: "smooth", block: "center" });
+        box.focus();
+      }
+    });
+  }
 
   const cancelReplyBtn = document.getElementById("msw-cancel-reply");
   if (cancelReplyBtn) {
     cancelReplyBtn.addEventListener("click", () => {
       mswUi.replyTo = null;
       document.getElementById("msw-reply-banner").hidden = true;
+      main.querySelectorAll(".msw-comment-card.is-reply-target").forEach((el) => el.classList.remove("is-reply-target"));
     });
   }
+
+  main.querySelectorAll("[data-toggle-thread]").forEach((btn) => {
+    btn.addEventListener("click", () => {
+      const cid = btn.getAttribute("data-toggle-thread");
+      mswUi.collapsedThreads[cid] = !mswUi.collapsedThreads[cid];
+      renderRoute();
+    });
+  });
 
   main.querySelectorAll("[data-upvote-id]").forEach((btn) => {
     btn.addEventListener("click", () => {
@@ -418,13 +464,19 @@ function renderDiscussionDetailView(main, topicId) {
       if (!target) return;
       const excerpt = target.text.length > 90 ? target.text.slice(0, 90) + "…" : target.text;
       mswUi.replyTo = { id: cid, authorLabel: target.authorLabel, excerpt };
+      delete mswUi.collapsedThreads[cid];
+      main.querySelectorAll(".msw-comment-card.is-reply-target").forEach((el) => el.classList.remove("is-reply-target"));
+      const card = main.querySelector(`.msw-comment-card[data-comment-id="${cid}"]`);
+      if (card) card.classList.add("is-reply-target");
       const banner = document.getElementById("msw-reply-banner");
       banner.hidden = false;
       banner.querySelector("strong").textContent = `Membalas ${target.authorLabel}`;
       banner.querySelector("span").textContent = excerpt;
       const ta = document.getElementById("comment-text");
       ta.focus();
-      ta.scrollIntoView({ behavior: "smooth", block: "center" });
+      if (window.innerWidth < 1024) {
+        ta.scrollIntoView({ behavior: "smooth", block: "center" });
+      }
     });
   });
 
@@ -525,6 +577,7 @@ function renderDiscussionDetailView(main, topicId) {
       const isOfficialRole = u.role === "petugas" || u.role === "admin";
       d.comments.push({
         id: "c-" + Date.now(),
+        replyToId: mswUi.replyTo ? mswUi.replyTo.id : null,
         authorLabel: u.role === "warga" ? "Warga Terverifikasi" : u.name,
         roleBadge: isOfficialRole ? "Tanggapan Resmi" : u.shortRole,
         stance: mswUi.stance,

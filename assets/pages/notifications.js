@@ -8,7 +8,7 @@
         <div class="page-head">
           <div>
             <h1>Pusat Notifikasi</h1>
-            <p>${unreadCount > 0 ? `${unreadCount} pemberitahuan belum dibaca.` : "Semua pemberitahuan sudah dibaca."} Riwayat pembaruan laporan, layanan harian, komunitas, dan kerja bakti.</p>
+            <p>${unreadCount > 0 ? `${unreadCount} pemberitahuan belum dibaca.` : "Semua pemberitahuan sudah dibaca."} Riwayat pembaruan laporan, layanan harian, komunitas, dan Forum Warga.</p>
           </div>
           <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center;">
             ${unreadCount > 0 ? `<button type="button" class="btn btn-primary btn-sm" id="btn-mark-all-read">Tandai Semua Dibaca</button>` : ""}

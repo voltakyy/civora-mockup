@@ -1,19 +1,22 @@
 "use strict";
   function getFilteredReports() {
-    const { q, category, status, urgency } = ui.mapFilters;
+    const { q, category, status, urgency, district, kelurahan } = ui.mapFilters;
     const query = q.trim().toLowerCase();
     return state.reports.filter((r) => {
       if (category !== "all" && r.category !== category) return false;
       if (status !== "all" && r.status !== status) return false;
       if (urgency !== "all" && (r.urgency || "normal") !== urgency) return false;
-      if (query && !`${r.id} ${r.title} ${r.address} ${r.district}`.toLowerCase().includes(query)) return false;
+      if (district && district !== "all" && r.district !== district) return false;
+      if (kelurahan && kelurahan !== "all" && (r.kelurahan || "") !== kelurahan) return false;
+      if (query && !`${r.id} ${r.title} ${r.address} ${r.district} ${r.kelurahan || ""}`.toLowerCase().includes(query)) return false;
       return true;
     });
   }
 
   function renderMapView(main) {
     const filtered = getFilteredReports();
-    const hasFilter = ui.mapFilters.q || ui.mapFilters.category !== "all" || ui.mapFilters.status !== "all" || ui.mapFilters.urgency !== "all";
+    const kels = getKelurahanList(ui.mapFilters.district);
+    const hasFilter = ui.mapFilters.q || ui.mapFilters.category !== "all" || ui.mapFilters.status !== "all" || ui.mapFilters.urgency !== "all" || (ui.mapFilters.district && ui.mapFilters.district !== "all");
 
     main.innerHTML = `
       <section class="map-workspace" aria-label="Peta Laporan Publik Kota Semarang">
@@ -21,6 +24,14 @@
         <div class="filter-strip" role="search">
           <label for="map-search" style="position:absolute; width:1px; height:1px; overflow:hidden;">Cari laporan</label>
           <input type="search" class="input" id="map-search" placeholder="Cari jalan, kelurahan, kode CVR..." value="${esc(ui.mapFilters.q)}" />
+          <select class="select" id="map-district" aria-label="Filter kecamatan">
+            <option value="all">Semua 16 Kecamatan</option>
+            ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}" ${ui.mapFilters.district === d ? "selected" : ""}>${esc(d)}</option>`).join("")}
+          </select>
+          <select class="select" id="map-kelurahan" aria-label="Filter kelurahan" ${kels.length === 0 ? "disabled" : ""}>
+            <option value="all">${kels.length === 0 ? "Pilih Kecamatan dulu" : `Semua Kelurahan (${kels.length})`}</option>
+            ${kels.map((k) => `<option value="${esc(k)}" ${ui.mapFilters.kelurahan === k ? "selected" : ""}>Kel. ${esc(k)}</option>`).join("")}
+          </select>
           <select class="select" id="map-cat" aria-label="Filter kategori">
             <option value="all">Semua Kategori</option>
             ${DATA.CATEGORIES.map((c) => `<option value="${esc(c.id)}" ${ui.mapFilters.category === c.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
@@ -173,6 +184,15 @@
 
     main.querySelectorAll("[data-toggle-pulse]").forEach((b) => b.addEventListener("click", toggleMotionPause));
     document.getElementById("map-search").addEventListener("input", (e) => { ui.mapFilters.q = e.target.value; renderRoute(); });
+    document.getElementById("map-district").addEventListener("change", (e) => {
+      ui.mapFilters.district = e.target.value;
+      ui.mapFilters.kelurahan = "all";
+      renderRoute();
+    });
+    document.getElementById("map-kelurahan").addEventListener("change", (e) => {
+      ui.mapFilters.kelurahan = e.target.value;
+      renderRoute();
+    });
     document.getElementById("map-cat").addEventListener("change", (e) => { ui.mapFilters.category = e.target.value; renderRoute(); });
     document.getElementById("map-status").addEventListener("change", (e) => { ui.mapFilters.status = e.target.value; renderRoute(); });
     document.getElementById("map-urgency").addEventListener("change", (e) => { ui.mapFilters.urgency = e.target.value; renderRoute(); });
@@ -233,7 +253,7 @@
     const resetBtn = document.getElementById("map-reset-filter") || document.getElementById("empty-reset-btn");
     if (resetBtn) {
       resetBtn.addEventListener("click", () => {
-        ui.mapFilters = { q: "", category: "all", status: "all", urgency: "all" };
+        ui.mapFilters = { q: "", category: "all", status: "all", urgency: "all", district: "all", kelurahan: "all" };
         renderRoute();
       });
     }
@@ -245,7 +265,11 @@
       if (sheet) sheet.classList.toggle("is-expanded", ui.sheetExpanded);
     });
 
-    const map = createLeafletMap("main-map", SEMARANG_CENTER, 12, ui.mapLayer);
+    const initialCenter = (ui.mapFilters.district && ui.mapFilters.district !== "all" && DATA.DISTRICT_CENTERS[ui.mapFilters.district])
+      ? DATA.DISTRICT_CENTERS[ui.mapFilters.district]
+      : SEMARANG_CENTER;
+    const initialZoom = (ui.mapFilters.district && ui.mapFilters.district !== "all") ? 13 : 12;
+    const map = createLeafletMap("main-map", initialCenter, initialZoom, ui.mapLayer);
     const markers = {};
     if (map) {
       if (ui.mapShowHeat) {

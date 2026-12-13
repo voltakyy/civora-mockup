@@ -6,16 +6,21 @@
 
 
   const DATA = window.CIVORA_DATA;
-  const STATE_KEY = "civora_mockup_state_v6";
-  const DRAFT_KEY = "civora_report_draft_v6";
+  const STATE_KEY = "civora_mockup_state_v8";
+  const DRAFT_KEY = "civora_report_draft_v7";
   const SEMARANG_CENTER = [-7.0051, 110.4381];
 
   const LANDMARKS = [
-    { label: "Simpang Lima", lat: -6.9904, lng: 110.4229, district: "Kec. Semarang Tengah", address: "Kawasan Simpang Lima, Kec. Semarang Tengah" },
-    { label: "Jl. Pandanaran", lat: -6.9862, lng: 110.4158, district: "Kec. Semarang Tengah", address: "Koridor Jl. Pandanaran, Kec. Semarang Tengah" },
-    { label: "Tembalang", lat: -7.0548, lng: 110.4392, district: "Kec. Tembalang", address: "Kawasan Kampus & Permukiman, Kec. Tembalang" },
-    { label: "Pedurungan", lat: -6.9938, lng: 110.4615, district: "Kec. Pedurungan", address: "Tlogosari Kulon, Kec. Pedurungan" }
+    { label: "Simpang Lima", lat: -6.9904, lng: 110.4229, district: "Kec. Semarang Tengah", kelurahan: "Karangkidul", address: "Kawasan Simpang Lima, Kel. Karangkidul, Kec. Semarang Tengah" },
+    { label: "Jl. Pandanaran", lat: -6.9862, lng: 110.4158, district: "Kec. Semarang Tengah", kelurahan: "Pekunden", address: "Koridor Jl. Pandanaran, Kel. Pekunden, Kec. Semarang Tengah" },
+    { label: "Tembalang", lat: -7.0548, lng: 110.4392, district: "Kec. Tembalang", kelurahan: "Tembalang", address: "Kawasan Kampus & Permukiman, Kel. Tembalang, Kec. Tembalang" },
+    { label: "Pedurungan", lat: -6.9938, lng: 110.4615, district: "Kec. Pedurungan", kelurahan: "Tlogosari Kulon", address: "Tlogosari Kulon, Kec. Pedurungan" }
   ];
+
+  function getKelurahanList(district) {
+    if (!district || district === "all") return [];
+    return (DATA.SEMARANG_WILAYAH && DATA.SEMARANG_WILAYAH[district]) ? DATA.SEMARANG_WILAYAH[district] : [];
+  }
 
   let activeMaps = [];
   let state = loadState();
@@ -30,9 +35,8 @@
     mapShowHeat: false,
     mapLayersOpen: false,
     directoryMode: "table", // "table" | "gallery"
-    mapFilters: { q: "", category: "all", status: "all", urgency: "all" },
+    mapFilters: { q: "", category: "all", status: "all", urgency: "all", district: "all", kelurahan: "all" },
     serviceFilters: { q: "", type: "all" },
-    discussionTab: "topik",
     discussionDistrict: "all",
     akunTab: "default",
     petugasSelectedId: null,

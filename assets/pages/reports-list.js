@@ -1,9 +1,10 @@
 "use strict";
   function renderReportsDirectoryView(main) {
     const filtered = getFilteredReports();
+    const kels = getKelurahanList(ui.mapFilters.district);
 
     const shortCatLabel = (catId) => {
-      const map = { jalan: "Jalan", drainase: "Drainase", pju: "PJU", lingkungan: "Lingkungan", fasum: "Fasum" };
+      const map = { jalan: "Jalan", drainase: "Drainase", lampu: "Lampu", pju: "Lampu", lingkungan: "Sampah", fasilitas: "Fasum", fasum: "Fasum" };
       return map[catId] || "Umum";
     };
 
@@ -44,24 +45,32 @@
           </div>
         </div>
 
-        <div class="panel panel-pad" style="padding:var(--s-3) var(--s-4); margin-bottom:var(--s-4); display:flex; flex-wrap:wrap; gap:var(--s-2); align-items:center;">
-          <label for="dir-search" style="position:absolute; width:1px; height:1px; overflow:hidden;">Cari laporan</label>
-          <input type="search" class="input" id="dir-search" style="max-width:250px;" placeholder="Cari jalan, kecamatan, CVR..." value="${esc(ui.mapFilters.q)}" />
-          <select class="select" id="dir-cat" style="width:auto;" aria-label="Filter kategori">
+        <div class="panel panel-pad dir-filter-panel">
+          <label for="dir-search" class="sr-only">Cari laporan</label>
+          <input type="search" class="input" id="dir-search" placeholder="Cari jalan, kelurahan, CVR..." value="${esc(ui.mapFilters.q)}" />
+          <select class="select" id="dir-district" aria-label="Filter kecamatan">
+            <option value="all">Semua 16 Kecamatan</option>
+            ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}" ${ui.mapFilters.district === d ? "selected" : ""}>${esc(d)}</option>`).join("")}
+          </select>
+          <select class="select" id="dir-kelurahan" aria-label="Filter kelurahan" ${kels.length === 0 ? "disabled" : ""}>
+            <option value="all">${kels.length === 0 ? "Pilih Kecamatan dulu" : `Semua Kelurahan (${kels.length})`}</option>
+            ${kels.map((k) => `<option value="${esc(k)}" ${ui.mapFilters.kelurahan === k ? "selected" : ""}>Kel. ${esc(k)}</option>`).join("")}
+          </select>
+          <select class="select" id="dir-cat" aria-label="Filter kategori">
             <option value="all">Semua Kategori</option>
             ${DATA.CATEGORIES.map((c) => `<option value="${esc(c.id)}" ${ui.mapFilters.category === c.id ? "selected" : ""}>${esc(c.label)}</option>`).join("")}
           </select>
-          <select class="select" id="dir-status" style="width:auto;" aria-label="Filter status">
+          <select class="select" id="dir-status" aria-label="Filter status">
             <option value="all">Semua Status</option>
             ${Object.keys(DATA.STATUS_META).map((k) => `<option value="${k}" ${ui.mapFilters.status === k ? "selected" : ""}>${esc(DATA.STATUS_META[k].label)}</option>`).join("")}
           </select>
-          <select class="select" id="dir-urg" style="width:auto;" aria-label="Filter urgensi">
+          <select class="select" id="dir-urg" aria-label="Filter urgensi">
             <option value="all">Semua Urgensi</option>
             <option value="kritis" ${ui.mapFilters.urgency === "kritis" ? "selected" : ""}>Kritis</option>
             <option value="tinggi" ${ui.mapFilters.urgency === "tinggi" ? "selected" : ""}>Tinggi</option>
             <option value="normal" ${ui.mapFilters.urgency === "normal" ? "selected" : ""}>Normal</option>
           </select>
-          <span class="tag-subtle tabular" style="margin-left:auto;">Menampilkan ${filtered.length} dari ${state.reports.length} laporan</span>
+          <span class="tag-subtle tabular dir-filter-count">Menampilkan ${filtered.length} dari ${state.reports.length} laporan</span>
         </div>
 
         ${
@@ -169,11 +178,20 @@
       });
     });
     document.getElementById("dir-search").addEventListener("input", (e) => { ui.mapFilters.q = e.target.value; renderRoute(); });
+    document.getElementById("dir-district").addEventListener("change", (e) => {
+      ui.mapFilters.district = e.target.value;
+      ui.mapFilters.kelurahan = "all";
+      renderRoute();
+    });
+    document.getElementById("dir-kelurahan").addEventListener("change", (e) => {
+      ui.mapFilters.kelurahan = e.target.value;
+      renderRoute();
+    });
     document.getElementById("dir-cat").addEventListener("change", (e) => { ui.mapFilters.category = e.target.value; renderRoute(); });
     document.getElementById("dir-status").addEventListener("change", (e) => { ui.mapFilters.status = e.target.value; renderRoute(); });
     document.getElementById("dir-urg").addEventListener("change", (e) => { ui.mapFilters.urgency = e.target.value; renderRoute(); });
     const rst = document.getElementById("dir-reset");
-    if (rst) rst.addEventListener("click", () => { ui.mapFilters = { q: "", category: "all", status: "all", urgency: "all" }; renderRoute(); });
+    if (rst) rst.addEventListener("click", () => { ui.mapFilters = { q: "", category: "all", status: "all", urgency: "all", district: "all", kelurahan: "all" }; renderRoute(); });
   }
 
   /* ========================================================================

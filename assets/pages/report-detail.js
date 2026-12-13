@@ -17,7 +17,6 @@
     const u = getUser();
     const isFollowed = state.followedIds.includes(r.id);
     const relatedTopic = state.discussions.find((d) => d.linkedReportId === r.id && !d.hiddenByModerator);
-    const relatedEvent = (state.events || []).find((ev) => ev.linkedReportId === r.id);
     const mergedChildren = state.reports.filter((x) => x.mergedInto === r.id && x.status === "digabung");
     const closeCheck = canCloseReport(r, u);
     const timelineFilter = ui.detailTimelineFilter || "all";
@@ -161,9 +160,9 @@
               </div>
             </section>
 
-            <!-- Related Records (Duplicates, Forum, Work Event) -->
-            ${(mergedChildren.length || relatedTopic || relatedEvent) ? `
-              <section class="panel" aria-label="Laporan dan agenda terkait">
+            <!-- Related Records (Duplicates & Forum) -->
+            ${(mergedChildren.length || relatedTopic) ? `
+              <section class="panel" aria-label="Laporan dan diskusi terkait">
                 <div class="panel-head"><h2 class="panel-title">Tautan Terkait</h2></div>
                 <div class="ledger ledger-inside">
                   ${mergedChildren.map((ch) => `
@@ -179,14 +178,6 @@
                       <div class="ledger-main">
                         <div class="ledger-top"><span class="badge badge-diverifikasi">Forum Warga</span><span class="tag-subtle tabular">${relatedTopic.comments.length} tanggapan</span></div>
                         <div class="ledger-title" style="font-size:var(--text-sm);">${esc(relatedTopic.title)}</div>
-                      </div>
-                    </a>
-                  ` : ""}
-                  ${relatedEvent ? `
-                    <a href="#komunitas" class="ledger-row">
-                      <div class="ledger-main">
-                        <div class="ledger-top"><span class="badge badge-tuntas">Kerja Bakti</span><span class="tag-subtle tabular">${esc(relatedEvent.day)} ${esc(relatedEvent.month)}</span></div>
-                        <div class="ledger-title" style="font-size:var(--text-sm);">${esc(relatedEvent.title)}</div>
                       </div>
                     </a>
                   ` : ""}
@@ -228,7 +219,7 @@
             <section class="panel">
               <div class="panel-head">
                 <h2 class="panel-title">Lokasi Laporan</h2>
-                <span class="tag-subtle">${esc(r.district)}</span>
+                <span class="tag-subtle">${r.kelurahan ? `Kel. ${esc(r.kelurahan)}, ` : ""}${esc(r.district)}</span>
               </div>
               <div style="height:200px; border-bottom:1px solid var(--border);">
                 <div id="detail-map"></div>

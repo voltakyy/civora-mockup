@@ -8425,3 +8425,620 @@ html, body, .portal-shell, .app-main, .container {
   flex-shrink: 0;
   display: inline-block;
 }
+
+/* ==========================================================================
+   Centered Layanan Harian Hero + Official Portal Links
+   ========================================================================== */
+.svc-intro.is-centered {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 16px;
+  overflow: hidden;
+  margin-bottom: 24px;
+}
+.svc-intro.is-centered .svc-intro-copy {
+  align-items: center;
+  text-align: center;
+  max-width: 680px;
+  margin: 0 auto;
+  padding: 28px 20px 22px;
+  gap: 10px;
+}
+.svc-intro-eyebrow {
+  display: inline-flex;
+  align-items: center;
+  padding: 4px 12px;
+  border-radius: 999px;
+  background: #EFF6FF;
+  color: #12355B;
+  font-size: 12px;
+  font-weight: 700;
+}
+.svc-intro.is-centered h1 {
+  margin: 0;
+  text-align: center;
+}
+.svc-intro.is-centered p {
+  margin: 0;
+  text-align: center;
+  color: #4B5563;
+  max-width: 58ch;
+}
+.svc-intro-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  margin-top: 8px;
+}
+.svc-search-input {
+  max-width: 300px;
+  width: 100%;
+}
+.svc-intro.is-centered .svc-intro-art {
+  width: 100%;
+  max-height: 220px;
+  aspect-ratio: 21 / 7;
+  border-top: 1px solid #E5E7EB;
+  border-left: 0;
+}
+.svc-foot-wrap {
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.svc-btn-pair {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: center;
+}
+.svc-official-box {
+  margin-top: 14px;
+  padding: 12px 14px;
+  background: #F4F8FC;
+  border: 1px solid #D5E2F0;
+  border-radius: 10px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+/* ==========================================================================
+   Cascading Wilayah Filter Bars (16 Kecamatan & 177 Kelurahan)
+   ========================================================================== */
+.wilayah-pair-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+@media (min-width: 560px) {
+  .wilayah-pair-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.dash-wilayah-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  margin-bottom: 14px;
+}
+@media (min-width: 520px) {
+  .dash-wilayah-bar {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.dash-wilayah-field .select {
+  width: 100%;
+}
+.dir-filter-panel {
+  padding: 12px 14px;
+  margin-bottom: 16px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 8px;
+  align-items: center;
+}
+@media (min-width: 640px) {
+  .dir-filter-panel {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+  .dir-filter-count {
+    grid-column: 1 / -1;
+  }
+}
+@media (min-width: 1024px) {
+  .dir-filter-panel {
+    grid-template-columns: 1.4fr repeat(5, minmax(0, 1fr));
+  }
+  .dir-filter-count {
+    grid-column: 1 / -1;
+    text-align: right;
+  }
+}
+.forum-filter-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-bottom: 16px;
+}
+
+/* ==========================================================================
+   Multi-Step Civic Report Form (#lapor) — Clean Guided Form, Not a Receipt
+   ========================================================================== */
+.wiz-container {
+  max-width: 760px;
+}
+.wiz-header {
+  margin-bottom: 16px;
+}
+.wiz-header-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+.wiz-step-kicker {
+  font-size: 12px;
+  font-weight: 700;
+  color: #12355B;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+.wiz-header h1 {
+  margin: 0 0 4px;
+  font-size: clamp(1.375rem, 2.5vw, 1.75rem);
+}
+.wiz-header p {
+  margin: 0;
+  color: #4B5563;
+  font-size: 14px;
+}
+.wiz-stepper {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 6px;
+  margin-bottom: 16px;
+}
+.wiz-step-item {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  min-height: 44px;
+  color: #6B7280;
+  transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.wiz-step-item:disabled {
+  cursor: default;
+  opacity: 0.7;
+}
+.wiz-step-item.is-current {
+  border-color: #12355B;
+  background: #F4F8FC;
+  color: #111827;
+}
+.wiz-step-item.is-done {
+  border-color: #A7F3D0;
+  background: #ECFDF5;
+  color: #065F46;
+}
+.wiz-step-num {
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: #F3F4F6;
+  color: #4B5563;
+  font-size: 12px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wiz-step-item.is-current .wiz-step-num {
+  background: #12355B;
+  color: #FFFFFF;
+}
+.wiz-step-item.is-done .wiz-step-num {
+  background: #0F766E;
+  color: #FFFFFF;
+}
+.wiz-step-lbl {
+  font-size: 12.5px;
+  font-weight: 600;
+  line-height: 1.2;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+@media (max-width: 639px) {
+  .wiz-step-item {
+    flex-direction: column;
+    justify-content: center;
+    text-align: center;
+    padding: 8px 4px;
+    gap: 4px;
+  }
+  .wiz-step-lbl {
+    font-size: 11px;
+  }
+}
+.wiz-emergency-note {
+  background: #FEF2F2;
+  border: 1px solid #FECACA;
+  border-radius: 10px;
+  padding: 10px 14px;
+  font-size: 12.5px;
+  color: #991B1B;
+  margin-bottom: 14px;
+}
+.wiz-card {
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+  overflow: hidden;
+}
+.wiz-section {
+  padding: 20px;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.wiz-cat-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 10px;
+}
+@media (min-width: 520px) {
+  .wiz-cat-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+.wiz-cat-card {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px 14px;
+  background: #FFFFFF;
+  border: 1.5px solid #E5E7EB;
+  border-radius: 10px;
+  text-align: left;
+  cursor: pointer;
+  min-height: 56px;
+  transition: border-color var(--dur-1) var(--ease-out), background var(--dur-1) var(--ease-out);
+}
+.wiz-cat-card:hover {
+  border-color: #9CA3AF;
+  background: #F9FAFB;
+}
+.wiz-cat-card.is-active {
+  border-color: #12355B;
+  background: #F4F8FC;
+}
+.wiz-cat-ico {
+  width: 38px;
+  height: 38px;
+  border-radius: 10px;
+  background: #F3F4F6;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.wiz-cat-card.is-active .wiz-cat-ico {
+  background: #FFFFFF;
+}
+.wiz-cat-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.wiz-cat-copy strong {
+  font-size: 14px;
+  color: #111827;
+}
+.wiz-cat-copy small {
+  font-size: 12px;
+  color: #6B7280;
+}
+.wiz-map-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.wiz-map-frame {
+  height: 250px;
+  border: 1px solid #D1D5DB;
+  border-radius: 10px;
+  overflow: hidden;
+}
+.wiz-dropzone {
+  border: 1.5px dashed #CBD5E1;
+  border-radius: 12px;
+  background: #F9FAFB;
+  padding: 20px 16px;
+  transition: border-color var(--dur-1) var(--ease-out);
+}
+.wiz-dropzone.has-photo {
+  border-style: solid;
+  border-color: #A7F3D0;
+  background: #F0FDF4;
+  padding: 14px;
+}
+.wiz-dropzone-empty {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: 6px;
+  color: #374151;
+}
+.wiz-dropzone-empty strong {
+  font-size: 14px;
+  color: #111827;
+}
+.wiz-dropzone-empty p {
+  margin: 0;
+  font-size: 12.5px;
+  color: #6B7280;
+  max-width: 40ch;
+}
+.wiz-photo-preview {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 14px;
+  align-items: center;
+}
+.wiz-photo-preview img {
+  width: 120px;
+  height: 90px;
+  object-fit: cover;
+  border-radius: 8px;
+  border: 1px solid #D1D5DB;
+  flex-shrink: 0;
+}
+.wiz-photo-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+.wiz-photo-meta strong {
+  font-size: 14px;
+  color: #065F46;
+}
+.wiz-photo-meta span {
+  font-size: 12.5px;
+  color: #374151;
+}
+.wiz-review-group {
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 14px 16px;
+  background: #FAFAFA;
+}
+.wiz-review-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 10px;
+  padding-bottom: 8px;
+  border-bottom: 1px solid #E5E7EB;
+}
+.wiz-review-head h3 {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+.wiz-review-dl {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.wiz-review-dl > div {
+  display: grid;
+  grid-template-columns: 120px minmax(0, 1fr);
+  gap: 8px;
+  font-size: 13.5px;
+}
+@media (max-width: 480px) {
+  .wiz-review-dl > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2px;
+  }
+}
+.wiz-review-dl dt {
+  color: #6B7280;
+  font-weight: 500;
+}
+.wiz-review-dl dd {
+  margin: 0;
+  color: #111827;
+  font-weight: 600;
+  overflow-wrap: anywhere;
+}
+.wiz-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 14px 20px;
+  background: #F9FAFB;
+  border-top: 1px solid #E5E7EB;
+}
+
+/* ==========================================================================
+   Forum Detail — Chat-First Effective 2-Column Room (#musyawarah/:id)
+   ========================================================================== */
+.msw-topic-compact {
+  margin-bottom: 14px;
+  overflow: hidden;
+}
+.msw-topic-compact-body {
+  padding: 16px 18px 14px;
+}
+.msw-topic-compact .msw-topic-title {
+  font-size: clamp(1.125rem, 2.2vw, 1.375rem);
+  margin: 0 0 6px;
+}
+.msw-topic-compact .msw-topic-body {
+  font-size: 14px;
+  margin: 0 0 10px;
+}
+.msw-topic-quick-bar {
+  padding: 10px 18px;
+  background: #F9FAFB;
+  border-top: 1px solid #E5E7EB;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+.msw-rules-inline {
+  font-size: 12.5px;
+  color: #4B5563;
+  flex: 1;
+  min-width: 220px;
+}
+.msw-rules-inline-sum {
+  cursor: pointer;
+  font-weight: 600;
+  color: #12355B;
+}
+.msw-room-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+  align-items: start;
+}
+@media (min-width: 1024px) {
+  .msw-room-grid {
+    grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr);
+  }
+  .msw-composer-sticky {
+    position: sticky;
+    top: 76px;
+  }
+  .msw-jump-compose {
+    display: none;
+  }
+}
+.msw-inline-filter {
+  width: auto;
+  min-width: 170px;
+  max-width: 100%;
+}
+
+/* ==========================================================================
+   Nested Threaded Replies with Curved Tree Connector Lines
+   ========================================================================== */
+.msw-thread-node {
+  display: flex;
+  flex-direction: column;
+}
+.msw-thread-children {
+  position: relative;
+  margin-left: 14px;
+  padding-left: 16px;
+  display: flex;
+  flex-direction: column;
+}
+@media (min-width: 640px) {
+  .msw-thread-children {
+    margin-left: 20px;
+    padding-left: 20px;
+  }
+}
+/* Cap extra indentation past depth 3 so 340px mobile stays crisp */
+.msw-thread-node.depth-3 > .msw-thread-children {
+  margin-left: 6px;
+  padding-left: 12px;
+}
+.msw-thread-branch {
+  position: relative;
+}
+/* Vertical line connecting siblings */
+.msw-thread-branch::before {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #D1D5DB;
+}
+/* Curved L-elbow connecting into this reply card */
+.msw-thread-branch::after {
+  content: "";
+  position: absolute;
+  left: -16px;
+  top: 0;
+  width: 16px;
+  height: 24px;
+  border-left: 2px solid #CBD5E1;
+  border-bottom: 2px solid #CBD5E1;
+  border-bottom-left-radius: 10px;
+  pointer-events: none;
+}
+/* Last sibling ends cleanly at the curved elbow */
+.msw-thread-branch:last-child::before {
+  height: 16px;
+  bottom: auto;
+}
+@media (min-width: 640px) {
+  .msw-thread-branch::before {
+    left: -20px;
+  }
+  .msw-thread-branch::after {
+    left: -20px;
+    width: 20px;
+  }
+}
+.msw-comment-card.is-reply {
+  margin-top: 8px;
+  margin-bottom: 4px;
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 10px;
+  padding: 12px 14px;
+}
+.msw-comment-card.is-reply.is-official {
+  background: #F0FDF9;
+  border-color: #99F6E4;
+}
+.msw-comment-card.is-reply-target {
+  outline: 2px solid #12355B;
+  outline-offset: -2px;
+  background: #F4F8FC;
+}
+.msw-reply-tag {
+  font-size: 11.5px;
+  color: #4B5563;
+  margin-bottom: 4px;
+}
+.msw-thread-toggle {
+  color: #12355B;
+  font-weight: 600;
+}

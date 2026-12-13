@@ -46,7 +46,7 @@
                 .map(
                   (row) => `
                   <tr>
-                    <td data-label="Kecamatan"><strong>${esc(row.district)}</strong></td>
+                    <td data-label="Kecamatan"><button type="button" class="prose-link" data-ana-dist="${esc(row.district)}" style="background:none; border:0; padding:0; font-weight:700;">${esc(row.district)}</button> <span class="tag-subtle tabular">(${getKelurahanList(row.district).length} kel.)</span></td>
                     <td data-label="Total" class="tabular">${row.total}</td>
                     <td data-label="Diproses" class="tabular">${row.active}</td>
                     <td data-label="Kritis" class="tabular">${row.kritis > 0 ? `<span class="escalate-flag">${row.kritis} titik</span>` : "0"}</td>
@@ -103,15 +103,21 @@
       </div>
     `;
 
+    main.querySelectorAll("[data-ana-dist]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        ui.mapFilters = { q: "", category: "all", status: "all", urgency: "all", district: btn.getAttribute("data-ana-dist"), kelurahan: "all" };
+        window.location.hash = "#peta";
+      });
+    });
     main.querySelectorAll("[data-ana-status]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        ui.mapFilters = { q: "", category: "all", status: btn.getAttribute("data-ana-status"), urgency: "all" };
+        ui.mapFilters = { q: "", category: "all", status: btn.getAttribute("data-ana-status"), urgency: "all", district: "all", kelurahan: "all" };
         window.location.hash = "#peta";
       });
     });
     main.querySelectorAll("[data-ana-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        ui.mapFilters = { q: "", category: btn.getAttribute("data-ana-cat"), status: "all", urgency: "all" };
+        ui.mapFilters = { q: "", category: btn.getAttribute("data-ana-cat"), status: "all", urgency: "all", district: "all", kelurahan: "all" };
         window.location.hash = "#peta";
       });
     });

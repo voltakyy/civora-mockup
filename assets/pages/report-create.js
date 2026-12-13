@@ -1,4 +1,17 @@
 "use strict";
+/* ==========================================================================
+   CIVORA — Multi-Step Civic Report Form (#lapor)
+   4-Step Guided Form:
+     1. Kategori & Urgensi
+     2. Wilayah (16 Kecamatan & 177 Kelurahan) & Pin Peta
+     3. Bukti Foto & Uraian Kondisi
+     4. Tinjau & Kirim Laporan
+   ========================================================================== */
+
+  const reportWizardUi = {
+    step: 1
+  };
+
   function renderCreateReportView(main) {
     const activeUser = getUser();
     const canReport = activeUser.role === "guest"
@@ -19,168 +32,48 @@
       `;
       return;
     }
+
     let rawSaved = null;
     try { rawSaved = JSON.parse(localStorage.getItem(DRAFT_KEY) || "null"); } catch (_) {}
-    const saved = rawSaved || {
-      lat: -6.9906,
-      lng: 110.4231,
-      district: "Kec. Semarang Tengah",
-      address: "Kawasan Simpang Lima, Kec. Semarang Tengah",
-      category: "jalan",
-      urgency: "normal",
-      title: "",
-      description: "",
-      photoDataUrl: ""
+    const defaultDistrict = (rawSaved && DATA.SEMARANG_WILAYAH[rawSaved.district]) ? rawSaved.district : "Kec. Semarang Tengah";
+    const defaultKels = getKelurahanList(defaultDistrict);
+    const defaultKelurahan = (rawSaved && defaultKels.includes(rawSaved.kelurahan)) ? rawSaved.kelurahan : (defaultKels[0] || "");
+
+    const draftState = {
+      lat: (rawSaved && Number.isFinite(rawSaved.lat)) ? rawSaved.lat : -6.9904,
+      lng: (rawSaved && Number.isFinite(rawSaved.lng)) ? rawSaved.lng : 110.4229,
+      district: defaultDistrict,
+      kelurahan: defaultKelurahan,
+      address: (rawSaved && rawSaved.address) ? rawSaved.address : "",
+      category: (rawSaved && rawSaved.category) ? rawSaved.category : "jalan",
+      urgency: (rawSaved && rawSaved.urgency) ? rawSaved.urgency : "normal",
+      title: (rawSaved && rawSaved.title) ? rawSaved.title : "",
+      description: (rawSaved && rawSaved.description) ? rawSaved.description : "",
+      photoDataUrl: (rawSaved && rawSaved.photoDataUrl) ? rawSaved.photoDataUrl : ""
     };
 
-    main.innerHTML = `
-      <div class="container">
-        <div class="page-head">
-          <div>
-            <h1>Buat Laporan Baru</h1>
-            <p>Geser pin lokasi pada peta, pilih kategori isu, lampirkan foto, dan tulis keterangan singkat. Sistem otomatis mengarahkan ke dinas terkait.</p>
-          </div>
-          <span class="dossier-code" id="draft-indicator">Draf otomatis aktif</span>
-        </div>
+    const STEPS = [
+      { n: 1, label: "Masalah", title: "Pilih Jenis Masalah & Urgensi" },
+      { n: 2, label: "Wilayah & Peta", title: "Tentukan Kecamatan, Kelurahan & Titik Lokasi" },
+      { n: 3, label: "Bukti & Detail", title: "Unggah Foto & Uraikan Kondisi Lapangan" },
+      { n: 4, label: "Tinjau & Kirim", title: "Periksa Kelengkapan Formulir Laporan" }
+    ];
 
-        <div class="banner banner-danger" style="margin-bottom:18px;" role="alert">
-          <div>
-            <strong>Keadaan darurat jiwa (kebakaran, kecelakaan berat, medis)?</strong>
-            Jangan menunggu antrean peta. Hubungi langsung <strong>${esc(DATA.EMERGENCY_NUMBER)}</strong>.
-          </div>
-        </div>
+    let pickerMap = null;
+    let pickerMarker = null;
 
-        <form id="create-report-form" class="grid-12" novalidate>
-          <div class="col-7" style="display:flex; flex-direction:column; gap:18px;">
-            <section class="panel">
-              <div class="panel-head">
-                <h2 class="panel-title">1. Titik Lokasi &amp; Pemeriksaan Duplikat</h2>
-                <button type="button" class="btn btn-outline btn-sm" id="btn-browser-gps">Gunakan Lokasi Saya</button>
-              </div>
-                <div class="landmark-grid">
-                  ${LANDMARKS.map((lm, idx) => `<button type="button" class="btn btn-outline btn-sm" data-lm-idx="${idx}">${esc(lm.label)}</button>`).join("")}
-                </div>
-              <div style="height:270px; border-bottom:1px solid var(--border);">
-                <div id="picker-map"></div>
-              </div>
-              <div style="padding:var(--s-4); display:flex; flex-direction:column; gap:12px;">
-                <p class="field-hint">Pin kecil pada peta menunjukkan laporan aktif warga lain. Geser pin utama atau ketuk peta untuk menandai titik tepat masalah.</p>
-                <div id="dup-warning-box"></div>
-                <div class="field">
-                  <label class="field-label" for="rep-district">Kecamatan</label>
-                  <select class="select" id="rep-district">
-                    ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}" ${saved.district === d ? "selected" : ""}>${esc(d)}</option>`).join("")}
-                  </select>
-                </div>
-                <div class="field">
-                  <label class="field-label" for="rep-address">Patokan Lokasi / Nama Jalan (Wajib)</label>
-                  <input class="input" id="rep-address" required value="${esc(saved.address)}" placeholder="Contoh: Depan Halte Jl. Pandanaran KM 2" />
-                  <span class="field-error" id="err-address" hidden></span>
-                </div>
-              </div>
-            </section>
-
-            <section class="panel">
-              <div class="panel-head"><h2 class="panel-title">2. Kategori &amp; Tingkat Urgensi</h2></div>
-              <div class="panel-pad" style="display:flex; flex-direction:column; gap:14px;">
-                <div class="field">
-                  <span class="field-label" id="cat-group-lbl">Pilih Kategori Masalah</span>
-                  <div class="chip-group" role="group" aria-labelledby="cat-group-lbl" id="cat-chips">
-                    ${DATA.CATEGORIES.map(
-                      (c) => `<button type="button" class="chip-btn ${saved.category === c.id ? "is-active" : ""}" data-cat="${esc(c.id)}" aria-pressed="${saved.category === c.id}">
-                        <span class="cat-dot" style="background:${c.color}; display:inline-block; margin-right:6px;"></span>${esc(c.label)}
-                      </button>`
-                    ).join("")}
-                  </div>
-                </div>
-                <div class="field">
-                  <label class="field-label" for="rep-urgency">Tingkat Urgensi Lapangan</label>
-                  <select class="select" id="rep-urgency">
-                    <option value="normal" ${saved.urgency === "normal" ? "selected" : ""}>Normal (keluhan rutin fasilitas atau kebersihan)</option>
-                    <option value="tinggi" ${saved.urgency === "tinggi" ? "selected" : ""}>Tinggi (mengganggu kelancaran akses harian warga)</option>
-                    <option value="kritis" ${saved.urgency === "kritis" ? "selected" : ""}>Kritis (membahayakan keselamatan langsung, pin berkedip di peta)</option>
-                  </select>
-                </div>
-              </div>
-            </section>
-          </div>
-
-          <div class="col-5 sticky-col">
-            <section class="panel">
-              <div class="panel-head"><h2 class="panel-title">3. Bukti Foto &amp; Keterangan</h2></div>
-              <div class="panel-pad" style="display:flex; flex-direction:column; gap:14px;">
-                <div class="field">
-                  <label class="field-label" for="rep-photo">Foto Kondisi Lapangan</label>
-                  <input class="input" id="rep-photo" type="file" accept="image/*" />
-                  <div style="display:flex; gap:8px; align-items:center; flex-wrap:wrap; margin-top:4px;">
-                    <button type="button" class="btn btn-outline btn-sm" id="btn-sample-photo">Gunakan Foto Contoh</button>
-                    <span class="field-hint" id="rep-photo-status">${saved.photoDataUrl ? "Foto siap dikirim (EXIF dihapus)." : "Belum ada foto dipilih."}</span>
-                  </div>
-                  <p class="field-hint" style="margin-top:4px;">Metadata GPS dan kamera dihapus otomatis sebelum unggah. Hindari memotret wajah warga atau pelat nomor dari dekat.</p>
-                </div>
-
-                <div class="field">
-                  <label class="field-label" for="rep-title">Judul Singkat (Opsional)</label>
-                  <input class="input" id="rep-title" maxlength="90" value="${esc(saved.title)}" placeholder="Kosongkan bila ingin dibuat otomatis dari kategori" />
-                </div>
-
-                <div class="field">
-                  <label class="field-label" for="rep-desc">Deskripsi Kondisi (Wajib, maks. 280 karakter)</label>
-                  <textarea class="textarea" id="rep-desc" maxlength="280" required placeholder="Jelaskan kondisi dan ukuran masalah agar petugas membawa peralatan yang tepat.">${esc(saved.description)}</textarea>
-                  <div style="display:flex; justify-content:space-between; gap:8px;">
-                    <span class="field-error" id="err-desc" hidden></span>
-                    <span class="field-hint tabular" style="margin-left:auto;" id="desc-count">${(saved.description || "").length}/280</span>
-                  </div>
-                </div>
-
-                <div class="report-summary-box" id="report-summary-box" aria-live="polite">
-                  <div class="report-summary-title">Ringkasan Sebelum Dikirim</div>
-                  <div class="report-summary-row"><span>Kategori</span><strong id="sum-cat">${esc(getCategoryLabel(saved.category))}</strong></div>
-                  <div class="report-summary-row"><span>Wilayah</span><strong id="sum-dist">${esc(saved.district)}</strong></div>
-                  <div class="report-summary-row"><span>Urgensi</span><strong id="sum-urg">${saved.urgency === "kritis" ? "Kritis" : saved.urgency === "tinggi" ? "Tinggi" : "Normal"}</strong></div>
-                  <div class="report-summary-row"><span>Bukti Foto</span><strong id="sum-photo">${saved.photoDataUrl ? "Siap (EXIF dihapus)" : "Belum dilampirkan"}</strong></div>
-                </div>
-
-                <label class="acct-check-consent" for="rep-consent">
-                  <input type="checkbox" id="rep-consent" />
-                  <span>Saya menyatakan laporan ini benar sesuai kondisi lapangan dan dapat dipertanggungjawabkan.</span>
-                </label>
-                <span class="field-error" id="err-consent" hidden></span>
-
-                <div style="display:flex; flex-direction:column; gap:var(--s-2); padding-top:var(--s-1);">
-                  <button type="submit" class="btn btn-action btn-block">Kirim Laporan Resmi</button>
-                  <button type="button" class="btn btn-outline btn-block" id="btn-save-draft">Simpan ke Draf Offline</button>
-                </div>
-              </div>
-            </section>
-          </div>
-        </form>
-      </div>
-    `;
-
-    let draftState = { ...saved };
-    let marker = null;
-
-    function syncDraft() {
-      draftState.district = document.getElementById("rep-district").value;
-      draftState.address = document.getElementById("rep-address").value;
-      draftState.urgency = document.getElementById("rep-urgency").value;
-      draftState.title = document.getElementById("rep-title").value;
-      draftState.description = document.getElementById("rep-desc").value;
-      saveDraft(draftState);
-      if (marker) {
-        marker.setIcon(createPinIcon({ category: draftState.category, status: "diterima", urgency: draftState.urgency }));
+    function destroyPickerMap() {
+      if (pickerMap) {
+        try { pickerMap.remove(); } catch (_) {}
+        pickerMap = null;
+        pickerMarker = null;
       }
-      const ind = document.getElementById("draft-indicator");
-      if (ind) ind.textContent = `Tersimpan ${nowLabel().slice(11)}`;
-      const sumCat = document.getElementById("sum-cat");
-      const sumDist = document.getElementById("sum-dist");
-      const sumUrg = document.getElementById("sum-urg");
-      const sumPhoto = document.getElementById("sum-photo");
-      if (sumCat) sumCat.textContent = getCategoryLabel(draftState.category);
-      if (sumDist) sumDist.textContent = draftState.district;
-      if (sumUrg) sumUrg.textContent = draftState.urgency === "kritis" ? "Kritis" : draftState.urgency === "tinggi" ? "Tinggi" : "Normal";
-      if (sumPhoto) sumPhoto.textContent = draftState.photoDataUrl ? "Siap (EXIF dihapus)" : "Belum dilampirkan";
+    }
+
+    function persistDraft() {
+      saveDraft(draftState);
+      const ind = document.getElementById("wiz-draft-status");
+      if (ind) ind.textContent = `Draf tersimpan ${nowLabel().slice(11)}`;
     }
 
     function checkNearbyDuplicates() {
@@ -202,222 +95,548 @@
       box.innerHTML = `
         <div class="banner banner-warning">
           <div>
-            <strong>Ditemukan laporan aktif berjarak ~${distM} m (${esc(first.id)}):</strong>
-            "${esc(first.title)}" (${esc(DATA.STATUS_META[first.status].label)}). Ikut pantau laporan tersebut bila merujuk titik yang sama.
+            <strong>Laporan aktif berjarak ~${distM} m (${esc(first.id)}):</strong>
+            "${esc(first.title)}" (${esc(DATA.STATUS_META[first.status].label)}). Ikut pantau bila merujuk titik yang sama.
           </div>
-          <a href="#laporan/${esc(first.id)}" class="btn btn-outline btn-sm">Ikut Pantau ${esc(first.id)}</a>
+          <a href="#laporan/${esc(first.id)}" class="btn btn-outline btn-sm">Ikut Pantau</a>
         </div>
       `;
     }
 
-    const map = createLeafletMap("picker-map", [draftState.lat, draftState.lng], 15, "standard");
-    if (map) {
-      // FixMyStreet UX research: render existing active reports as subtle reference pins on the picker map
-      state.reports
-        .filter((r) => r.status !== "ditolak" && r.status !== "digabung")
-        .forEach((r) => {
-          window.L.marker([r.lat, r.lng], { icon: createPinIcon(r, true) })
-            .addTo(map)
-            .bindPopup(
-              `<div style="max-width:200px; font-family:var(--font-sans);">
-                <div style="font-size:11px; font-weight:700; color:#4E6072;">Laporan Aktif: ${esc(r.id)}</div>
-                <div style="font-size:12px; font-weight:700; margin:3px 0 6px;">${esc(r.title)}</div>
-                <a href="#laporan/${esc(r.id)}" style="font-size:11.5px; font-weight:700; color:#12355B; text-decoration:underline;">Ikut Pantau Laporan Ini</a>
-              </div>`
-            );
+    function renderStepBody(step) {
+      if (step === 1) {
+        return `
+          <div class="wiz-section">
+            <div class="field">
+              <span class="field-label" id="cat-group-lbl">Kategori Permasalahan Lapangan *</span>
+              <div class="wiz-cat-grid" role="radiogroup" aria-labelledby="cat-group-lbl">
+                ${DATA.CATEGORIES.map((c) => {
+                  const active = draftState.category === c.id;
+                  return `
+                    <button type="button" class="wiz-cat-card ${active ? "is-active" : ""}" data-cat="${esc(c.id)}" role="radio" aria-checked="${active}">
+                      <span class="wiz-cat-ico" style="color:${c.color};" aria-hidden="true">${getCategoryIcon(c.id, 20)}</span>
+                      <span class="wiz-cat-copy">
+                        <strong>${esc(c.label)}</strong>
+                        <small>${esc(c.defaultAgency)}</small>
+                      </span>
+                    </button>
+                  `;
+                }).join("")}
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="rep-urgency">Tingkat Urgensi Lapangan *</label>
+              <select class="select" id="rep-urgency">
+                <option value="normal" ${draftState.urgency === "normal" ? "selected" : ""}>Normal — keluhan rutin fasilitas atau kebersihan</option>
+                <option value="tinggi" ${draftState.urgency === "tinggi" ? "selected" : ""}>Tinggi — mengganggu kelancaran akses harian warga</option>
+                <option value="kritis" ${draftState.urgency === "kritis" ? "selected" : ""}>Kritis — membahayakan keselamatan langsung (pin merah berkedip)</option>
+              </select>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="rep-title">Judul Singkat Laporan (Opsional)</label>
+              <input class="input" id="rep-title" maxlength="90" value="${esc(draftState.title)}" placeholder="Contoh: Jalan berlubang cukup dalam depan SMPN 10" />
+              <span class="field-hint">Boleh dikosongkan — sistem akan membuat judul otomatis dari kategori dan lokasi Anda.</span>
+            </div>
+          </div>
+        `;
+      }
+
+      if (step === 2) {
+        const kels = getKelurahanList(draftState.district);
+        return `
+          <div class="wiz-section">
+            <div class="wilayah-pair-grid">
+              <div class="field">
+                <label class="field-label" for="rep-district">Kecamatan (16 Kecamatan Semarang) *</label>
+                <select class="select" id="rep-district" required>
+                  ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}" ${draftState.district === d ? "selected" : ""}>${esc(d)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="field">
+                <label class="field-label" for="rep-kelurahan">Kelurahan *</label>
+                <select class="select" id="rep-kelurahan" required>
+                  ${kels.map((k) => `<option value="${esc(k)}" ${draftState.kelurahan === k ? "selected" : ""}>Kel. ${esc(k)}</option>`).join("")}
+                </select>
+              </div>
+            </div>
+
+            <div class="field">
+              <label class="field-label" for="rep-address">Nama Jalan / Patokan Lokasi *</label>
+              <input class="input" id="rep-address" required value="${esc(draftState.address)}" placeholder="Contoh: Depan Halte Trans Semarang Jl. Pandanaran KM 2" />
+              <span class="field-error" id="err-address" hidden></span>
+            </div>
+
+            <div class="field">
+              <div class="wiz-map-head">
+                <span class="field-label" style="margin:0;">Titik Lokasi di Peta</span>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-browser-gps">Gunakan Lokasi GPS Saya</button>
+              </div>
+              <div class="wiz-map-frame">
+                <div id="picker-map"></div>
+              </div>
+              <span class="field-hint">Ketuk peta atau geser pin untuk menandai lokasi tepat masalah. Memilih kecamatan otomatis memindahkan peta ke wilayah tersebut.</span>
+            </div>
+
+            <div id="dup-warning-box"></div>
+          </div>
+        `;
+      }
+
+      if (step === 3) {
+        const hasPhoto = Boolean(draftState.photoDataUrl);
+        return `
+          <div class="wiz-section">
+            <div class="field">
+              <span class="field-label">Foto Kondisi Lapangan</span>
+              <input type="file" id="rep-photo" accept="image/*" class="sr-only" />
+              <div class="wiz-dropzone ${hasPhoto ? "has-photo" : ""}" id="wiz-dropzone">
+                ${
+                  hasPhoto
+                    ? `
+                      <div class="wiz-photo-preview">
+                        <img src="${esc(draftState.photoDataUrl)}" alt="Pratinjau foto kondisi lapangan" />
+                        <div class="wiz-photo-meta">
+                          <strong>Foto siap dilampirkan</strong>
+                          <span>Metadata GPS &amp; kamera (EXIF) dibersihkan otomatis.</span>
+                          <div style="display:flex; gap:8px; flex-wrap:wrap; margin-top:8px;">
+                            <label for="rep-photo" class="btn btn-outline btn-sm" style="cursor:pointer;">Ganti Foto</label>
+                            <button type="button" class="btn btn-ghost btn-sm" id="btn-remove-photo">Hapus Foto</button>
+                          </div>
+                        </div>
+                      </div>
+                    `
+                    : `
+                      <div class="wiz-dropzone-empty">
+                        <svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                          <path d="M23 19a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h4l2-3h6l2 3h4a2 2 0 0 1 2 2z"/>
+                          <circle cx="12" cy="13" r="4"/>
+                        </svg>
+                        <strong>Unggah foto kondisi lapangan</strong>
+                        <p>Format JPG/PNG. EXIF kamera &amp; GPS otomatis dihapus demi privasi.</p>
+                        <div style="display:flex; gap:8px; flex-wrap:wrap; justify-content:center; margin-top:4px;">
+                          <label for="rep-photo" class="btn btn-primary btn-sm" style="cursor:pointer;">Pilih Foto dari Perangkat</label>
+                          <button type="button" class="btn btn-outline btn-sm" id="btn-sample-photo">Pakai Foto Contoh</button>
+                        </div>
+                      </div>
+                    `
+                }
+              </div>
+              <span class="field-hint">Hindari memotret wajah warga atau pelat nomor kendaraan dari jarak dekat.</span>
+            </div>
+
+            <div class="field">
+              <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                <label class="field-label" for="rep-desc" style="margin:0;">Uraian Kondisi Lapangan *</label>
+                <span class="field-hint tabular" id="desc-count">${(draftState.description || "").length}/280</span>
+              </div>
+              <textarea class="textarea" id="rep-desc" rows="4" maxlength="280" required placeholder="Jelaskan kondisi, perkiraan ukuran kerusakan, dan dampaknya agar petugas membawa peralatan yang tepat.">${esc(draftState.description)}</textarea>
+              <span class="field-error" id="err-desc" hidden></span>
+            </div>
+          </div>
+        `;
+      }
+
+      // Step 4: Review & Submit (Clean Form Review — NOT a payment receipt!)
+      const catObj = getCategory(draftState.category);
+      const urgLabel = draftState.urgency === "kritis" ? "Kritis" : draftState.urgency === "tinggi" ? "Tinggi" : "Normal";
+      const computedTitle = draftState.title.trim() || `${catObj.label} di ${draftState.address.trim().slice(0, 48)}`;
+      return `
+        <div class="wiz-section">
+          <div class="wiz-review-group">
+            <div class="wiz-review-head">
+              <h3>1. Kategori &amp; Urgensi</h3>
+              <button type="button" class="prose-link" data-jump-step="1">Ubah</button>
+            </div>
+            <dl class="wiz-review-dl">
+              <div><dt>Kategori</dt><dd>${esc(catObj.label)} (${esc(catObj.defaultAgency)})</dd></div>
+              <div><dt>Urgensi</dt><dd>${esc(urgLabel)}</dd></div>
+              <div><dt>Judul</dt><dd>${esc(computedTitle)}</dd></div>
+            </dl>
+          </div>
+
+          <div class="wiz-review-group">
+            <div class="wiz-review-head">
+              <h3>2. Lokasi Wilayah</h3>
+              <button type="button" class="prose-link" data-jump-step="2">Ubah</button>
+            </div>
+            <dl class="wiz-review-dl">
+              <div><dt>Wilayah</dt><dd>Kel. ${esc(draftState.kelurahan)}, ${esc(draftState.district)}</dd></div>
+              <div><dt>Patokan / Alamat</dt><dd>${esc(draftState.address)}</dd></div>
+            </dl>
+          </div>
+
+          <div class="wiz-review-group">
+            <div class="wiz-review-head">
+              <h3>3. Bukti Foto &amp; Uraian</h3>
+              <button type="button" class="prose-link" data-jump-step="3">Ubah</button>
+            </div>
+            <dl class="wiz-review-dl">
+              <div><dt>Foto Bukti</dt><dd>${draftState.photoDataUrl ? "Terlampir (metadata EXIF dibersihkan)" : "Tidak dilampirkan (menggunakan foto ilustratif standar)"}</dd></div>
+              <div><dt>Uraian</dt><dd>${esc(draftState.description)}</dd></div>
+            </dl>
+          </div>
+
+          <label class="acct-check-consent" for="rep-consent">
+            <input type="checkbox" id="rep-consent" />
+            <span>Saya menyatakan laporan ini benar sesuai kondisi lapangan dan dapat dipertanggungjawabkan.</span>
+          </label>
+          <span class="field-error" id="err-consent" hidden></span>
+        </div>
+      `;
+    }
+
+    function renderWizard() {
+      destroyPickerMap();
+      const curStep = Math.min(4, Math.max(1, reportWizardUi.step || 1));
+      reportWizardUi.step = curStep;
+      const stepMeta = STEPS[curStep - 1];
+
+      main.innerHTML = `
+        <div class="container wiz-container">
+          <header class="wiz-header">
+            <div class="wiz-header-top">
+              <span class="wiz-step-kicker tabular">Langkah ${curStep} dari 4</span>
+              <span class="tag-subtle" id="wiz-draft-status">Draf otomatis aktif</span>
+            </div>
+            <h1>Buat Laporan Warga</h1>
+            <p>${esc(stepMeta.title)}</p>
+          </header>
+
+          <nav class="wiz-stepper" aria-label="Tahapan formulir laporan">
+            ${STEPS.map((st) => {
+              const stateCls = st.n < curStep ? "is-done" : st.n === curStep ? "is-current" : "";
+              return `
+                <button type="button" class="wiz-step-item ${stateCls}" data-step-nav="${st.n}" ${st.n > curStep ? "disabled" : ""} aria-current="${st.n === curStep ? "step" : "false"}">
+                  <span class="wiz-step-num tabular">${st.n < curStep ? "&#10003;" : st.n}</span>
+                  <span class="wiz-step-lbl">${esc(st.label)}</span>
+                </button>
+              `;
+            }).join("")}
+          </nav>
+
+          ${
+            curStep === 1
+              ? `<div class="wiz-emergency-note" role="alert">
+                   <strong>Darurat jiwa (kebakaran, medis, kecelakaan berat)?</strong> Hubungi langsung <strong>${esc(DATA.EMERGENCY_NUMBER)}</strong> tanpa menunggu antrean peta.
+                 </div>`
+              : ""
+          }
+
+          <form id="create-report-form" class="wiz-card" novalidate>
+            ${renderStepBody(curStep)}
+
+            <div class="wiz-footer">
+              <div class="wiz-footer-left">
+                ${
+                  curStep > 1
+                    ? `<button type="button" class="btn btn-outline" id="wiz-prev">&larr; Sebelumnya</button>`
+                    : `<button type="button" class="btn btn-ghost" id="btn-save-draft">Simpan Draf</button>`
+                }
+              </div>
+              <div class="wiz-footer-right">
+                ${
+                  curStep < 4
+                    ? `<button type="button" class="btn btn-primary" id="wiz-next">Lanjut ke ${esc(STEPS[curStep].label)} &rarr;</button>`
+                    : `<button type="submit" class="btn btn-action">Kirim Laporan Resmi</button>`
+                }
+              </div>
+            </div>
+          </form>
+        </div>
+      `;
+
+      // Bind step indicator jump (only backward to completed steps)
+      main.querySelectorAll("[data-step-nav]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const target = Number(btn.getAttribute("data-step-nav"));
+          if (target < curStep) {
+            reportWizardUi.step = target;
+            renderWizard();
+          }
+        });
+      });
+
+      main.querySelectorAll("[data-jump-step]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          reportWizardUi.step = Number(btn.getAttribute("data-jump-step"));
+          renderWizard();
+        });
+      });
+
+      const saveDraftBtn = document.getElementById("btn-save-draft");
+      if (saveDraftBtn) {
+        saveDraftBtn.addEventListener("click", () => {
+          persistDraft();
+          showToast("Draf laporan tersimpan di perangkat Anda.");
+        });
+      }
+
+      const prevBtn = document.getElementById("wiz-prev");
+      if (prevBtn) {
+        prevBtn.addEventListener("click", () => {
+          reportWizardUi.step = Math.max(1, curStep - 1);
+          renderWizard();
+        });
+      }
+
+      // Bind step-specific controls
+      if (curStep === 1) {
+        main.querySelectorAll("[data-cat]").forEach((btn) => {
+          btn.addEventListener("click", () => {
+            draftState.category = btn.getAttribute("data-cat");
+            main.querySelectorAll("[data-cat]").forEach((b) => {
+              const active = b === btn;
+              b.classList.toggle("is-active", active);
+              b.setAttribute("aria-checked", String(active));
+            });
+            persistDraft();
+          });
+        });
+        document.getElementById("rep-urgency").addEventListener("change", (e) => {
+          draftState.urgency = e.target.value;
+          persistDraft();
+        });
+        document.getElementById("rep-title").addEventListener("input", (e) => {
+          draftState.title = e.target.value;
+          persistDraft();
+        });
+      }
+
+      if (curStep === 2) {
+        const distSel = document.getElementById("rep-district");
+        const kelSel = document.getElementById("rep-kelurahan");
+        const addrInp = document.getElementById("rep-address");
+        const errAddr = document.getElementById("err-address");
+
+        pickerMap = createLeafletMap("picker-map", [draftState.lat, draftState.lng], 14, "standard");
+        if (pickerMap) {
+          state.reports
+            .filter((r) => r.status !== "ditolak" && r.status !== "digabung")
+            .forEach((r) => {
+              window.L.marker([r.lat, r.lng], { icon: createPinIcon(r, true) })
+                .addTo(pickerMap)
+                .bindPopup(`<div style="max-width:200px; font-family:var(--font-sans);"><strong>${esc(r.id)}</strong><br/>${esc(r.title)}</div>`);
+            });
+          pickerMarker = window.L.marker([draftState.lat, draftState.lng], {
+            draggable: true,
+            zIndexOffset: 500,
+            icon: createPinIcon({ category: draftState.category, status: "diterima", urgency: draftState.urgency || "normal" })
+          }).addTo(pickerMap);
+
+          const onMove = (latlng) => {
+            draftState.lat = latlng.lat;
+            draftState.lng = latlng.lng;
+            checkNearbyDuplicates();
+            persistDraft();
+          };
+          pickerMarker.on("dragend", () => onMove(pickerMarker.getLatLng()));
+          pickerMap.on("click", (e) => {
+            pickerMarker.setLatLng(e.latlng);
+            onMove(e.latlng);
+          });
+        }
+        checkNearbyDuplicates();
+
+        distSel.addEventListener("change", () => {
+          draftState.district = distSel.value;
+          const kels = getKelurahanList(draftState.district);
+          draftState.kelurahan = kels[0] || "";
+          kelSel.innerHTML = kels.map((k) => `<option value="${esc(k)}">Kel. ${esc(k)}</option>`).join("");
+          const center = DATA.DISTRICT_CENTERS && DATA.DISTRICT_CENTERS[draftState.district];
+          if (center) {
+            draftState.lat = center[0];
+            draftState.lng = center[1];
+            if (pickerMap && pickerMarker) {
+              pickerMarker.setLatLng(center);
+              pickerMap.setView(center, 14);
+            }
+            checkNearbyDuplicates();
+          }
+          persistDraft();
         });
 
-      marker = window.L.marker([draftState.lat, draftState.lng], {
-        draggable: true,
-        zIndexOffset: 500,
-        icon: createPinIcon({ category: draftState.category, status: "diterima", urgency: draftState.urgency || "normal" })
-      }).addTo(map);
+        kelSel.addEventListener("change", () => {
+          draftState.kelurahan = kelSel.value;
+          persistDraft();
+        });
 
-      const onMove = (latlng) => {
-        draftState.lat = latlng.lat;
-        draftState.lng = latlng.lng;
-        checkNearbyDuplicates();
-        syncDraft();
-      };
-      marker.on("dragend", () => onMove(marker.getLatLng()));
-      map.on("click", (e) => {
-        marker.setLatLng(e.latlng);
-        onMove(e.latlng);
+        addrInp.addEventListener("input", () => {
+          draftState.address = addrInp.value;
+          setFieldError(addrInp, errAddr, "");
+          persistDraft();
+        });
+
+        document.getElementById("btn-browser-gps").addEventListener("click", () => {
+          const applyLoc = (lat, lng, msg) => {
+            draftState.lat = lat;
+            draftState.lng = lng;
+            if (pickerMap && pickerMarker) {
+              pickerMarker.setLatLng([lat, lng]);
+              pickerMap.setView([lat, lng], 16);
+            }
+            checkNearbyDuplicates();
+            persistDraft();
+            showToast(msg);
+          };
+          if (navigator.geolocation) {
+            navigator.geolocation.getCurrentPosition(
+              (pos) => applyLoc(pos.coords.latitude, pos.coords.longitude, "Titik peta dipusatkan ke lokasi perangkat Anda."),
+              () => applyLoc(-6.9904, 110.4229, "Akses GPS belum diizinkan; dipusatkan ke Simpang Lima.")
+            );
+          } else {
+            applyLoc(-6.9904, 110.4229, "Dipusatkan ke titik referensi Simpang Lima.");
+          }
+        });
+      }
+
+      if (curStep === 3) {
+        const photoInp = document.getElementById("rep-photo");
+        const sampleBtn = document.getElementById("btn-sample-photo");
+        const removeBtn = document.getElementById("btn-remove-photo");
+        const descEl = document.getElementById("rep-desc");
+        const errDesc = document.getElementById("err-desc");
+        const countEl = document.getElementById("desc-count");
+
+        if (photoInp) {
+          photoInp.addEventListener("change", async (e) => {
+            const file = e.target.files && e.target.files[0];
+            if (!file) return;
+            try {
+              draftState.photoDataUrl = await stripExifAndCompress(file);
+              persistDraft();
+              showToast("Foto dikompresi & metadata EXIF dihapus.", "success");
+              renderWizard();
+            } catch (err) {
+              showToast(err.message);
+            }
+          });
+        }
+        if (sampleBtn) {
+          sampleBtn.addEventListener("click", () => {
+            draftState.photoDataUrl = "assets/img/report-pju.jpg";
+            persistDraft();
+            renderWizard();
+          });
+        }
+        if (removeBtn) {
+          removeBtn.addEventListener("click", () => {
+            draftState.photoDataUrl = "";
+            persistDraft();
+            renderWizard();
+          });
+        }
+        descEl.addEventListener("input", () => {
+          draftState.description = descEl.value;
+          if (countEl) countEl.textContent = `${descEl.value.length}/280`;
+          setFieldError(descEl, errDesc, "");
+          persistDraft();
+        });
+      }
+
+      const nextBtn = document.getElementById("wiz-next");
+      if (nextBtn) {
+        nextBtn.addEventListener("click", () => {
+          if (curStep === 2) {
+            const addrInp = document.getElementById("rep-address");
+            const errAddr = document.getElementById("err-address");
+            if (!draftState.address.trim() || draftState.address.trim().length < 5) {
+              setFieldError(addrInp, errAddr, "Tuliskan nama jalan atau patokan lokasi minimal 5 karakter.");
+              addrInp.focus();
+              return;
+            }
+          }
+          if (curStep === 3) {
+            const descEl = document.getElementById("rep-desc");
+            const errDesc = document.getElementById("err-desc");
+            if (!draftState.description.trim() || draftState.description.trim().length < 10) {
+              setFieldError(descEl, errDesc, "Uraikan kondisi lapangan minimal 10 karakter agar petugas mudah menindaklanjuti.");
+              descEl.focus();
+              return;
+            }
+          }
+          persistDraft();
+          reportWizardUi.step = Math.min(4, curStep + 1);
+          renderWizard();
+          window.scrollTo({ top: 0, behavior: "smooth" });
+        });
+      }
+
+      document.getElementById("create-report-form").addEventListener("submit", (e) => {
+        e.preventDefault();
+        if (curStep < 4) return;
+        const consentChk = document.getElementById("rep-consent");
+        const consentErr = document.getElementById("err-consent");
+        if (consentChk && !consentChk.checked) {
+          setFieldError(consentChk, consentErr, "Centang pernyataan kebenaran laporan sebelum mengirim.");
+          consentChk.focus();
+          return;
+        }
+        if (consentErr) setFieldError(consentChk, consentErr, "");
+
+        requireLoginOrRun("mengirim laporan baru", () => {
+          const catObj = getCategory(draftState.category);
+          const nextNum = String(state.reports.length + 1).padStart(3, "0");
+          const newId = `CVR-${nextNum}`;
+          const t = nowLabel();
+          const fullAddress = `${draftState.address.trim()}, Kel. ${draftState.kelurahan}, ${draftState.district}`;
+          const newReport = {
+            id: newId,
+            title: draftState.title.trim() || `${catObj.label} di ${draftState.address.trim().slice(0, 48)}`,
+            category: draftState.category,
+            urgency: draftState.urgency || "normal",
+            status: "diterima",
+            district: draftState.district,
+            kelurahan: draftState.kelurahan,
+            address: fullAddress,
+            lat: draftState.lat,
+            lng: draftState.lng,
+            createdAt: t,
+            updatedAt: t,
+            description: draftState.description.trim(),
+            reporterId: getUser().id,
+            reporterPublicLabel: "Pelapor Terverifikasi (Identitas Dilindungi)",
+            assignedTo: catObj.defaultAgency,
+            verifierId: null,
+            closerId: null,
+            followers: 1,
+            beforePhoto: draftState.photoDataUrl || "assets/img/prop-mobility.jpg",
+            afterPhoto: null,
+            transferCount: 0,
+            isOverdue: false,
+            escalatedToAdmin: false,
+            mergedInto: null,
+            previousStatus: null,
+            rejectReason: null,
+            appealStatus: "none",
+            appealReason: null,
+            timeline: [
+              {
+                at: t,
+                status: "diterima",
+                actor: "Sistem CIVORA",
+                note: `Laporan masuk dari warga di Kel. ${draftState.kelurahan}, ${draftState.district} (identitas dilindungi, EXIF dibersihkan otomatis).`
+              }
+            ]
+          };
+          state.reports.unshift(newReport);
+          state.followedIds.push(newId);
+          addAudit(`Warga mengirim laporan baru ${newId} (Kel. ${draftState.kelurahan}, ${draftState.district}).`);
+          addNotification(`Laporan ${newId} di Kel. ${draftState.kelurahan}, ${draftState.district} diterima dan menunggu verifikasi.`, `#laporan/${newId}`);
+          saveState();
+          updateChrome();
+          clearDraft();
+          reportWizardUi.step = 1;
+          showToast(`Laporan ${newId} berhasil dikirim.`, "success");
+          window.location.hash = `#laporan/${newId}`;
+        });
       });
     }
-    checkNearbyDuplicates();
 
-    main.querySelectorAll("[data-lm-idx]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const lm = LANDMARKS[Number(btn.getAttribute("data-lm-idx"))];
-        if (!lm) return;
-        draftState.lat = lm.lat;
-        draftState.lng = lm.lng;
-        document.getElementById("rep-district").value = lm.district;
-        document.getElementById("rep-address").value = lm.address;
-        if (map && marker) {
-          marker.setLatLng([lm.lat, lm.lng]);
-          map.setView([lm.lat, lm.lng], 15);
-        }
-        checkNearbyDuplicates();
-        syncDraft();
-      });
-    });
-
-    document.getElementById("btn-browser-gps").addEventListener("click", () => {
-      const applyLoc = (lat, lng, msg) => {
-        draftState.lat = lat;
-        draftState.lng = lng;
-        if (map && marker) {
-          marker.setLatLng([lat, lng]);
-          map.setView([lat, lng], 16);
-        }
-        checkNearbyDuplicates();
-        syncDraft();
-        showToast(msg);
-      };
-      if (navigator.geolocation) {
-        navigator.geolocation.getCurrentPosition(
-          (pos) => applyLoc(pos.coords.latitude, pos.coords.longitude, "Titik dipusatkan ke lokasi perangkat Anda."),
-          () => applyLoc(-6.9905, 110.4230, "Akses GPS tidak diizinkan; dipusatkan ke Simpang Lima.")
-        );
-      } else {
-        applyLoc(-6.9905, 110.4230, "Dipusatkan ke titik referensi Simpang Lima.");
-      }
-    });
-
-    document.querySelectorAll("#cat-chips .chip-btn").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        draftState.category = btn.getAttribute("data-cat");
-        document.querySelectorAll("#cat-chips .chip-btn").forEach((b) => {
-          const active = b === btn;
-          b.classList.toggle("is-active", active);
-          b.setAttribute("aria-pressed", String(active));
-        });
-        syncDraft();
-      });
-    });
-
-    ["rep-district", "rep-address", "rep-urgency", "rep-title", "rep-desc"].forEach((id) => {
-      document.getElementById(id).addEventListener("input", () => {
-        if (id === "rep-address") document.getElementById("err-address").hidden = true;
-        if (id === "rep-desc") {
-          document.getElementById("err-desc").hidden = true;
-          document.getElementById("desc-count").textContent = `${document.getElementById(id).value.length}/280`;
-        }
-        syncDraft();
-      });
-    });
-
-    document.getElementById("btn-sample-photo").addEventListener("click", () => {
-      draftState.photoDataUrl = "assets/img/report-pju.jpg";
-      document.getElementById("rep-photo-status").textContent = "Foto contoh siap digunakan (EXIF dihapus).";
-      syncDraft();
-    });
-
-    document.getElementById("rep-photo").addEventListener("change", async (e) => {
-      const file = e.target.files && e.target.files[0];
-      if (!file) return;
-      try {
-        draftState.photoDataUrl = await stripExifAndCompress(file);
-        document.getElementById("rep-photo-status").textContent = "Foto dikompresi dan metadata EXIF dihapus.";
-        syncDraft();
-      } catch (err) {
-        showToast(err.message);
-      }
-    });
-
-    document.getElementById("btn-save-draft").addEventListener("click", () => {
-      syncDraft();
-      showToast("Draf tersimpan di perangkat untuk dilanjutkan kapan saja.");
-    });
-
-    document.getElementById("create-report-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      syncDraft();
-      let hasErr = false;
-      if (!draftState.address.trim()) {
-        const el = document.getElementById("err-address");
-        el.textContent = "Isi patokan lokasi atau nama jalan agar petugas menemukan titik masalah.";
-        el.hidden = false;
-        hasErr = true;
-      }
-      if (!draftState.description.trim()) {
-        const el = document.getElementById("err-desc");
-        el.textContent = "Tuliskan deskripsi singkat kondisi di lapangan.";
-        el.hidden = false;
-        hasErr = true;
-      }
-      const consentChk = document.getElementById("rep-consent");
-      const consentErr = document.getElementById("err-consent");
-      if (consentChk && !consentChk.checked) {
-        if (consentErr) {
-          consentErr.textContent = "Centang pernyataan kebenaran laporan sebelum mengirim.";
-          consentErr.hidden = false;
-        }
-        hasErr = true;
-      } else if (consentErr) {
-        consentErr.hidden = true;
-      }
-      if (hasErr) return;
-
-      requireLoginOrRun("mengirim laporan baru", () => {
-        const catObj = getCategory(draftState.category);
-        const nextNum = String(state.reports.length + 1).padStart(3, "0");
-        const newId = `CVR-${nextNum}`;
-        const t = nowLabel();
-        const newReport = {
-          id: newId,
-          title: draftState.title.trim() || `${catObj.label} di ${draftState.address.trim().slice(0, 48)}`,
-          category: draftState.category,
-          urgency: draftState.urgency || "normal",
-          status: "diterima",
-          district: draftState.district,
-          address: draftState.address.trim(),
-          lat: draftState.lat,
-          lng: draftState.lng,
-          createdAt: t,
-          updatedAt: t,
-          description: draftState.description.trim(),
-          reporterId: getUser().id,
-          reporterPublicLabel: "Pelapor Terverifikasi (Identitas Dilindungi)",
-          assignedTo: catObj.defaultAgency,
-          verifierId: null,
-          closerId: null,
-          followers: 1,
-          beforePhoto: draftState.photoDataUrl || "assets/img/prop-mobility.jpg",
-          afterPhoto: null,
-          transferCount: 0,
-          isOverdue: false,
-          escalatedToAdmin: false,
-          mergedInto: null,
-          previousStatus: null,
-          rejectReason: null,
-          appealStatus: "none",
-          appealReason: null,
-          timeline: [
-            {
-              at: t,
-              status: "diterima",
-              actor: "Sistem CIVORA",
-              note: "Laporan masuk dari warga (identitas dilindungi, metadata EXIF dibersihkan otomatis)."
-            }
-          ]
-        };
-        state.reports.unshift(newReport);
-        state.followedIds.push(newId);
-        addAudit(`Warga mengirim laporan baru ${newId} (${draftState.district}).`);
-        addNotification(`Laporan ${newId} diterima dan menunggu pemeriksaan awal.`, `#laporan/${newId}`);
-        saveState();
-        updateChrome();
-        clearDraft();
-        showToast(`Laporan ${newId} tercatat.`);
-        window.location.hash = `#laporan/${newId}`;
-      });
-    });
+    renderWizard();
   }
 
   /* ========================================================================
      VIEW 4: LAYANAN HARIAN SATU PINTU (#layanan & #layanan/:slug)
-     Research Basis: Distinct structures for Digital Form vs Directory Ledger
      ======================================================================== */

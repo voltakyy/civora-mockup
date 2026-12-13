@@ -86,7 +86,7 @@
           { group: "Lingkungan", items: [
             { nav: "peta", href: "#peta", icon: "map", label: "Peta Laporan" },
             { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Forum Warga" },
-            { nav: "komunitas", href: "#komunitas", icon: "users", label: "Kerja Bakti" },
+            { nav: "komunitas", href: "#komunitas", icon: "users", label: "Komunitas Lapangan" },
           ]}
         ],
         more: [
@@ -118,7 +118,7 @@
           { group: "Wilayah & Warga", items: [
             { nav: "laporan-list", href: "#laporan", icon: "list", label: "Daftar Laporan" },
             { nav: "peta", href: "#peta", icon: "map", label: "Peta Wilayah" },
-            { nav: "komunitas", href: "#komunitas", icon: "users", label: "Jadwal Kerja Bakti" },
+            { nav: "komunitas", href: "#komunitas", icon: "users", label: "Komunitas Lapangan" },
             { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Forum Warga" },
           ]}
         ],
@@ -130,7 +130,7 @@
           { nav: "dashboard", href: "#dashboard", icon: "home", label: "Meja" },
           { nav: "tugas", href: "#tugas", icon: "check", label: "Verifikasi", tab: "verifikasi" },
           { nav: "peta", href: "#peta", icon: "map", label: "Peta", fab: true },
-          { nav: "komunitas", href: "#komunitas", icon: "users", label: "Kerja Bakti" },
+          { nav: "komunitas", href: "#komunitas", icon: "users", label: "Komunitas" },
           { nav: "akun", href: "#akun", icon: "user", label: "Akun" },
         ]
       };

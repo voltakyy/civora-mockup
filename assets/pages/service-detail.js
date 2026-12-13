@@ -45,6 +45,18 @@
                   <div><span class="tag-subtle">Ketentuan Biaya</span><br/><strong>${esc(s.fee)}</strong></div>
                   <div><span class="tag-subtle">Jam Layanan</span><br/><strong>${esc(s.hours)}</strong></div>
                 </div>
+
+                ${
+                  s.officialUrl
+                    ? `<div class="svc-official-box">
+                         <div>
+                           <strong>Portal Resmi ${esc(s.agency)}</strong>
+                           <div class="tag-subtle" style="font-size:12px;">${esc(s.officialUrl)}</div>
+                         </div>
+                         <a href="${esc(s.officialUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-sm">Buka Web Resmi &#8599;</a>
+                       </div>`
+                    : ""
+                }
               </div>
             </article>
 
@@ -66,11 +78,19 @@
                             <input class="input" id="svc-name" required placeholder="Nama sesuai KTP" />
                             <span class="field-error" id="err-svc-name" hidden></span>
                           </div>
-                          <div class="field">
-                            <label class="field-label" for="svc-district">Kecamatan Domisili</label>
-                            <select class="select" id="svc-district">
-                              ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("")}
-                            </select>
+                          <div class="wilayah-pair-grid">
+                            <div class="field">
+                              <label class="field-label" for="svc-district">Kecamatan Domisili</label>
+                              <select class="select" id="svc-district">
+                                ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("")}
+                              </select>
+                            </div>
+                            <div class="field">
+                              <label class="field-label" for="svc-kelurahan">Kelurahan Domisili</label>
+                              <select class="select" id="svc-kelurahan">
+                                ${getKelurahanList(DATA.DISTRICTS[0]).map((k) => `<option value="${esc(k)}">Kel. ${esc(k)}</option>`).join("")}
+                              </select>
+                            </div>
                           </div>
                           <div class="field">
                             <label class="field-label" for="svc-note">Rincian Keperluan Pengajuan</label>
@@ -96,7 +116,10 @@
               <div style="height:220px; border-bottom:1px solid var(--border);"><div id="service-map"></div></div>
               <div style="padding:var(--s-4); display:flex; flex-direction:column; gap:10px;">
                 <p style="font-size:var(--text-sm);">${esc(s.loketAddress)}</p>
-                <button type="button" class="btn btn-outline btn-block" id="btn-copy-loket">Salin Alamat Loket</button>
+                <div style="display:flex; flex-direction:column; gap:8px;">
+                  ${s.officialUrl ? `<a href="${esc(s.officialUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-primary btn-block">Buka Web Resmi ${esc(s.officialDomain || "Instansi")} &#8599;</a>` : ""}
+                  <button type="button" class="btn btn-outline btn-block" id="btn-copy-loket">Salin Alamat Loket</button>
+                </div>
               </div>
             </section>
           </aside>
@@ -118,6 +141,14 @@
     if (staffQueueLink) staffQueueLink.addEventListener("click", () => { ui.akunTab = "layanan"; });
 
     const form = document.getElementById("svc-apply-form");
+    const distSel = document.getElementById("svc-district");
+    const kelSel = document.getElementById("svc-kelurahan");
+    if (distSel && kelSel) {
+      distSel.addEventListener("change", () => {
+        const kels = getKelurahanList(distSel.value);
+        kelSel.innerHTML = kels.map((k) => `<option value="${esc(k)}">Kel. ${esc(k)}</option>`).join("");
+      });
+    }
     if (form) {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
@@ -127,6 +158,8 @@
         const errNote = document.getElementById("err-svc-note");
         const name = nameEl.value.trim();
         const note = noteEl.value.trim();
+        const selDist = distSel ? distSel.value : DATA.DISTRICTS[0];
+        const selKel = kelSel ? kelSel.value : "";
         let bad = false;
         setFieldError(nameEl, errName, "");
         setFieldError(noteEl, errNote, "");
@@ -145,7 +178,7 @@
             title: "Kirim Pengajuan Layanan?",
             subtitle: `${s.title} · ${s.agency}`,
             message: "Nomor lacak resmi akan diterbitkan dan pengajuan Anda akan masuk ke antrean petugas dinas.",
-            detailLabel: `Pemohon: ${name}`,
+            detailLabel: `Pemohon: ${name} (${selKel ? `Kel. ${selKel}, ` : ""}${selDist})`,
             detailText: note,
             confirmLabel: "Ya, Kirim Pengajuan",
             confirmClass: "btn-primary",
@@ -157,9 +190,11 @@
                 serviceTitle: s.title,
                 agency: s.agency,
                 applicantId: getUser().id,
+                district: selDist,
+                kelurahan: selKel,
                 status: "Diterima",
                 createdAt: nowLabel(),
-                note
+                note: `${note} (${selKel ? `Kel. ${selKel}, ` : ""}${selDist})`
               });
               addAudit(`Pengajuan layanan ${id} (${s.slug}) dikirim.`);
               addNotification(`Nomor lacak layanan ${id} (${s.category}) berhasil diterbitkan.`, "#tugas", "layanan");
