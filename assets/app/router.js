@@ -326,10 +326,17 @@
     return { name: "beranda" };
   }
 
+  let lastRenderedRouteKey = null;
+
   function renderRoute() {
     closeMobileSidebar();
     destroyMaps();
     const route = parseHash();
+    const routeKey = `${route.name}:${route.param || ""}`;
+    const isSameRoute = lastRenderedRouteKey === routeKey;
+    const savedScrollY = isSameRoute ? window.scrollY : 0;
+    lastRenderedRouteKey = routeKey;
+
     document.body.classList.toggle("is-landing", route.name === "beranda");
     document.body.classList.toggle("is-auth", route.name === "masuk");
     updateChrome();
@@ -390,7 +397,7 @@
       default:
         renderDashboardView(main);
     }
-    window.scrollTo({ top: 0, behavior: "auto" });
+    window.scrollTo({ top: isSameRoute ? savedScrollY : 0, behavior: "auto" });
   }
 
   /* ---------- Global Quick Search Modal (Ctrl+K) ---------- */
