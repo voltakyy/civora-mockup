@@ -236,9 +236,13 @@
               <div style="padding:var(--s-4); display:flex; flex-direction:column; gap:var(--s-2);">
                 <p style="font-size:var(--text-xs); color:var(--ink-700); margin-bottom:var(--s-1);">${esc(r.address)}</p>
                 <a href="#peta" class="btn btn-outline btn-block">Buka di Peta Penuh</a>
-                <button type="button" class="btn ${isFollowed ? "btn-teal" : "btn-outline"} btn-block" id="btn-follow">
-                  ${isFollowed ? `&#10003; Dipantau (${r.followers} warga)` : `Ikut Pantau (${r.followers} warga)`}
-                </button>
+                ${
+                  u.role === "warga" || u.role === "guest"
+                    ? `<button type="button" class="btn ${isFollowed ? "btn-teal" : "btn-outline"} btn-block" id="btn-follow">
+                         ${isFollowed ? `&#10003; Dipantau (${r.followers} warga)` : `Ikut Pantau (${r.followers} warga)`}
+                       </button>`
+                    : `<div class="tag-subtle" style="text-align:center; padding:6px 8px; background:var(--surface-panel); border-radius:6px;">${r.followers} warga memantau laporan ini</div>`
+                }
                 ${
                   r.status === "tuntas" && (u.role === "warga" || u.role === "guest")
                     ? `<button type="button" class="btn btn-danger-outline btn-block" id="btn-dispute">Belum Selesai? Sanggah</button>
@@ -306,7 +310,8 @@
       });
     });
 
-    document.getElementById("btn-follow").addEventListener("click", () => {
+    const followBtn = document.getElementById("btn-follow");
+    if (followBtn) followBtn.addEventListener("click", () => {
       const already = state.followedIds.includes(r.id);
       openModal(
         already ? "Berhenti memantau laporan?" : "Ikut pantau laporan ini?",
