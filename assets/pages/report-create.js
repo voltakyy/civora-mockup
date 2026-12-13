@@ -322,6 +322,9 @@
             <span>Saya menyatakan laporan ini benar sesuai kondisi lapangan dan dapat dipertanggungjawabkan.</span>
           </label>
           <span class="field-error" id="err-consent" hidden></span>
+          <div class="banner banner-info" style="margin-top:12px; font-size:var(--text-xs);" role="note">
+            <span><strong>Catatan jujur &amp; batas anti-spam:</strong> Setelah dikirim, laporan berstatus <strong>Diterima</strong> dan wajib melewati verifikasi Komunitas/Admin sebelum diteruskan ke dinas. Untuk mencegah laporan iseng, versi demo menerapkan jeda <strong>60 detik</strong> antar kirim dan batas <strong>3 laporan/hari</strong> per akun di peramban ini. Karena ini mockup tanpa backend, batas tersebut hanya simulasi sisi klien; pada sistem produksi wajib ditegakkan di server bersama verifikasi OTP asli.</span>
+          </div>
         </div>
       `;
     }
@@ -625,10 +628,31 @@
         if (consentErr) setFieldError(consentChk, consentErr, "");
 
         requireLoginOrRun("mengirim laporan baru", () => {
+          const curUser = getUser();
+          const RATE_KEY = "civora_report_rate_limit_v1";
+          const COOLDOWN_MS = 60 * 1000;
+          const DAILY_LIMIT = 3;
+          const todayKey = new Date().toISOString().slice(0, 10);
+          let rl = { day: todayKey, users: {} };
+          try {
+            const rawRl = JSON.parse(localStorage.getItem(RATE_KEY) || "null");
+            if (rawRl && rawRl.day === todayKey && rawRl.users) rl = rawRl;
+          } catch (_) {}
+          const uRl = rl.users[curUser.id] || { count: 0, lastAt: 0 };
+          const elapsed = Date.now() - (uRl.lastAt || 0);
+          if (uRl.lastAt && elapsed < COOLDOWN_MS) {
+            const waitSec = Math.ceil((COOLDOWN_MS - elapsed) / 1000);
+            showToast(`Tunggu ${waitSec} detik sebelum mengirim laporan berikutnya untuk mencegah spam.`, "info");
+            return;
+          }
+          if ((uRl.count || 0) >= DAILY_LIMIT) {
+            showToast(`Batas demo tercapai: maksimal ${DAILY_LIMIT} laporan baru per hari untuk akun ini.`, "info");
+            return;
+          }
+
           const catObj = getCategory(draftState.category);
-          const nextNum = String(state.reports.length + 1).padStart(3, "0");
-          const newId = `CVR-${nextNum}`;
-          const t = nowLabel();
+          const urgLabel = draftState.urgency === "kritis" ? "Kritis" : draftState.urgency === "tinggi" ? "Tinggi" : "Normal";
+          const computedTitle = draftState.title.trim() || `${catObj.label} di ${draftState.address.trim().slice(0, 48)}`;
           const addrClean = draftState.address.trim();
           const addrParts = [addrClean];
           if (draftState.kelurahan && !addrClean.toLowerCase().includes(draftState.kelurahan.toLowerCase())) {
@@ -638,55 +662,73 @@
             addrParts.push(draftState.district);
           }
           const fullAddress = addrParts.join(", ");
-          const newReport = {
-            id: newId,
-            title: draftState.title.trim() || `${catObj.label} di ${draftState.address.trim().slice(0, 48)}`,
-            category: draftState.category,
-            urgency: draftState.urgency || "normal",
-            status: "diterima",
-            district: draftState.district,
-            kelurahan: draftState.kelurahan,
-            address: fullAddress,
-            lat: draftState.lat,
-            lng: draftState.lng,
-            createdAt: t,
-            updatedAt: t,
-            description: draftState.description.trim(),
-            reporterId: getUser().id,
-            reporterPublicLabel: "Pelapor Terverifikasi (Identitas Dilindungi)",
-            assignedTo: catObj.defaultAgency,
-            verifierId: null,
-            closerId: null,
-            followers: 1,
-            beforePhoto: draftState.photoDataUrl || "assets/img/prop-mobility.jpg",
-            afterPhoto: null,
-            transferCount: 0,
-            isOverdue: false,
-            escalatedToAdmin: false,
-            mergedInto: null,
-            previousStatus: null,
-            rejectReason: null,
-            appealStatus: "none",
-            appealReason: null,
-            timeline: [
-              {
-                at: t,
+
+          openConfirmModal({
+            title: "Konfirmasi Kirim Laporan",
+            subtitle: "Periksa kembali ringkasan sebelum laporan masuk ke antrean verifikasi.",
+            detailLabel: `${catObj.label} · Urgensi ${urgLabel}`,
+            detailText: `${computedTitle} — ${fullAddress}`,
+            message: "Laporan berstatus Diterima dan akan diperiksa Komunitas/Admin sebelum diteruskan ke dinas. Laporan palsu atau iseng dapat ditolak dan dicatat pada riwayat moderasi.",
+            confirmLabel: "Ya, Kirim Laporan",
+            cancelLabel: "Periksa Ulang",
+            confirmClass: "btn-primary",
+            onConfirm: () => {
+              const nextNum = String(state.reports.length + 1).padStart(3, "0");
+              const newId = `CVR-${nextNum}`;
+              const t = nowLabel();
+              const newReport = {
+                id: newId,
+                title: computedTitle,
+                category: draftState.category,
+                urgency: draftState.urgency || "normal",
                 status: "diterima",
-                actor: "Sistem CIVORA",
-                note: `Laporan masuk dari warga di Kel. ${draftState.kelurahan}, ${draftState.district} (identitas dilindungi, EXIF dibersihkan otomatis).`
-              }
-            ]
-          };
-          state.reports.unshift(newReport);
-          state.followedIds.push(newId);
-          addAudit(`Warga mengirim laporan baru ${newId} (Kel. ${draftState.kelurahan}, ${draftState.district}).`);
-          addNotification(`Laporan ${newId} di Kel. ${draftState.kelurahan}, ${draftState.district} diterima dan menunggu verifikasi.`, `#laporan/${newId}`);
-          saveState();
-          updateChrome();
-          clearDraft();
-          reportWizardUi.step = 1;
-          showToast(`Laporan ${newId} berhasil dikirim.`, "success");
-          window.location.hash = `#laporan/${newId}`;
+                district: draftState.district,
+                kelurahan: draftState.kelurahan,
+                address: fullAddress,
+                lat: draftState.lat,
+                lng: draftState.lng,
+                createdAt: t,
+                updatedAt: t,
+                description: draftState.description.trim(),
+                reporterId: curUser.id,
+                reporterPublicLabel: "Pelapor Terverifikasi (Identitas Dilindungi)",
+                assignedTo: catObj.defaultAgency,
+                verifierId: null,
+                closerId: null,
+                followers: 1,
+                beforePhoto: draftState.photoDataUrl || "assets/img/prop-mobility.jpg",
+                afterPhoto: null,
+                transferCount: 0,
+                isOverdue: false,
+                escalatedToAdmin: false,
+                mergedInto: null,
+                previousStatus: null,
+                rejectReason: null,
+                appealStatus: "none",
+                appealReason: null,
+                timeline: [
+                  {
+                    at: t,
+                    status: "diterima",
+                    actor: "Sistem CIVORA",
+                    note: `Laporan masuk dari warga di Kel. ${draftState.kelurahan}, ${draftState.district} (identitas dilindungi, EXIF dibersihkan otomatis).`
+                  }
+                ]
+              };
+              state.reports.unshift(newReport);
+              state.followedIds.push(newId);
+              rl.users[curUser.id] = { count: (uRl.count || 0) + 1, lastAt: Date.now() };
+              try { localStorage.setItem(RATE_KEY, JSON.stringify(rl)); } catch (_) {}
+              addAudit(`Warga mengirim laporan baru ${newId} (Kel. ${draftState.kelurahan}, ${draftState.district}).`);
+              addNotification(`Laporan ${newId} di Kel. ${draftState.kelurahan}, ${draftState.district} diterima dan menunggu verifikasi.`, `#laporan/${newId}`);
+              saveState();
+              updateChrome();
+              clearDraft();
+              reportWizardUi.step = 1;
+              showToast(`Laporan ${newId} berhasil dikirim.`, "success");
+              window.location.hash = `#laporan/${newId}`;
+            }
+          });
         });
       });
     }
