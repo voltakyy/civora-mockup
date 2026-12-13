@@ -258,11 +258,20 @@
       });
     }
 
-    document.getElementById("sheet-toggle").addEventListener("click", () => {
+    document.getElementById("sheet-toggle").addEventListener("click", (e) => {
       if (window.innerWidth >= 1024) return;
       ui.sheetExpanded = !ui.sheetExpanded;
       const sheet = document.getElementById("map-sheet");
+      const btn = e.currentTarget;
       if (sheet) sheet.classList.toggle("is-expanded", ui.sheetExpanded);
+      if (btn) {
+        btn.setAttribute("aria-expanded", String(ui.sheetExpanded));
+        const lbl = btn.querySelector(".sheet-summary span:last-child");
+        if (lbl) lbl.textContent = ui.sheetExpanded ? "Tutup Daftar" : "Buka Daftar";
+      }
+      if (map) {
+        setTimeout(() => { try { map.invalidateSize(); } catch (_) {} }, 260);
+      }
     });
 
     const initialCenter = (ui.mapFilters.district && ui.mapFilters.district !== "all" && DATA.DISTRICT_CENTERS[ui.mapFilters.district])

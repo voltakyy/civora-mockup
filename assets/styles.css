@@ -9107,7 +9107,37 @@ body.is-map .map-body {
 }
 @media (max-width: 1023px) {
   body.is-map .map-stage {
-    min-height: 220px;
+    flex: 1 1 56%;
+    min-height: 150px;
+  }
+  body.is-map .map-sheet {
+    flex: 0 0 auto;
+    height: auto;
+    min-height: 156px;
+    max-height: 44%;
+    overflow: hidden;
+  }
+  body.is-map .sheet-list {
+    flex: 1 1 auto;
+    min-height: 0;
+    overflow-y: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  body.is-map .sheet-list .ledger-row {
+    padding: 10px 12px;
+    gap: 10px;
+  }
+  body.is-map .sheet-list .ledger-main {
+    gap: 4px;
+  }
+  body.is-map .map-body:has(.map-sheet.is-expanded) .map-stage {
+    flex: 0 0 26%;
+    min-height: 100px;
+  }
+  body.is-map .map-sheet.is-expanded {
+    flex: 1 1 auto;
+    min-height: 240px;
+    max-height: 76%;
   }
 }
 @media (min-width: 1024px) {
