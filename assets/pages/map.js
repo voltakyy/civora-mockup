@@ -44,34 +44,85 @@
         </div>
 
         <div class="map-legend" aria-label="Legenda peta laporan">
-          ${
-            ui.mapDisplayMode === "heatmap"
-              ? `<div class="map-legend-items">
-                   <span class="legend-item"><strong>Heatmap Kepadatan &amp; Urgensi:</strong></span>
-                   <span class="legend-item">Rendah (Normal)</span>
+          <div class="map-legend-items">
+            ${
+              ui.mapShowHeat
+                ? `<span class="legend-item"><strong>Heatmap:</strong></span>
+                   <span class="legend-item">Normal</span>
                    <span class="heat-legend-bar" aria-hidden="true"></span>
-                   <span class="legend-item legend-item-critical">Tinggi (Kritis / Padat)</span>
-                   <span class="legend-item legend-item-note tabular">(${filtered.filter((r) => getReportHeatWeight(r) > 0).length} titik aktif)</span>
-                 </div>`
-              : `<div class="map-legend-items">
-                   ${DATA.CATEGORIES.map((c) => `<span class="legend-item"><span class="legend-swatch" style="background:${c.color};"></span>${esc(c.label)}</span>`).join("")}
-                   <span class="legend-item legend-item-critical"><span class="legend-swatch-critical" aria-hidden="true"></span>Kritis (berkedip merah)</span>
-                   <span class="legend-item legend-item-note">Tinggi &amp; Normal tidak berkedip</span>
-                 </div>
-                 <button type="button" class="pulse-pause-btn" data-toggle-pulse aria-pressed="${ui.motionPaused}">${ui.motionPaused ? "Aktifkan Kedipan Kritis" : "Jeda Kedipan"}</button>`
+                   <span class="legend-item legend-item-critical">Kritis / Padat</span>
+                   <span class="legend-item legend-item-note tabular">(${filtered.filter((r) => getReportHeatWeight(r) > 0).length} aktif)</span>`
+                : ""
+            }
+            ${
+              ui.mapShowPins
+                ? `${DATA.CATEGORIES.map((c) => `<span class="legend-item"><span class="legend-swatch" style="background:${c.color};"></span>${esc(c.label)}</span>`).join("")}
+                   <span class="legend-item legend-item-critical"><span class="legend-swatch-critical" aria-hidden="true"></span>Kritis (berkedip merah)</span>`
+                : ""
+            }
+          </div>
+          ${
+            ui.mapShowPins
+              ? `<button type="button" class="pulse-pause-btn" data-toggle-pulse aria-pressed="${ui.motionPaused}">${ui.motionPaused ? "Aktifkan Kedipan" : "Jeda Kedipan"}</button>`
+              : ""
           }
         </div>
 
         <div class="map-body">
           <div class="map-stage">
-            <div class="map-controls-bar">
-              <div class="map-layer-toggle" role="group" aria-label="Opsi tampilan laporan di peta">
-                <button type="button" class="map-layer-btn ${ui.mapDisplayMode === "pins" ? "is-active" : ""}" data-map-display="pins" aria-pressed="${ui.mapDisplayMode === "pins"}">Tanda Lokasi</button>
-                <button type="button" class="map-layer-btn ${ui.mapDisplayMode === "heatmap" ? "is-active" : ""}" data-map-display="heatmap" aria-pressed="${ui.mapDisplayMode === "heatmap"}">Heatmap</button>
-              </div>
-              <div class="map-layer-toggle" role="group" aria-label="Mode peta dasar">
-                <button type="button" class="map-layer-btn ${ui.mapLayer === "standard" ? "is-active" : ""}" data-map-layer="standard" aria-pressed="${ui.mapLayer === "standard"}">Peta Jalan</button>
-                <button type="button" class="map-layer-btn ${ui.mapLayer === "satellite" ? "is-active" : ""}" data-map-layer="satellite" aria-pressed="${ui.mapLayer === "satellite"}">Citra Satelit</button>
+            <div class="map-layers-ctrl">
+              <button type="button" class="map-layers-fab ${ui.mapLayersOpen ? "is-open" : ""}" id="btn-map-layers" aria-expanded="${ui.mapLayersOpen}" aria-controls="map-layers-popover" aria-label="Pilih jenis peta dan lapisan data" title="Jenis Peta &amp; Lapisan">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <polygon points="12 2 2 7 12 12 22 7 12 2"/>
+                  <polyline points="2 12 12 17 22 12"/>
+                  <polyline points="2 17 12 22 22 17"/>
+                </svg>
+                ${ui.mapShowHeat ? `<span class="map-layers-dot" aria-hidden="true"></span>` : ""}
+              </button>
+
+              <div class="map-layers-popover" id="map-layers-popover" role="dialog" aria-label="Pengaturan lapisan peta" ${ui.mapLayersOpen ? "" : "hidden"}>
+                <div class="map-pop-head">
+                  <strong>Jenis Peta &amp; Lapisan</strong>
+                  <button type="button" class="map-pop-close" id="btn-map-layers-close" aria-label="Tutup panel lapisan">&times;</button>
+                </div>
+
+                <div class="map-pop-section">
+                  <span class="map-pop-label">Peta Dasar</span>
+                  <div class="map-opt-grid" role="radiogroup" aria-label="Pilih peta dasar">
+                    <button type="button" class="map-opt-card ${ui.mapLayer === "standard" ? "is-active" : ""}" data-map-layer="standard" role="radio" aria-checked="${ui.mapLayer === "standard"}">
+                      <span class="map-opt-ico is-road" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
+                      </span>
+                      <span>Peta Jalan</span>
+                    </button>
+                    <button type="button" class="map-opt-card ${ui.mapLayer === "satellite" ? "is-active" : ""}" data-map-layer="satellite" role="radio" aria-checked="${ui.mapLayer === "satellite"}">
+                      <span class="map-opt-ico is-sat" aria-hidden="true">
+                        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M2 12h20"/><path d="M12 3a14 14 0 0 1 0 18"/><path d="M12 3a14 14 0 0 0 0 18"/></svg>
+                      </span>
+                      <span>Citra Satelit</span>
+                    </button>
+                  </div>
+                </div>
+
+                <div class="map-pop-section">
+                  <span class="map-pop-label">Lapisan Laporan (Bisa Pilih Lebih dari Satu)</span>
+                  <div class="map-check-list">
+                    <button type="button" class="map-check-row ${ui.mapShowPins ? "is-active" : ""}" data-toggle-layer="pins" role="checkbox" aria-checked="${ui.mapShowPins}">
+                      <span class="map-check-box" aria-hidden="true">${ui.mapShowPins ? "&#10003;" : ""}</span>
+                      <span class="map-check-copy">
+                        <strong>Tanda Lokasi (Pin)</strong>
+                        <small>Warna kategori &amp; kedipan merah Kritis</small>
+                      </span>
+                    </button>
+                    <button type="button" class="map-check-row ${ui.mapShowHeat ? "is-active" : ""}" data-toggle-layer="heat" role="checkbox" aria-checked="${ui.mapShowHeat}">
+                      <span class="map-check-box" aria-hidden="true">${ui.mapShowHeat ? "&#10003;" : ""}</span>
+                      <span class="map-check-copy">
+                        <strong>Heatmap Urgensi</strong>
+                        <small>Memanas sesuai jumlah &amp; tingkat urgensi</small>
+                      </span>
+                    </button>
+                  </div>
+                </div>
               </div>
             </div>
             <div id="main-map"></div>
@@ -125,15 +176,56 @@
     document.getElementById("map-cat").addEventListener("change", (e) => { ui.mapFilters.category = e.target.value; renderRoute(); });
     document.getElementById("map-status").addEventListener("change", (e) => { ui.mapFilters.status = e.target.value; renderRoute(); });
     document.getElementById("map-urgency").addEventListener("change", (e) => { ui.mapFilters.urgency = e.target.value; renderRoute(); });
+    const layersBtn = document.getElementById("btn-map-layers");
+    const layersPop = document.getElementById("map-layers-popover");
+    const layersClose = document.getElementById("btn-map-layers-close");
+    const setLayersOpen = (open) => {
+      ui.mapLayersOpen = Boolean(open);
+      if (layersPop) layersPop.hidden = !ui.mapLayersOpen;
+      if (layersBtn) {
+        layersBtn.classList.toggle("is-open", ui.mapLayersOpen);
+        layersBtn.setAttribute("aria-expanded", String(ui.mapLayersOpen));
+      }
+    };
+    if (layersBtn) {
+      layersBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        setLayersOpen(!ui.mapLayersOpen);
+      });
+    }
+    if (layersClose) {
+      layersClose.addEventListener("click", () => setLayersOpen(false));
+    }
+    if (layersPop) {
+      layersPop.addEventListener("click", (e) => e.stopPropagation());
+    }
+    main.addEventListener("click", () => {
+      if (ui.mapLayersOpen) setLayersOpen(false);
+    });
+
     document.querySelectorAll("[data-map-layer]").forEach((btn) => {
       btn.addEventListener("click", () => {
         ui.mapLayer = btn.getAttribute("data-map-layer");
         renderRoute();
       });
     });
-    document.querySelectorAll("[data-map-display]").forEach((btn) => {
+    document.querySelectorAll("[data-toggle-layer]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        ui.mapDisplayMode = btn.getAttribute("data-map-display");
+        const which = btn.getAttribute("data-toggle-layer");
+        if (which === "pins") {
+          if (ui.mapShowPins && !ui.mapShowHeat) {
+            showToast("Minimal satu lapisan laporan harus aktif pada peta.");
+            return;
+          }
+          ui.mapShowPins = !ui.mapShowPins;
+        } else if (which === "heat") {
+          if (ui.mapShowHeat && !ui.mapShowPins) {
+            showToast("Minimal satu lapisan laporan harus aktif pada peta.");
+            return;
+          }
+          ui.mapShowHeat = !ui.mapShowHeat;
+        }
+        ui.mapDisplayMode = ui.mapShowHeat && !ui.mapShowPins ? "heatmap" : "pins";
         renderRoute();
       });
     });
@@ -156,19 +248,19 @@
     const map = createLeafletMap("main-map", SEMARANG_CENTER, 12, ui.mapLayer);
     const markers = {};
     if (map) {
-      if (ui.mapDisplayMode === "heatmap") {
+      if (ui.mapShowHeat) {
         addReportHeatmapLayer(map, filtered);
       }
       filtered.forEach((r) => {
-        const marker = ui.mapDisplayMode === "heatmap"
-          ? window.L.circleMarker([r.lat, r.lng], {
+        const marker = ui.mapShowPins
+          ? window.L.marker([r.lat, r.lng], { icon: createPinIcon(r) }).addTo(map)
+          : window.L.circleMarker([r.lat, r.lng], {
               radius: r.urgency === "kritis" ? 7 : 5,
               color: "#FFFFFF",
               weight: 1.5,
               fillColor: r.urgency === "kritis" ? "#B91C1C" : r.urgency === "tinggi" ? "#EA580C" : "#15803D",
               fillOpacity: 0.9
-            }).addTo(map)
-          : window.L.marker([r.lat, r.lng], { icon: createPinIcon(r) }).addTo(map);
+            }).addTo(map);
         marker.bindPopup(
           `<div style="max-width:220px; font-family:var(--font-sans);">
             <div style="font-size:11px; font-weight:700; color:#4E6072; margin-bottom:3px;">${esc(r.id)} &middot; ${esc(getCategoryLabel(r.category))}${r.urgency === "kritis" && r.status !== "tuntas" ? " &middot; <span style='color:#A61E14;'>KRITIS</span>" : ""}</div>

@@ -25,7 +25,10 @@
     selectedReportId: null,
     motionPaused: false,
     mapLayer: "standard",
-    mapDisplayMode: "pins", // "pins" | "heatmap"
+    mapDisplayMode: "pins", // legacy mirror
+    mapShowPins: true,
+    mapShowHeat: false,
+    mapLayersOpen: false,
     directoryMode: "table", // "table" | "gallery"
     mapFilters: { q: "", category: "all", status: "all", urgency: "all" },
     serviceFilters: { q: "", type: "all" },
