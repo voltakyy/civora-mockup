@@ -4,7 +4,6 @@
     if (!state.accountPrefs) {
       state.accountPrefs = {
         district: "Tembalang",
-        defaultAnonymous: true,
         statusNotif: true,
       };
     }
@@ -181,7 +180,7 @@
                   <section class="acct-settings-box">
                     <div class="acct-settings-head">
                       <h2>Anda Belum Masuk</h2>
-                      <p>Masuk dengan nomor ponsel (OTP) untuk mengatur wilayah domisili, mode anonim, dan notifikasi status.</p>
+                      <p>Masuk dengan nomor ponsel (OTP) untuk mengatur wilayah domisili dan notifikasi pembaruan status.</p>
                     </div>
                     <a href="#masuk" class="btn btn-primary btn-block">Masuk ke Akun CIVORA</a>
                     <div class="tag-subtle" style="border-top:1px solid var(--border-hairline); padding-top:var(--s-3);">
@@ -227,14 +226,6 @@
                     </div>
 
                     <div style="display:grid; gap:var(--s-2);">
-                      <button type="button" role="switch" aria-checked="${prefs.defaultAnonymous}" class="acct-switch-row ${prefs.defaultAnonymous ? "is-on" : ""}" id="pref-anon">
-                        <span>
-                          <strong>Mode Anonim Default</strong>
-                          <small>Nama dan kontak tidak ditampilkan pada halaman laporan publik.</small>
-                        </span>
-                        <span class="acct-switch-pill" aria-hidden="true">${prefs.defaultAnonymous ? "Aktif" : "Nonaktif"}</span>
-                      </button>
-
                       <button type="button" role="switch" aria-checked="${prefs.statusNotif}" class="acct-switch-row ${prefs.statusNotif ? "is-on" : ""}" id="pref-notif">
                         <span>
                           <strong>Notifikasi Perubahan Status</strong>
@@ -382,16 +373,6 @@
         state.accountPrefs.district = districtSel.value;
         saveState();
         showToast(`Wilayah domisili disimpan: Kec. ${districtSel.value}.`, "success");
-      });
-    }
-
-    const anonBtn = document.getElementById("pref-anon");
-    if (anonBtn) {
-      anonBtn.addEventListener("click", () => {
-        state.accountPrefs.defaultAnonymous = !state.accountPrefs.defaultAnonymous;
-        saveState();
-        renderAccountView(main);
-        showToast(state.accountPrefs.defaultAnonymous ? "Mode anonim default diaktifkan." : "Mode anonim default dimatikan.", "info");
       });
     }
 
