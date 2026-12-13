@@ -10555,13 +10555,36 @@ body:not(.is-landing) .topbar .btn-orange:hover {
 }
 
 /* Reduced motion: disable transforms, keep gentle opacity only */
+/* 3-tier Red Urgency Contrast Scale (Kritis: Merah tua, Tinggi: Merah, Normal: Merah muda) */
+.airy-photo-urg.is-kritis {
+  background: #990000 !important;
+  color: #FFFFFF !important;
+}
 .airy-photo-urg.is-tinggi {
-  background: #C2410C !important;
+  background: #E01E1E !important;
   color: #FFFFFF !important;
 }
 .airy-photo-urg.is-normal {
-  background: rgba(15, 23, 42, 0.72) !important;
-  color: #F8FAFC !important;
+  background: #E6C2C2 !important;
+  color: #451414 !important;
+}
+
+.urg-meter {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #E6C2C2;
+  color: #451414;
+}
+.urg-meter .urg-bars i.is-on {
+  background: currentColor;
+}
+.urg-meter.is-tinggi {
+  background: #E01E1E;
+  color: #FFFFFF;
+}
+.urg-meter.is-kritis {
+  background: #990000;
+  color: #FFFFFF;
 }
 
 @media (prefers-reduced-motion: reduce) {
