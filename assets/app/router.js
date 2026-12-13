@@ -328,19 +328,37 @@
 
   let lastRenderedRouteKey = null;
 
+  function restoreScrollPosition(y) {
+    const targetY = Math.max(0, Number(y) || 0);
+    try {
+      window.scrollTo({ top: targetY, behavior: "instant" });
+    } catch (_) {
+      window.scrollTo(0, targetY);
+    }
+    document.documentElement.scrollTop = targetY;
+    document.body.scrollTop = targetY;
+  }
+
   function renderRoute() {
     closeMobileSidebar();
     destroyMaps();
     const route = parseHash();
     const routeKey = `${route.name}:${route.param || ""}`;
     const isSameRoute = lastRenderedRouteKey === routeKey;
-    const savedScrollY = isSameRoute ? window.scrollY : 0;
+    const savedScrollY = isSameRoute
+      ? (window.scrollY || document.documentElement.scrollTop || document.body.scrollTop || 0)
+      : 0;
     lastRenderedRouteKey = routeKey;
 
     document.body.classList.toggle("is-landing", route.name === "beranda");
     document.body.classList.toggle("is-auth", route.name === "masuk");
     updateChrome();
     const main = document.getElementById("main-content");
+    const prevHeight = isSameRoute && main ? main.offsetHeight : 0;
+    if (prevHeight > 0) {
+      main.style.minHeight = `${prevHeight}px`;
+      main.style.overflowAnchor = "none";
+    }
 
     switch (route.name) {
       case "beranda":
@@ -397,7 +415,23 @@
       default:
         renderDashboardView(main);
     }
-    window.scrollTo({ top: isSameRoute ? savedScrollY : 0, behavior: "auto" });
+    if (isSameRoute) {
+      restoreScrollPosition(savedScrollY);
+      requestAnimationFrame(() => {
+        restoreScrollPosition(savedScrollY);
+        if (main) {
+          main.style.minHeight = "";
+          main.style.overflowAnchor = "";
+        }
+      });
+      setTimeout(() => restoreScrollPosition(savedScrollY), 40);
+    } else {
+      if (main) {
+        main.style.minHeight = "";
+        main.style.overflowAnchor = "";
+      }
+      restoreScrollPosition(0);
+    }
   }
 
   /* ---------- Global Quick Search Modal (Ctrl+K) ---------- */
