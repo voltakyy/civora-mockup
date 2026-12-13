@@ -24,7 +24,7 @@
             </div>
           </div>
           <div class="svc-intro-art">
-            <img src="assets/img/svc-hero.jpg" alt="Ilustrasi pelayanan warga terpadu Kota Semarang" width="640" height="360" fetchpriority="high" />
+            <img src="assets/img/svc-hero-wide.jpg" alt="Ilustrasi pelayanan warga terpadu Kota Semarang" width="1280" height="720" fetchpriority="high" />
           </div>
         </section>
 
