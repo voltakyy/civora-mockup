@@ -8096,6 +8096,10 @@ html, body, .portal-shell, .app-main, .container {
     flex-wrap: wrap;
     gap: 5px;
   }
+
+  .svc-filter-group {
+    justify-content: center;
+  }
 }
 
 /* Account layout overflow fixes (works at 1280px, mobile, and A+ large text mode) */

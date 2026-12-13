@@ -18,7 +18,7 @@
             <div style="display:flex; flex-wrap:wrap; gap:8px; align-items:center; margin-top:4px;">
               <label for="svc-search" style="position:absolute; width:1px; height:1px; overflow:hidden;">Cari layanan</label>
               <input type="search" class="input" id="svc-search" style="max-width:280px;" placeholder="Cari surat, sampah, loket..." value="${esc(ui.serviceFilters.q)}" />
-              <a href="#akun" class="btn btn-outline btn-sm">Lacak Pengajuan (${state.serviceTickets.length})</a>
+              <a href="#tugas" id="svc-track-link" class="btn btn-outline btn-sm">Lacak Pengajuan (${state.serviceTickets.length})</a>
             </div>
           </div>
           <div class="svc-intro-art">
@@ -26,7 +26,7 @@
           </div>
         </section>
 
-        <div class="chip-group" style="margin-bottom:20px;" role="group" aria-label="Filter jenis layanan">
+        <div class="chip-group svc-filter-group" style="margin-bottom:20px;" role="group" aria-label="Filter jenis layanan">
           <button type="button" class="chip-btn ${ui.serviceFilters.type === "all" ? "is-active" : ""}" data-stype="all" aria-pressed="${ui.serviceFilters.type === "all"}">Semua (${DATA.SERVICES.length})</button>
           <button type="button" class="chip-btn ${ui.serviceFilters.type === "formulir_digital" ? "is-active" : ""}" data-stype="formulir_digital" aria-pressed="${ui.serviceFilters.type === "formulir_digital"}">Formulir Digital</button>
           <button type="button" class="chip-btn ${ui.serviceFilters.type === "katalog_loket" ? "is-active" : ""}" data-stype="katalog_loket" aria-pressed="${ui.serviceFilters.type === "katalog_loket"}">Katalog &amp; Loket</button>
@@ -124,6 +124,8 @@
         renderRoute();
       });
     });
+    const trk = document.getElementById("svc-track-link");
+    if (trk) trk.addEventListener("click", () => { ui.akunTab = "layanan"; });
     const rst = document.getElementById("svc-reset");
     if (rst) rst.addEventListener("click", () => { ui.serviceFilters = { q: "", type: "all" }; renderRoute(); });
   }
