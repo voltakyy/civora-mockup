@@ -68,8 +68,8 @@
                                     <span class="tag-subtle">${esc(s.agency)}</span>
                                   </div>
                                   <h3 style="margin-bottom:6px;">${esc(s.title)}</h3>
-                                  <p style="font-size:var(--text-sm); margin-bottom:8px;">${esc(s.summary)}</p>
-                                  ${s.officialDomain ? `<div class="tag-subtle" style="font-size:12px;">Web resmi: <strong>${esc(s.officialDomain)}</strong></div>` : ""}
+                                  <p class="svc-digital-summary">${esc(s.summary)}</p>
+                                  ${s.officialDomain ? `<div class="svc-official-domain">Web resmi: <strong>${esc(s.officialDomain)}</strong></div>` : ""}
                                 </div>
                                 <div class="svc-foot svc-foot-wrap">
                                   <span class="tag-subtle">${esc(s.sla)}</span>
