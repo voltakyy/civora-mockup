@@ -299,7 +299,8 @@
               </svg>
               <strong>civora</strong>
             </div>
-            <p>Satu pintu layanan publik, peta laporan, dan Forum Warga Kota Semarang. Mockup simulasi tanpa backend.</p>
+            <p>Layanan Publik &middot; Peta Laporan &middot; Musyawarah Warga Kota Semarang. Mockup simulasi tanpa backend.</p>
+            <p class="drb-logo-meaning">Huruf C = lingkaran musyawarah dengan bukaan sebagai pintu. Pin oranye = laporan di peta. Titik teal = warga masuk, urusan tuntas.</p>
           </div>
 
           <div class="drb-footer-cols civ-rev civ-rev-right">

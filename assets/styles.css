@@ -10012,6 +10012,12 @@ body.is-landing .app-main {
   color: #A8BDD4;
   max-width: 34ch;
 }
+.drb-logo-meaning {
+  margin-top: 10px !important;
+  font-size: 12px !important;
+  line-height: 1.55 !important;
+  color: #8EA8C4 !important;
+}
 .drb-footer-cols {
   display: grid;
   grid-template-columns: repeat(3, minmax(0, 1fr));
