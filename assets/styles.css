@@ -6416,30 +6416,32 @@ a.ops-row:hover { background: #F7F9FB; }
    - Font: Plus Jakarta Sans (zero: 0, no slashed zero)
    ========================================================================== */
 :root {
-  --bg: #F9FAFB;
-  --surface-panel: #F3F4F6;
+  --bg: #F4F7FA;
+  --surface-panel: #EDF2F7;
   --surface: #FFFFFF;
-  --surface-hover: #F9FAFB;
-  --border-strong: #D1D5DB;
-  --border: #E5E7EB;
-  --border-hairline: #F3F4F6;
-  --ink-900: #111827;
-  --ink-700: #374151;
-  --ink-500: #6B7280;
-  --r-xs: 4px;
-  --r-sm: 6px;
-  --r-md: 8px;
+  --surface-hover: #F4F7FA;
+  --border-strong: #CBD5E1;
+  --border: #E2E8F0;
+  --border-hairline: #EEF2F6;
+  --ink-900: #0F172A;
+  --ink-700: #334155;
+  --ink-500: #64748B;
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-card: 14px;
   --r-pill: 999px;
-  --shadow-card: none;
-  --shadow-overlay: 0 8px 24px rgba(17, 24, 39, 0.08);
-  --shadow-fab: 0 4px 12px rgba(17, 24, 39, 0.14);
+  --shadow-card: 0 2px 8px rgba(11, 31, 58, 0.04);
+  --shadow-card-hover: 0 10px 24px rgba(18, 53, 91, 0.09);
+  --shadow-overlay: 0 12px 32px rgba(11, 31, 58, 0.14);
+  --shadow-fab: 0 6px 16px rgba(11, 31, 58, 0.24);
 
-  /* Motion Tokens (7. Motion Spec) */
+  /* Motion Tokens (Purposeful UI Feedback) */
   --dur-1: 120ms;
   --dur-2: 220ms;
   --dur-3: 420ms;
-  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
-  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-spring: cubic-bezier(0.34, 1.46, 0.64, 1);
 }
 
 /* Prevent slashed-zero glyphs everywhere */
@@ -6453,87 +6455,96 @@ a.ops-row:hover { background: #F7F9FB; }
 }
 
 body:not(.is-landing) {
-  background: #F9FAFB;
-  color: #111827;
+  background: var(--bg);
+  color: var(--ink-900);
 }
 
-/* Topbar: crisp light hairline (Linear / Stripe / SGDS) */
+/* Topbar: crisp civic header aligned with landing palette */
 body:not(.is-landing) .topbar {
   background: #FFFFFF;
-  border-bottom: 1px solid #E5E7EB;
-  box-shadow: none;
+  border-bottom: 1px solid #E2E8F0;
+  box-shadow: 0 1px 0 rgba(11, 31, 58, 0.03);
 }
 
 body:not(.is-landing) .topbar-search {
-  background: #F9FAFB;
-  border: 1px solid #E5E7EB;
-  border-radius: 6px;
+  background: #F4F7FA;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
   box-shadow: none;
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
 }
 body:not(.is-landing) .topbar-search:hover {
   background: #FFFFFF;
-  border-color: #D1D5DB;
+  border-color: #CBD5E1;
+}
+body:not(.is-landing) .topbar-search:focus-within {
+  background: #FFFFFF;
+  border-color: #12355B;
+  box-shadow: 0 0 0 3px rgba(18, 53, 91, 0.1);
 }
 
-/* Light modern sidebar rail (no heavy dark 2012 wp-admin block) */
+/* Unified light civic sidebar rail with Navy + Teal active hierarchy */
 body:not(.is-landing) .portal-sidebar {
   background: #FFFFFF;
-  border-right: 1px solid #E5E7EB;
-  color: #374151;
+  border-right: 1px solid #E2E8F0;
+  color: #334155;
 }
 body:not(.is-landing) .sidebar-role-pill {
-  background: transparent !important;
-  border: 0 !important;
-  border-bottom: 1px solid #E5E7EB !important;
-  border-radius: 0 !important;
-  padding: 0 8px 12px !important;
+  background: #F4F7FA !important;
+  border: 1px solid #E2E8F0 !important;
+  border-radius: 10px !important;
+  padding: 10px 12px !important;
   margin-bottom: 16px !important;
 }
 body:not(.is-landing) .sidebar-role-pill span {
-  color: #6B7280 !important;
+  color: #64748B !important;
   font-size: 11px;
-  font-weight: 500;
+  font-weight: 600;
   text-transform: none;
   letter-spacing: 0;
 }
 body:not(.is-landing) .sidebar-role-pill strong {
-  color: #111827 !important;
+  color: #0B1F3A !important;
   font-size: 13px;
-  font-weight: 700;
+  font-weight: 800;
 }
 body:not(.is-landing) .sidebar-group-label {
   display: block;
-  color: #6B7280;
+  color: #64748B;
   font-size: 11px;
-  font-weight: 600;
-  text-transform: none;
-  letter-spacing: 0;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
   border-bottom: 0;
-  padding: 0 8px 4px;
-  margin-bottom: 2px;
+  padding: 0 10px 4px;
+  margin-bottom: 4px;
 }
 body:not(.is-landing) .side-link {
-  color: #374151;
-  border-radius: 6px;
+  color: #334155;
+  border-radius: 8px;
   border-left: 0;
   font-weight: 500;
   background: transparent;
-  padding: 7px 10px;
+  padding: 8px 10px;
+  transition: background-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
 }
 body:not(.is-landing) .side-link:hover {
-  background: #F3F4F6;
-  color: #111827;
+  background: #F1F5F9;
+  color: #0B1F3A;
+}
+body:not(.is-landing) .side-link:active {
+  transform: scale(0.985);
 }
 body:not(.is-landing) .side-link.is-active,
 body:not(.is-landing) .side-link[aria-current="page"] {
-  background: #EEF2F6;
-  color: #111827;
-  font-weight: 600;
-  box-shadow: none;
+  background: #EAF1F8;
+  color: #0B1F3A;
+  font-weight: 700;
+  box-shadow: inset 3px 0 0 #0F766E;
 }
-body:not(.is-landing) .side-link svg { color: #6B7280; }
+body:not(.is-landing) .side-link svg { color: #64748B; transition: color var(--dur-1) var(--ease-out); }
 body:not(.is-landing) .side-link.is-active svg,
-body:not(.is-landing) .side-link[aria-current="page"] svg { color: #12355B; }
+body:not(.is-landing) .side-link[aria-current="page"] svg { color: #0F766E; }
 
 body:not(.is-landing) .sidebar-more-btn {
   color: #12355B;
@@ -6554,45 +6565,53 @@ body:not(.is-landing) .side-badge.is-danger {
   color: #991B1B;
 }
 
-/* Crisp hairline surfaces across ALL pages (zero shadows, zero thick stripes) */
+/* Clean civic surfaces aligned with landing cards */
 body:not(.is-landing) .panel,
 body:not(.is-landing) .ops-surface,
 body:not(.is-landing) .ops-stat-strip,
 body:not(.is-landing) .dash-card,
 body:not(.is-landing) .ledger {
   background: #FFFFFF;
-  border: 1px solid #E5E7EB;
-  border-radius: 8px;
-  box-shadow: none;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
 }
 
 body:not(.is-landing) .panel-head,
 body:not(.is-landing) .ops-surface-head {
   background: #FFFFFF;
-  border-bottom: 1px solid #E5E7EB;
-  padding: 12px 16px;
+  border-bottom: 1px solid #E2E8F0;
+  padding: 14px 18px;
 }
 
-/* Linear/Stripe operational tables (no noisy zebra striping) */
+/* Operational tables aligned with civic slate */
 .ops-table thead th {
-  background: #F9FAFB;
-  border-bottom: 1px solid #E5E7EB;
-  color: #6B7280;
+  background: #F4F7FA;
+  border-bottom: 1px solid #E2E8F0;
+  color: #475569;
   font-size: 11px;
-  font-weight: 600;
+  font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.04em;
 }
 .ops-table td {
-  border-bottom: 1px solid #F3F4F6;
+  border-bottom: 1px solid #EEF2F6;
 }
-.ops-table tbody tr:hover td { background: #F9FAFB; }
+.ops-table tbody tr:hover td { background: #F8FAFC; }
 
-/* Subtle unified buttons */
+/* Unified CIVORA buttons with tactile press feedback */
 body:not(.is-landing) .btn {
-  border-radius: 6px;
+  border-radius: 8px;
   box-shadow: none;
-  font-weight: 600;
+  font-weight: 700;
+  transition: transform var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+body:not(.is-landing) .btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+body:not(.is-landing) .btn:focus-visible {
+  outline: 2px solid #0F766E;
+  outline-offset: 2px;
 }
 body:not(.is-landing) .btn-primary {
   background: #12355B;
@@ -6600,19 +6619,30 @@ body:not(.is-landing) .btn-primary {
   color: #FFFFFF;
 }
 body:not(.is-landing) .btn-primary:hover:not(:disabled) {
-  background: #0D2744;
-  border-color: #0D2744;
+  background: #0B1F3A;
+  border-color: #0B1F3A;
+  box-shadow: 0 4px 12px rgba(11, 31, 58, 0.16);
 }
 body:not(.is-landing) .btn-outline,
 body:not(.is-landing) .btn-secondary {
   background: #FFFFFF;
-  border-color: #D1D5DB;
-  color: #111827;
+  border-color: #CBD5E1;
+  color: #0F172A;
 }
 body:not(.is-landing) .btn-outline:hover:not(:disabled),
 body:not(.is-landing) .btn-secondary:hover:not(:disabled) {
-  background: #F9FAFB;
-  border-color: #9CA3AF;
+  background: #F4F7FA;
+  border-color: #12355B;
+  color: #0B1F3A;
+}
+body:not(.is-landing) .btn-teal {
+  background: #0F766E;
+  border-color: #0F766E;
+  color: #FFFFFF;
+}
+body:not(.is-landing) .btn-teal:hover:not(:disabled) {
+  background: #0E5C57;
+  border-color: #0E5C57;
 }
 body:not(.is-landing) .btn-danger-solid {
   background: #B91C1C;
@@ -6628,41 +6658,73 @@ body:not(.is-landing) .btn-danger-solid:hover:not(:disabled) {
 body:not(.is-landing) .input,
 body:not(.is-landing) .select,
 body:not(.is-landing) .textarea {
-  border: 1px solid #D1D5DB;
-  border-radius: 6px;
+  border: 1px solid #CBD5E1;
+  border-radius: 8px;
   box-shadow: none;
   background: #FFFFFF;
+  color: #0F172A;
+  transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out), background-color var(--dur-1) var(--ease-out);
+}
+body:not(.is-landing) .input:hover,
+body:not(.is-landing) .select:hover,
+body:not(.is-landing) .textarea:hover {
+  border-color: #94A3B8;
 }
 body:not(.is-landing) .input:focus,
 body:not(.is-landing) .select:focus,
 body:not(.is-landing) .textarea:focus {
   border-color: #12355B;
-  box-shadow: 0 0 0 2px rgba(18, 53, 91, 0.12);
+  box-shadow: 0 0 0 3px rgba(18, 53, 91, 0.12);
+  outline: none;
 }
 
 /* Calm pill tags & codes */
 body:not(.is-landing) .badge,
 body:not(.is-landing) .msw-stance-pill {
-  border-radius: 6px;
-  font-weight: 600;
+  border-radius: 999px;
+  font-weight: 700;
 }
 body:not(.is-landing) .dossier-code {
-  background: #F3F4F6;
-  border: 1px solid #E5E7EB;
-  color: #374151;
-  border-radius: 4px;
+  background: #EEF2F6;
+  border: 1px solid #D5E2F0;
+  color: #12355B;
+  border-radius: 6px;
+  font-weight: 700;
 }
 
-/* Calm footer & mobile nav */
+/* Calm footer & crisp mobile bottom nav */
 body:not(.is-landing) .portal-footer {
   background: #FFFFFF;
-  border-top: 1px solid #E5E7EB;
-  color: #6B7280;
+  border-top: 1px solid #E2E8F0;
+  color: #64748B;
 }
 body:not(.is-landing) .mobile-bottom-nav {
   background: #FFFFFF;
-  border-top: 1px solid #E5E7EB;
-  box-shadow: none;
+  border-top: 1px solid #E2E8F0;
+  box-shadow: 0 -4px 16px rgba(11, 31, 58, 0.05);
+}
+body:not(.is-landing) .mob-nav-item {
+  position: relative;
+  transition: color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+body:not(.is-landing) .mob-nav-item:active {
+  transform: scale(0.95);
+}
+body:not(.is-landing) .mob-nav-item.is-active {
+  color: #0B1F3A;
+}
+body:not(.is-landing) .mob-nav-item.is-active::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 22%;
+  right: 22%;
+  height: 3px;
+  border-radius: 0 0 3px 3px;
+  background: #0F766E;
+}
+body:not(.is-landing) .mob-nav-item.is-active svg {
+  color: #0F766E;
 }
 
 /* Subtle horizontal stat strip without loud boxes */
@@ -10187,4 +10249,259 @@ body.is-landing .app-main {
 /* Ensure footer stays compact and never sticky on non-map pages */
 .portal-footer {
   position: static;
+}
+
+/* ==========================================================================
+   CIVORA Unified Portal Theme Layer (Aligned with Landing Page Identity)
+   - Palette: Navy #0B1F3A / #12355B | Teal #0F766E / #3CC7BC | Orange #F2994A
+   - Canvas: #F4F7FA | Surface: #FFFFFF | Border: #E2E8F0
+   - Purposeful motion only (respects prefers-reduced-motion)
+   ========================================================================== */
+
+/* Smooth view entrance inside portal (no hard cuts) */
+@keyframes portalViewEnter {
+  from {
+    opacity: 0;
+    transform: translate3d(0, 6px, 0);
+  }
+  to {
+    opacity: 1;
+    transform: translate3d(0, 0, 0);
+  }
+}
+
+body:not(.is-landing):not(.is-map) .app-main > .container {
+  animation: portalViewEnter var(--dur-2) var(--ease-out) both;
+}
+
+/* Global accessible focus ring (WCAG AA) */
+body:not(.is-landing) :is(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #0F766E;
+  outline-offset: 2px;
+}
+
+/* Page headers: sharper typographic scale matching landing (.drb-h2) */
+body:not(.is-landing) .page-head h1,
+body:not(.is-landing) .airy-greet-only h1 {
+  color: #0B1F3A;
+  letter-spacing: -0.025em;
+  font-weight: 800;
+}
+body:not(.is-landing) .page-head p,
+body:not(.is-landing) .airy-greet-only small {
+  color: #475569;
+}
+body:not(.is-landing) .section-head h2 {
+  color: #0B1F3A;
+  font-weight: 800;
+  letter-spacing: -0.02em;
+}
+
+/* Dashboard (#dashboard): Airy search + category circles + report cards */
+body:not(.is-landing) .airy-search-box {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 999px;
+  box-shadow: 0 2px 10px rgba(11, 31, 58, 0.05);
+  transition: border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+body:not(.is-landing) .airy-search-box:focus-within {
+  border-color: #12355B;
+  box-shadow: 0 4px 16px rgba(18, 53, 91, 0.1);
+}
+body:not(.is-landing) .airy-filter-sq {
+  background: #12355B;
+  border: 1px solid #12355B;
+  color: #FFFFFF;
+  border-radius: 12px;
+  transition: background-color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+body:not(.is-landing) .airy-filter-sq:hover {
+  background: #0B1F3A;
+}
+body:not(.is-landing) .airy-filter-sq:active {
+  transform: scale(0.96);
+}
+body:not(.is-landing) .airy-cat-item {
+  transition: transform var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out);
+}
+body:not(.is-landing) .airy-cat-item:active {
+  transform: scale(0.96);
+}
+body:not(.is-landing) .airy-cat-circle {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  color: #334155;
+  box-shadow: 0 2px 6px rgba(11, 31, 58, 0.04);
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out), box-shadow var(--dur-1) var(--ease-out);
+}
+body:not(.is-landing) .airy-cat-item:hover .airy-cat-circle {
+  border-color: #12355B;
+  color: #0B1F3A;
+  transform: translateY(-2px);
+}
+body:not(.is-landing) .airy-cat-item.is-active .airy-cat-circle {
+  background: #0B1F3A;
+  border-color: #0B1F3A;
+  color: #3CC7BC;
+  box-shadow: 0 6px 14px rgba(11, 31, 58, 0.2);
+}
+body:not(.is-landing) .airy-cat-item.is-active .airy-cat-lbl {
+  color: #0B1F3A;
+  font-weight: 700;
+}
+
+/* Interactive cards across Dashboard, Services, Reports & Forum */
+body:not(.is-landing) .svc-digital-card,
+body:not(.is-landing) .airy-feed-card,
+body:not(.is-landing) .rep-card,
+body:not(.is-landing) .comm-card,
+body:not(.is-landing) .camp-card {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 14px;
+  box-shadow: var(--shadow-card);
+  transition: transform var(--dur-2) var(--ease-out), border-color var(--dur-1) var(--ease-out), box-shadow var(--dur-2) var(--ease-out);
+}
+body:not(.is-landing) .svc-digital-card:hover,
+body:not(.is-landing) .airy-feed-card:hover,
+body:not(.is-landing) .rep-card:hover,
+body:not(.is-landing) .comm-card:hover,
+body:not(.is-landing) .camp-card:hover {
+  border-color: #CBD5E1;
+  box-shadow: var(--shadow-card-hover);
+  transform: translateY(-2px);
+}
+body:not(.is-landing) .svc-digital-media img,
+body:not(.is-landing) .airy-feed-media img {
+  transition: transform var(--dur-3) var(--ease-out);
+}
+body:not(.is-landing) .svc-digital-card:hover .svc-digital-media img,
+body:not(.is-landing) .airy-feed-card:hover .airy-feed-media img {
+  transform: scale(1.035);
+}
+
+/* Services Hero (#layanan) harmonized with landing Navy/Teal identity */
+body:not(.is-landing) .svc-intro {
+  background: #FFFFFF;
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: var(--shadow-card);
+}
+body:not(.is-landing) .svc-intro-eyebrow {
+  color: #0F766E;
+  font-weight: 700;
+}
+body:not(.is-landing) .svc-intro h1 {
+  color: #0B1F3A;
+  letter-spacing: -0.025em;
+}
+body:not(.is-landing) .svc-digital-card h3 {
+  color: #0B1F3A;
+}
+
+/* Forum Warga (#musyawarah): cleaner row hover & action spacing */
+body:not(.is-landing) .ledger-row {
+  transition: background-color var(--dur-1) var(--ease-out);
+}
+body:not(.is-landing) .ledger-row:hover {
+  background: #F8FAFC;
+}
+body:not(.is-landing) .forum-topic-card .ledger-title a {
+  color: #0B1F3A;
+  transition: color var(--dur-1) var(--ease-out);
+}
+body:not(.is-landing) .forum-topic-card .ledger-title a:hover {
+  color: #0F766E;
+}
+
+/* Filter chips & directory switcher */
+body:not(.is-landing) .chip-btn {
+  border-radius: 999px;
+  border: 1px solid #CBD5E1;
+  background: #FFFFFF;
+  color: #334155;
+  font-weight: 600;
+  transition: background-color var(--dur-1) var(--ease-out), border-color var(--dur-1) var(--ease-out), color var(--dur-1) var(--ease-out), transform var(--dur-1) var(--ease-out);
+}
+body:not(.is-landing) .chip-btn:hover {
+  border-color: #12355B;
+  color: #0B1F3A;
+}
+body:not(.is-landing) .chip-btn:active {
+  transform: scale(0.97);
+}
+body:not(.is-landing) .chip-btn.is-active {
+  background: #0B1F3A;
+  border-color: #0B1F3A;
+  color: #FFFFFF;
+}
+
+/* Notifications (#notifikasi): honest unread highlight with Teal cue */
+body:not(.is-landing) .notif-row.is-unread,
+body:not(.is-landing) .ledger-row.is-unread {
+  background: #F0F6FC;
+  box-shadow: inset 3px 0 0 #0F766E;
+}
+
+/* Map controls (#peta): crisp single-elevation floating panels */
+body.is-map .map-mode-toggle,
+body.is-map .map-fab-btn {
+  border-radius: 12px;
+  border-color: #E2E8F0;
+  box-shadow: 0 4px 14px rgba(11, 31, 58, 0.12);
+}
+
+/* Empty states: welcoming civic surface, never sterile dead box */
+body:not(.is-landing) .empty-state {
+  background: #FFFFFF;
+  border: 1px dashed #CBD5E1;
+  border-radius: 14px;
+  padding: 36px 24px;
+}
+body:not(.is-landing) .empty-state h2 {
+  color: #0B1F3A;
+}
+
+/* Modals: cohesive civic elevation */
+.modal-dialog {
+  border: 1px solid #E2E8F0;
+  border-radius: 16px;
+  box-shadow: var(--shadow-overlay);
+}
+
+/* Topbar primary CTA matches Landing Page signature Orange/Navy contrast */
+body:not(.is-landing) .topbar .btn-cta,
+body:not(.is-landing) .topbar .btn-orange {
+  background: #F2994A;
+  border-color: #F2994A;
+  color: #0B1F3A;
+  font-weight: 800;
+  border-radius: 999px;
+}
+body:not(.is-landing) .topbar .btn-cta:hover,
+body:not(.is-landing) .topbar .btn-orange:hover {
+  background: #F5AA64;
+  border-color: #F5AA64;
+  color: #0B1F3A;
+}
+
+/* Reduced motion: disable transforms, keep gentle opacity only */
+@media (prefers-reduced-motion: reduce) {
+  body:not(.is-landing):not(.is-map) .app-main > .container {
+    animation: none;
+  }
+  body:not(.is-landing) .svc-digital-card:hover,
+  body:not(.is-landing) .airy-feed-card:hover,
+  body:not(.is-landing) .rep-card:hover,
+  body:not(.is-landing) .comm-card:hover,
+  body:not(.is-landing) .camp-card:hover,
+  body:not(.is-landing) .airy-cat-item:hover .airy-cat-circle,
+  body:not(.is-landing) .btn:active:not(:disabled) {
+    transform: none;
+  }
+  body:not(.is-landing) .svc-digital-card:hover .svc-digital-media img,
+  body:not(.is-landing) .airy-feed-card:hover .airy-feed-media img {
+    transform: none;
+  }
 }
