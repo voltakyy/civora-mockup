@@ -85,54 +85,53 @@
         const id = btn.getAttribute("data-join-com");
         const c = (state.communities || []).find((x) => x.id === id);
         if (!c) return;
-        const already = (state.joinedCommunityIds || []).includes(id);
-        openModal(
-          already ? "Status Keanggotaan Komunitas" : "Gabung Komunitas Warga",
-          `${c.district} · ${c.focus}`,
-          `
-            <div style="display:flex; flex-direction:column; gap:var(--s-4);">
-              <img src="${esc(c.photo)}" alt="${esc(c.name)}" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:var(--r-sm);" />
-              <div>
-                <h2 style="font-size:var(--text-md); color:var(--ink-900); margin-bottom:var(--s-1);">${esc(c.name)}</h2>
-                <p style="font-size:var(--text-sm); color:var(--ink-700); line-height:1.5;">${esc(c.description)}</p>
-              </div>
-              <div class="banner ${already ? "banner-success" : "banner-info"}">
-                <span style="font-size:var(--text-xs); font-weight:600;">
-                  ${already ? "Anda sudah terdaftar sebagai anggota aktif komunitas ini." : `Saat ini terdapat ${c.members} anggota dan ${c.verifiedReports} laporan telah diverifikasi bersama.`}
-                </span>
-              </div>
-              <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:var(--s-2); padding-top:var(--s-2); border-top:1px solid var(--border-hairline);">
-                <button type="button" class="btn btn-outline" id="com-modal-close">Tutup</button>
-                <button type="button" class="btn ${already ? "btn-danger-outline" : "btn-primary"}" id="com-modal-confirm">
-                  ${already ? "Keluar dari Komunitas" : "Konfirmasi Gabung"}
-                </button>
-              </div>
-            </div>
-          `,
-          (root) => {
-            root.querySelector("#com-modal-close").addEventListener("click", closeModal);
-            root.querySelector("#com-modal-confirm").addEventListener("click", () => {
-              closeModal();
-              requireLoginOrRun("bergabung ke komunitas", () => {
-                state.joinedCommunityIds = state.joinedCommunityIds || [];
-                if (already) {
+        requireLoginOrRun("bergabung ke komunitas", () => {
+          state.joinedCommunityIds = state.joinedCommunityIds || [];
+          const already = state.joinedCommunityIds.includes(id);
+          openWaGroupJoinModal({
+            already,
+            entityLabel: "Komunitas Warga",
+            title: c.name,
+            subtitle: `${c.district} · ${c.focus}`,
+            description: c.description,
+            photo: c.photo || "",
+            waUrl: c.waGroupUrl || `https://chat.whatsapp.com/CivoraKom${c.id.replace(/[^A-Za-z0-9]/g, "")}`,
+            groupName: c.district,
+            statsText: `${c.members} anggota · ${c.verifiedReports} laporan diverifikasi bersama`,
+            onJoin: () => {
+              if (!state.joinedCommunityIds.includes(id)) {
+                state.joinedCommunityIds.push(id);
+                c.members += 1;
+              }
+              addAudit(`Warga masuk grup WA & bergabung ke komunitas ${c.name}.`);
+              addNotification(`Terkonfirmasi bergabung dengan komunitas "${c.name}" (${c.district}) melalui Grup WhatsApp.`, "#komunitas");
+              saveState();
+              updateChrome();
+              showToast(`Berhasil bergabung ke ${c.name}. Notifikasi telah dikirim.`, "success");
+              renderRoute();
+            },
+            onLeave: () => {
+              openConfirmModal({
+                title: "Keluar dari komunitas?",
+                subtitle: `${c.district} · ${c.focus}`,
+                detailLabel: c.name,
+                detailText: "Anda dapat bergabung kembali kapan saja melalui tautan Grup WhatsApp komunitas.",
+                confirmLabel: "Ya, Keluar Komunitas",
+                confirmClass: "btn-danger-solid",
+                onConfirm: () => {
                   state.joinedCommunityIds = state.joinedCommunityIds.filter((x) => x !== id);
                   c.members = Math.max(0, c.members - 1);
                   addAudit(`Warga keluar dari komunitas ${c.name}.`);
+                  addNotification(`Anda telah keluar dari komunitas "${c.name}".`, "#komunitas");
+                  saveState();
+                  updateChrome();
                   showToast(`Anda keluar dari ${c.name}.`, "info");
-                } else {
-                  state.joinedCommunityIds.push(id);
-                  c.members += 1;
-                  addAudit(`Warga bergabung ke komunitas ${c.name}.`);
-                  addNotification(`Selamat bergabung dengan ${c.name}.`, "#komunitas");
-                  showToast(`Berhasil bergabung ke ${c.name}.`, "success");
+                  renderRoute();
                 }
-                saveState();
-                renderRoute();
               });
-            });
-          }
-        );
+            }
+          });
+        });
       });
     });
 
@@ -143,18 +142,49 @@
         if (!ev) return;
         requireLoginOrRun("mendaftar kerja bakti", () => {
           state.joinedEventIds = state.joinedEventIds || [];
-          if (state.joinedEventIds.includes(id)) {
-            state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
-            ev.participants = Math.max(0, ev.participants - 1);
-            showToast("Pendaftaran dibatalkan.");
-          } else {
-            state.joinedEventIds.push(id);
-            ev.participants += 1;
-            addNotification(`Terdaftar pada kerja bakti: ${ev.title}.`, "#akun");
-            showToast(`Terdaftar pada ${ev.title}.`);
-          }
-          saveState();
-          renderRoute();
+          const already = state.joinedEventIds.includes(id);
+          openWaGroupJoinModal({
+            already,
+            entityLabel: "Kerja Bakti",
+            title: ev.title,
+            subtitle: `${ev.day} ${ev.month} · ${ev.time} · ${ev.district}`,
+            description: `Titik kumpul: ${ev.location} · Penyelenggara: ${ev.organizer}`,
+            photo: ev.photo || "",
+            waUrl: ev.waGroupUrl || `https://chat.whatsapp.com/CivoraSmg${ev.id.replace(/[^A-Za-z0-9]/g, "")}`,
+            groupName: `Kerja Bakti ${ev.district}`,
+            statsText: `${ev.participants}/${ev.quota} peserta terdaftar`,
+            onJoin: () => {
+              if (!state.joinedEventIds.includes(id)) {
+                state.joinedEventIds.push(id);
+                ev.participants += 1;
+              }
+              addAudit(`Warga masuk grup WA & mendaftar kerja bakti ${ev.title}.`);
+              addNotification(`Terkonfirmasi ikut kerja bakti "${ev.title}" (${ev.day} ${ev.month}, ${ev.time}) melalui Grup WhatsApp koordinasi.`, "#tugas");
+              saveState();
+              updateChrome();
+              showToast(`Terdaftar pada ${ev.title}. Notifikasi telah dikirim.`);
+              renderRoute();
+            },
+            onLeave: () => {
+              openConfirmModal({
+                title: "Batalkan pendaftaran kerja bakti?",
+                subtitle: `${ev.day} ${ev.month} · ${ev.time}`,
+                detailLabel: ev.title,
+                detailText: `Titik kumpul: ${ev.location}`,
+                confirmLabel: "Ya, Batalkan Pendaftaran",
+                confirmClass: "btn-danger-solid",
+                onConfirm: () => {
+                  state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
+                  ev.participants = Math.max(0, ev.participants - 1);
+                  addNotification(`Pendaftaran kerja bakti "${ev.title}" dibatalkan.`, "#komunitas");
+                  saveState();
+                  updateChrome();
+                  showToast("Pendaftaran kerja bakti dibatalkan.");
+                  renderRoute();
+                }
+              });
+            }
+          });
         });
       });
     });

@@ -103,26 +103,45 @@
         requireLoginOrRun("mendaftar sebagai relawan kampanye", () => {
           state.joinedCampaignIds = state.joinedCampaignIds || [];
           const already = state.joinedCampaignIds.includes(id);
-          openConfirmModal({
-            title: already ? "Batalkan pendaftaran relawan?" : "Daftar sebagai relawan kampanye?",
+          openWaGroupJoinModal({
+            already,
+            entityLabel: "Relawan Kampanye",
+            title: cmp.title,
             subtitle: `${cmp.district} · ${cmp.organizer}`,
-            detailLabel: cmp.title,
-            detailText: `${cmp.volunteers}/${cmp.quota} relawan terdaftar`,
-            confirmLabel: already ? "Ya, Batalkan" : "Ya, Daftar Relawan",
-            confirmClass: already ? "btn-danger-solid" : "btn-teal",
-            onConfirm: () => {
-              if (already) {
-                state.joinedCampaignIds = state.joinedCampaignIds.filter((x) => x !== id);
-                cmp.volunteers = Math.max(0, cmp.volunteers - 1);
-                showToast("Pendaftaran relawan dibatalkan.");
-              } else {
+            description: cmp.summary,
+            photo: cmp.photo || "",
+            waUrl: cmp.waGroupUrl || `https://chat.whatsapp.com/CivoraAksi${cmp.id.replace(/[^A-Za-z0-9]/g, "")}`,
+            groupName: `Relawan ${cmp.district}`,
+            statsText: `${cmp.volunteers}/${cmp.quota} relawan terdaftar`,
+            onJoin: () => {
+              if (!state.joinedCampaignIds.includes(id)) {
                 state.joinedCampaignIds.push(id);
                 cmp.volunteers += 1;
-                addNotification(`Terdaftar sebagai relawan: ${cmp.title}.`, "#aksi");
-                showToast(`Terdaftar relawan: ${cmp.title}.`);
               }
+              addAudit(`Warga masuk grup WA & mendaftar relawan ${cmp.title}.`);
+              addNotification(`Terkonfirmasi sebagai relawan "${cmp.title}" (${cmp.district}) melalui Grup WhatsApp.`, "#aksi");
               saveState();
+              updateChrome();
+              showToast(`Terdaftar relawan: ${cmp.title}. Notifikasi telah dikirim.`);
               renderRoute();
+            },
+            onLeave: () => {
+              openConfirmModal({
+                title: "Batalkan pendaftaran relawan?",
+                subtitle: `${cmp.district} · ${cmp.organizer}`,
+                detailLabel: cmp.title,
+                confirmLabel: "Ya, Batalkan",
+                confirmClass: "btn-danger-solid",
+                onConfirm: () => {
+                  state.joinedCampaignIds = state.joinedCampaignIds.filter((x) => x !== id);
+                  cmp.volunteers = Math.max(0, cmp.volunteers - 1);
+                  addNotification(`Pendaftaran relawan "${cmp.title}" dibatalkan.`, "#aksi");
+                  saveState();
+                  updateChrome();
+                  showToast("Pendaftaran relawan dibatalkan.");
+                  renderRoute();
+                }
+              });
             }
           });
         });

@@ -622,6 +622,7 @@ window.CIVORA_DATA = {
       linkedReportId: "CVR-004",
       participants: 16,
       quota: 30,
+      waGroupUrl: "https://chat.whatsapp.com/CivoraSmgMulawarman04",
       photo: "assets/img/prop-green.jpg"
     },
     {
@@ -636,6 +637,7 @@ window.CIVORA_DATA = {
       linkedReportId: "CVR-005",
       participants: 12,
       quota: 25,
+      waGroupUrl: "https://chat.whatsapp.com/CivoraSmgTlogosariRW09",
       photo: "assets/img/prop-community.jpg"
     }
   ],
@@ -699,6 +701,7 @@ window.CIVORA_DATA = {
       focus: "Drainase & Ruang Hijau",
       members: 42,
       verifiedReports: 14,
+      waGroupUrl: "https://chat.whatsapp.com/CivoraKomTembalangRW04",
       photo: "assets/img/prop-green.jpg",
       description: "Relawan warga Tembalang yang membantu verifikasi lapangan laporan lingkungan, pembersihan saluran, dan kerja bakti rutin."
     },
@@ -709,6 +712,7 @@ window.CIVORA_DATA = {
       focus: "Jalan, Trotoar & Penerangan",
       members: 58,
       verifiedReports: 21,
+      waGroupUrl: "https://chat.whatsapp.com/CivoraKomPedestrianSmg",
       photo: "assets/img/prop-mobility.jpg",
       description: "Komunitas pemantau keselamatan pejalan kaki dan penerangan koridor pusat kota sekitar Simpang Lima dan Pandanaran."
     },
@@ -719,6 +723,7 @@ window.CIVORA_DATA = {
       focus: "Fasilitas Umum & Sanitasi",
       members: 35,
       verifiedReports: 9,
+      waGroupUrl: "https://chat.whatsapp.com/CivoraKomBalaiTlogosari",
       photo: "assets/img/prop-community.jpg",
       description: "Pengurus kampung dan karang taruna yang mengoordinasikan perawatan taman bermain, balai RW, dan bank sampah."
     }
@@ -736,6 +741,7 @@ window.CIVORA_DATA = {
       volunteers: 22,
       quota: 30,
       linkedReportId: "CVR-004",
+      waGroupUrl: "https://chat.whatsapp.com/CivoraAksiDrainaseSmg01",
       photo: "assets/img/svc-waste.jpg",
       summary: "Pemetaan dan pembersihan berkala grill drainase di titik rawan genangan bersama warga dan [NAMA DINAS B]."
     },
@@ -750,6 +756,7 @@ window.CIVORA_DATA = {
       volunteers: 15,
       quota: 25,
       linkedReportId: "CVR-002",
+      waGroupUrl: "https://chat.whatsapp.com/CivoraAksiPenerangan02",
       photo: "assets/img/report-pju.jpg",
       summary: "Pendataan titik lampu padam dan penyeberangan gelap untuk diteruskan secara terstruktur ke [NAMA DINAS A]."
     }

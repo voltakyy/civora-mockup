@@ -178,26 +178,46 @@
         requireLoginOrRun("mendaftar kegiatan kerja bakti", () => {
           state.joinedEventIds = state.joinedEventIds || [];
           const already = state.joinedEventIds.includes(id);
-          openConfirmModal({
-            title: already ? "Batalkan pendaftaran kerja bakti?" : "Daftar ikut kerja bakti?",
-            subtitle: `${ev.day} ${ev.month} · ${ev.time}`,
-            detailLabel: ev.title,
-            detailText: `${ev.location} (${ev.participants}/${ev.quota} peserta)`,
-            confirmLabel: already ? "Ya, Batalkan Pendaftaran" : "Ya, Daftar Ikut",
-            confirmClass: already ? "btn-danger-solid" : "btn-teal",
-            onConfirm: () => {
-              if (already) {
-                state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
-                ev.participants = Math.max(0, ev.participants - 1);
-                showToast(`Pendaftaran ${ev.title} dibatalkan.`);
-              } else {
+          openWaGroupJoinModal({
+            already,
+            entityLabel: "Kerja Bakti",
+            title: ev.title,
+            subtitle: `${ev.day} ${ev.month} · ${ev.time} · ${ev.district}`,
+            description: `Titik kumpul: ${ev.location} · Penyelenggara: ${ev.organizer}`,
+            photo: ev.photo || "",
+            waUrl: ev.waGroupUrl || `https://chat.whatsapp.com/CivoraSmg${ev.id.replace(/[^A-Za-z0-9]/g, "")}`,
+            groupName: `Kerja Bakti ${ev.district}`,
+            statsText: `${ev.participants}/${ev.quota} peserta terdaftar`,
+            onJoin: () => {
+              if (!state.joinedEventIds.includes(id)) {
                 state.joinedEventIds.push(id);
                 ev.participants += 1;
-                addNotification(`Terdaftar pada kerja bakti: ${ev.title} (${ev.day} ${ev.month}).`, "#akun");
-                showToast(`Terdaftar pada ${ev.title}.`);
               }
+              addAudit(`Warga terkonfirmasi masuk grup WA & mendaftar kerja bakti ${ev.title}.`);
+              addNotification(`Terkonfirmasi ikut kerja bakti "${ev.title}" (${ev.day} ${ev.month}, ${ev.time}) melalui Grup WhatsApp koordinasi.`, "#tugas");
               saveState();
+              updateChrome();
+              showToast(`Terdaftar pada ${ev.title}. Notifikasi telah dikirim.`);
               renderRoute();
+            },
+            onLeave: () => {
+              openConfirmModal({
+                title: "Batalkan pendaftaran kerja bakti?",
+                subtitle: `${ev.day} ${ev.month} · ${ev.time}`,
+                detailLabel: ev.title,
+                detailText: `Titik kumpul: ${ev.location}`,
+                confirmLabel: "Ya, Batalkan Pendaftaran",
+                confirmClass: "btn-danger-solid",
+                onConfirm: () => {
+                  state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
+                  ev.participants = Math.max(0, ev.participants - 1);
+                  addNotification(`Pendaftaran kerja bakti "${ev.title}" dibatalkan.`, "#musyawarah");
+                  saveState();
+                  updateChrome();
+                  showToast(`Pendaftaran ${ev.title} dibatalkan.`);
+                  renderRoute();
+                }
+              });
             }
           });
         });

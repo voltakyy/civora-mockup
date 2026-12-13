@@ -236,6 +236,140 @@
     );
   }
 
+  /* ---------- 2-Step WhatsApp Group Onboarding Modal (Shared) ---------- */
+  function openWaGroupJoinModal(opts) {
+    const {
+      already = false,
+      entityLabel = "kegiatan",
+      title = "",
+      subtitle = "",
+      description = "",
+      photo = "",
+      waUrl = "https://chat.whatsapp.com/CivoraSemarangKoordinasi",
+      groupName = "Grup Koordinasi Warga",
+      statsText = "",
+      onJoin,
+      onLeave
+    } = opts || {};
+
+    if (already) {
+      openModal(
+        `Status Keikutsertaan ${entityLabel}`,
+        subtitle,
+        `
+          <div class="field" style="gap:12px;">
+            ${photo ? `<img src="${esc(photo)}" alt="${esc(title)}" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:8px;" />` : ""}
+            <div>
+              <strong style="display:block; font-size:var(--text-base); color:var(--ink-900); margin-bottom:4px;">${esc(title)}</strong>
+              ${description ? `<p style="font-size:var(--text-sm); color:var(--ink-700); margin:0;">${esc(description)}</p>` : ""}
+            </div>
+            <div class="wa-step-box is-done">
+              <strong style="display:block; font-size:var(--text-xs); color:#0E5C57; margin-bottom:6px;">&#10003; Anda sudah terdaftar pada ${esc(entityLabel.toLowerCase())} ini</strong>
+              <a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn wa-btn btn-sm">Buka Kembali Grup WhatsApp &#8599;</a>
+            </div>
+            <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; border-top:1px solid var(--border-hairline); padding-top:10px;">
+              <button type="button" class="btn btn-outline" id="wa-close">Tutup</button>
+              <button type="button" class="btn btn-danger-solid" id="wa-leave">Batalkan / Keluar</button>
+            </div>
+          </div>
+        `,
+        (root) => {
+          root.querySelector("#wa-close").addEventListener("click", closeModal);
+          root.querySelector("#wa-leave").addEventListener("click", () => {
+            closeModal();
+            if (typeof onLeave === "function") onLeave();
+          });
+        }
+      );
+      return;
+    }
+
+    let openedWa = false;
+    openModal(
+      `Gabung ${entityLabel} via Grup WhatsApp`,
+      "Untuk mencegah pendaftaran acak, warga wajib masuk grup WhatsApp koordinasi terlebih dahulu sebelum konfirmasi bergabung.",
+      `
+        <form id="wa-join-form" class="field" style="gap:12px;" novalidate>
+          ${photo ? `<img src="${esc(photo)}" alt="${esc(title)}" style="width:100%; aspect-ratio:16/9; object-fit:cover; border-radius:8px;" />` : ""}
+          <div>
+            <strong style="display:block; font-size:var(--text-base); color:var(--ink-900); margin-bottom:2px;">${esc(title)}</strong>
+            ${subtitle ? `<div class="tag-subtle" style="margin-bottom:4px;">${esc(subtitle)}</div>` : ""}
+            ${description ? `<p style="font-size:var(--text-xs); color:var(--ink-700); margin:0;">${esc(description)}</p>` : ""}
+            ${statsText ? `<div class="tag-subtle" style="margin-top:4px;">${esc(statsText)}</div>` : ""}
+          </div>
+
+          <div class="wa-step-box">
+            <span class="wa-step-kicker">Langkah 1 &middot; Wajib</span>
+            <strong>Masuk Grup WhatsApp Koordinasi</strong>
+            <p>Buka tautan grup di bawah ini untuk perkenalan singkat, cek titik kumpul, dan konfirmasi ke koordinator.</p>
+            <div class="wa-link-preview">${esc(waUrl)}</div>
+            <a href="${esc(waUrl)}" target="_blank" rel="noopener noreferrer" class="btn wa-btn" id="wa-open-link">
+              Buka Grup WhatsApp (${esc(groupName)}) &#8599;
+            </a>
+            <span class="wa-opened-pill" id="wa-opened-status" hidden>&#10003; Tautan Grup WhatsApp sudah dibuka</span>
+          </div>
+
+          <div class="wa-step-box">
+            <span class="wa-step-kicker">Langkah 2 &middot; Konfirmasi</span>
+            <label style="display:flex; align-items:flex-start; gap:8px; font-size:var(--text-xs); color:var(--ink-900); cursor:pointer;">
+              <input type="checkbox" id="wa-joined-check" style="margin-top:2px;" />
+              <span>Saya sudah masuk ke grup WhatsApp koordinasi di atas dan siap mengikuti jadwal kegiatan.</span>
+            </label>
+            <span class="field-error" id="wa-err" hidden></span>
+          </div>
+
+          <div style="display:flex; flex-wrap:wrap; justify-content:flex-end; gap:8px; border-top:1px solid var(--border-hairline); padding-top:10px;">
+            <button type="button" class="btn btn-outline" id="wa-cancel">Batal</button>
+            <button type="submit" class="btn btn-primary" id="wa-confirm-btn" disabled>Konfirmasi Gabung</button>
+          </div>
+        </form>
+      `,
+      (root) => {
+        const waLink = root.querySelector("#wa-open-link");
+        const statusPill = root.querySelector("#wa-opened-status");
+        const chk = root.querySelector("#wa-joined-check");
+        const submitBtn = root.querySelector("#wa-confirm-btn");
+        const err = root.querySelector("#wa-err");
+
+        const syncBtn = () => {
+          submitBtn.disabled = !(openedWa && chk.checked);
+        };
+
+        waLink.addEventListener("click", () => {
+          openedWa = true;
+          statusPill.hidden = false;
+          setFieldError(chk, err, "");
+          syncBtn();
+        });
+
+        chk.addEventListener("change", () => {
+          if (chk.checked && !openedWa) {
+            setFieldError(chk, err, "Buka tautan Grup WhatsApp pada Langkah 1 terlebih dahulu sebelum mencentang konfirmasi.");
+            chk.checked = false;
+          } else {
+            setFieldError(chk, err, "");
+          }
+          syncBtn();
+        });
+
+        root.querySelector("#wa-cancel").addEventListener("click", closeModal);
+        root.querySelector("#wa-join-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          if (!openedWa) {
+            setFieldError(chk, err, "Silakan klik Buka Grup WhatsApp pada Langkah 1 terlebih dahulu.");
+            return;
+          }
+          if (!chk.checked) {
+            setFieldError(chk, err, "Centang konfirmasi bahwa Anda sudah masuk grup WhatsApp.");
+            return;
+          }
+          closeModal();
+          if (typeof onJoin === "function") onJoin();
+        });
+      }
+    );
+  }
+
   /* ---------- Anti-Spam Content Flagging Modal (Shared) ---------- */
   const FLAG_COOLDOWN_MS = 5000;
   let lastFlagSentAt = 0;
