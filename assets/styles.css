@@ -9365,6 +9365,36 @@ body.is-landing .app-main {
   color: #FFFFFF;
   transform: translateY(-1px);
 }
+@media (max-width: 520px) {
+  .drb-hero {
+    min-height: auto;
+    padding: 84px 0 40px;
+  }
+  .drb-hero-grid {
+    gap: 22px;
+  }
+  .drb-quick-chips {
+    flex-wrap: nowrap;
+    gap: 6px;
+    margin-top: 12px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+  }
+  .drb-quick-chips::-webkit-scrollbar {
+    display: none;
+  }
+  .drb-chip {
+    min-height: 34px;
+    padding: 0 11px;
+    font-size: 12px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .drb-beacon-wrap {
+    width: min(260px, 66vw);
+  }
+}
 
 /* Floating 3D C-Pin Emblem */
 .drb-hero-visual {

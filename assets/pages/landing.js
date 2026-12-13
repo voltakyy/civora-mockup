@@ -98,7 +98,6 @@
                 <button type="button" class="drb-chip" data-quick-cat="drainase">Drainase</button>
                 <button type="button" class="drb-chip" data-quick-cat="lampu">Lampu Jalan</button>
                 <a href="#layanan/sidnok-adminduk" class="drb-chip">Si D&rsquo;Nok</a>
-                <a href="#layanan/bapenda-lakone-pbb" class="drb-chip">PBB-P2</a>
               </div>
             </div>
 
