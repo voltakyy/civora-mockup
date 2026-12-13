@@ -10570,15 +10570,15 @@ body:not(.is-landing) .topbar .btn-orange:hover {
   color: #FFFFFF !important;
 }
 .airy-photo-urg.is-normal {
-  background: #E6C2C2 !important;
-  color: #451414 !important;
+  background: #334155 !important;
+  color: #FFFFFF !important;
 }
 
 .urg-meter {
   padding: 2px 8px;
   border-radius: 999px;
-  background: #E6C2C2;
-  color: #451414;
+  background: #334155;
+  color: #FFFFFF;
 }
 .urg-meter .urg-bars i.is-on {
   background: currentColor;
