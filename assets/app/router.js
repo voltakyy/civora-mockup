@@ -273,10 +273,15 @@
         </div>
       `).join("");
 
+      const hasActiveMore = cfg.more.some((it) => it.nav === activeNav);
+      const isMoreOpen = ui.sidebarMoreOpen !== false || hasActiveMore;
       const moreHtml = cfg.more.length ? `
-        <details class="sidebar-more">
+        <details class="sidebar-more" ${isMoreOpen ? "open" : ""}>
           <summary class="sidebar-more-btn">
-            <span>Menu Lainnya</span>
+            <span class="sidebar-more-label-wrap">
+              <span>Menu Lainnya</span>
+              <span class="sidebar-more-count tabular">${cfg.more.length}</span>
+            </span>
             <svg class="sidebar-more-chev" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
           </summary>
           <div class="sidebar-group sidebar-more-list">
@@ -287,6 +292,13 @@
 
       const roleBanner = `<div class="sidebar-role-pill is-${esc(u.role)}"><span>Ruang Kerja</span><strong>${esc(cfg.label)}</strong></div>`;
       sideNav.innerHTML = roleBanner + groupsHtml + moreHtml;
+
+      const moreDetails = sideNav.querySelector(".sidebar-more");
+      if (moreDetails) {
+        moreDetails.addEventListener("toggle", () => {
+          ui.sidebarMoreOpen = moreDetails.open;
+        });
+      }
 
       sideNav.querySelectorAll("[data-set-akun-tab]").forEach((a) => {
         a.addEventListener("click", (e) => {

@@ -5588,9 +5588,11 @@ html.text-lg-mode {
 }
 
 .sidebar-more {
-  margin-top: var(--s-2);
-  border-top: 1px solid var(--border-hairline);
-  padding-top: var(--s-2);
+  margin-top: var(--s-3);
+  background: #F4F8FC;
+  border: 1px solid #D5E2F0;
+  border-radius: 10px;
+  padding: 6px;
 }
 
 .sidebar-more-btn {
@@ -5599,12 +5601,33 @@ html.text-lg-mode {
   align-items: center;
   justify-content: space-between;
   min-height: 44px;
-  padding: 0 var(--s-3);
-  border-radius: var(--r-sm);
-  font-size: var(--text-xs);
+  padding: 0 10px;
+  border-radius: 8px;
+  font-size: 12.5px;
   font-weight: 700;
-  color: var(--ink-500);
+  color: #12355B;
+  background: transparent;
   cursor: pointer;
+}
+
+.sidebar-more-label-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.sidebar-more-count {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 20px;
+  height: 20px;
+  padding: 0 6px;
+  border-radius: 999px;
+  background: #12355B;
+  color: #FFFFFF;
+  font-size: 11px;
+  font-weight: 700;
 }
 
 .sidebar-more-btn::-webkit-details-marker {
@@ -5612,11 +5635,12 @@ html.text-lg-mode {
 }
 
 .sidebar-more-btn:hover {
-  background: var(--surface-hover);
-  color: var(--navy-700);
+  background: #E8F0F8;
+  color: #0D2744;
 }
 
 .sidebar-more-chev {
+  color: #12355B;
   transition: transform var(--dur-fast) var(--ease);
 }
 
@@ -5625,7 +5649,9 @@ html.text-lg-mode {
 }
 
 .sidebar-more-list {
-  margin-top: var(--s-1);
+  margin-top: 4px;
+  padding-top: 4px;
+  border-top: 1px solid #DCE7F2;
 }
 
 /* Calm 4-Card Grid for Simplified Landing Page */
@@ -6481,12 +6507,12 @@ body:not(.is-landing) .side-link.is-active svg,
 body:not(.is-landing) .side-link[aria-current="page"] svg { color: #12355B; }
 
 body:not(.is-landing) .sidebar-more-btn {
-  color: #6B7280;
-  border-top: 1px solid #F3F4F6;
-  border-radius: 6px;
+  color: #12355B;
+  border-top: 0;
+  border-radius: 8px;
   background: transparent;
 }
-body:not(.is-landing) .sidebar-more-btn:hover { color: #111827; background: #F3F4F6; }
+body:not(.is-landing) .sidebar-more-btn:hover { color: #0D2744; background: #E8F0F8; }
 
 body:not(.is-landing) .side-badge {
   background: #F3F4F6;

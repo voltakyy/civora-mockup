@@ -96,7 +96,8 @@
     akunTab: "default",
     petugasSelectedId: null,
     pendingActionAfterOtp: null,
-    returnHash: null
+    returnHash: null,
+    sidebarMoreOpen: true
   };
 
   function seedNotifications() {
