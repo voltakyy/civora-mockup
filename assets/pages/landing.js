@@ -260,15 +260,14 @@
           <div class="civ-rev civ-rev-left">
             <span class="drb-info-kicker">Transparansi &amp; Bantuan</span>
             <h2 class="drb-h2" id="drb-info-title">Informasi Publik.<br/><span>Mudah Diakses.</span></h2>
-            <p class="drb-head-sub" style="margin-top:10px; margin-bottom:18px;">Semua data agregat wilayah, arsip bukti tuntas, dan ruang musyawarah dapat diperiksa warga tanpa biaya.</p>
+            <p class="drb-head-sub" style="margin-top:10px; margin-bottom:18px;">Cek laporan per kecamatan, daftar proyek yang sedang berjalan, sampai diskusi warga Semarang langsung di sini.</p>
             <a href="#analitik" class="btn drb-btn-orange btn-sm">Lihat Data Wilayah &rarr;</a>
           </div>
 
           <div class="drb-info-list">
             <a href="#analitik" class="drb-info-row civ-rev civ-rev-right" style="--stagger:0ms;"><span>Sebaran &amp; Analitik 16 Kecamatan</span><span aria-hidden="true">&rarr;</span></a>
-            <a href="#aksi" class="drb-info-row civ-rev civ-rev-right" style="--stagger:70ms;"><span>Arsip Bukti Tuntas Terbuka</span><span aria-hidden="true">&rarr;</span></a>
-            <a href="#transparansi" class="drb-info-row civ-rev civ-rev-right" style="--stagger:140ms;"><span>Daftar Proyek Kota Semarang</span><span aria-hidden="true">&rarr;</span></a>
-            <a href="#musyawarah" class="drb-info-row civ-rev civ-rev-right" style="--stagger:210ms;"><span>Forum Warga &amp; Aturan Anti-Spam</span><span aria-hidden="true">&rarr;</span></a>
+            <a href="#transparansi" class="drb-info-row civ-rev civ-rev-right" style="--stagger:70ms;"><span>Daftar Proyek Kota Semarang</span><span aria-hidden="true">&rarr;</span></a>
+            <a href="#musyawarah" class="drb-info-row civ-rev civ-rev-right" style="--stagger:140ms;"><span>Forum Warga</span><span aria-hidden="true">&rarr;</span></a>
           </div>
         </div>
       </section>
