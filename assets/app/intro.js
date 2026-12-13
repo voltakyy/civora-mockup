@@ -73,16 +73,14 @@
     const heroVis = document.querySelector(".drb-hero-visual");
     if (heroVis) heroVis.classList.add("is-awaiting-intro");
 
-    // 2600ms: Fade wordmark/tagline/bar, open curtains, glide single 3D C-Pin smoothly to hero
+    // 2050ms: Fade wordmark/tagline/bar, instant 1:1 3D C-Pin takeover, open curtains & glide smoothly to hero
     introTimers.push(setTimeout(() => {
-      const markEl = clone.querySelector(".intro-mark");
+      const markEl = clone.querySelector(".intro-mark-3d") || clone.querySelector(".intro-mark");
       const targetImg = document.querySelector(".drb-cpin-3d-img");
       const fromRect = markEl ? markEl.getBoundingClientRect() : null;
       const toRect = targetImg ? targetImg.getBoundingClientRect() : null;
 
-      clone.classList.add("is-handoff");
-
-      if (markEl && fromRect && toRect && toRect.width > 0 && toRect.height > 0) {
+      if (markEl && fromRect && toRect && fromRect.width > 0 && toRect.width > 0 && toRect.height > 0) {
         const flyer = document.createElement("div");
         flyer.className = "cpin-flyer";
         flyer.setAttribute("aria-hidden", "true");
@@ -98,43 +96,42 @@
         const toCy = toRect.top + toRect.height / 2;
         const startDx = fromCx - toCx;
         const startDy = fromCy - toCy;
-        const startScale = Math.max(0.24, (fromRect.width * 1.35) / Math.max(1, toRect.width));
+        const startScale = fromRect.width / Math.max(1, toRect.width);
 
         flyer.style.transition = "none";
         flyer.style.transform = `translate3d(${startDx}px, ${startDy}px, 0) scale(${startScale})`;
-        flyer.style.opacity = "0";
+        flyer.style.opacity = "1";
         document.body.appendChild(flyer);
         activeFlyer = flyer;
 
-        // Swap intro SVG -> single 3D C-Pin flyer cleanly
+        // Instant same-frame swap from intro 3D C-Pin to flyer (zero crossfade, zero size jump)
+        clone.classList.add("is-handoff");
+        void flyer.offsetWidth;
+
+        // Glide smoothly into exact hero pixel box while curtains part
         requestAnimationFrame(() => {
-          flyer.style.transition = "opacity 260ms ease";
-          flyer.style.opacity = "1";
-          markEl.style.transition = "opacity 220ms ease";
-          markEl.style.opacity = "0";
+          clone.classList.add("is-open");
+          flyer.style.transition = "transform 1050ms cubic-bezier(0.22, 1, 0.36, 1)";
+          flyer.style.transform = "translate3d(0px, 0px, 0) scale(1)";
         });
 
-        // 180ms: Open curtains & glide smoothly straight into exact hero pixel box
+        // 1090ms: Exact same-frame instant handoff to real hero 3D C-Pin (zero overlap, zero ghosting!)
         introTimers.push(setTimeout(() => {
-          clone.classList.add("is-open");
-          flyer.style.transition = "transform 1150ms cubic-bezier(0.22, 1, 0.36, 1)";
-          flyer.style.transform = "translate3d(0px, 0px, 0) scale(1)";
-        }, 180));
-
-        // 1360ms: Exact same-frame instant handoff (zero overlap, zero ghosting!)
-        introTimers.push(setTimeout(() => {
-          const hv = document.querySelector(".drb-hero-visual");
-          if (hv) hv.classList.remove("is-awaiting-intro");
-          if (activeFlyer === flyer && flyer.parentNode) {
-            flyer.parentNode.removeChild(flyer);
-          }
-          if (activeFlyer === flyer) activeFlyer = null;
-        }, 1360));
+          requestAnimationFrame(() => {
+            const hv = document.querySelector(".drb-hero-visual");
+            if (hv) hv.classList.remove("is-awaiting-intro");
+            if (activeFlyer === flyer && flyer.parentNode) {
+              flyer.parentNode.removeChild(flyer);
+            }
+            if (activeFlyer === flyer) activeFlyer = null;
+          });
+        }, 1090));
       } else {
+        clone.classList.add("is-handoff");
         clone.classList.add("is-open");
         if (heroVis) heroVis.classList.remove("is-awaiting-intro");
       }
-    }, 2600));
+    }, 2050));
 
-    introTimers.push(setTimeout(finishIntro, 4200));
+    introTimers.push(setTimeout(finishIntro, 3450));
   }
