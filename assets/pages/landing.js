@@ -1,11 +1,23 @@
 "use strict";
-  function renderLandingView(main) {
-    const tuntas = state.reports.filter((r) => r.status === "tuntas");
-    const proofReport = tuntas[0] || state.reports[0];
-    const featured = state.reports.slice(0, 4);
-    let featIdx = 0;
+/* ==========================================================================
+   CIVORA — Redesigned 10-Section Public Landing Page (#beranda)
+   - Structure inspired by clean modern public service portal architecture
+   - 100% CIVORA palette: Navy (#0B1F3A / #12355B), Teal (#0F766E / #3CC7BC),
+     Warm Orange (#F2994A), Light Canvas (#F9FAFB / #FFFFFF)
+   - NO shield emblem (uses animated CIVORA C-pin beacon SVG)
+   - NO floating hero report card (clean hero with search bar + quick chips)
+   - Smooth scroll-triggered reveals:
+       * Left/Right headings glide from edges toward center
+       * Assets & cards rise smoothly from bottom to top
+   ========================================================================== */
 
-    const getHeroThumb = (r) => {
+  function renderLandingView(main) {
+    const tuntas = state.reports.filter((r) => toStatusKey(r.status) === "tuntas");
+    const activeReports = state.reports.filter((r) => !["digabung", "ditolak"].includes(toStatusKey(r.status)));
+    const heroFeat = tuntas[0] || activeReports[0] || state.reports[0];
+    const sideReports = activeReports.filter((r) => r.id !== (heroFeat && heroFeat.id)).slice(0, 3);
+
+    const getRepThumb = (r) => {
       if (r.afterPhoto) return r.afterPhoto;
       if (r.beforePhoto) return r.beforePhoto;
       const byId = {
@@ -14,303 +26,380 @@
         "CVR-003": "assets/img/prop-mobility.jpg",
         "CVR-004": "assets/img/impact-before.jpg",
         "CVR-005": "assets/img/prop-community.jpg",
-        "CVR-006": "assets/img/prop-green.jpg",
+        "CVR-006": "assets/img/prop-green.jpg"
       };
       return byId[r.id] || "assets/img/prop-community.jpg";
     };
 
-    const coreTasks = [
+    const formatSlashDate = (raw) => {
+      const d = String(raw || "").split(" ")[0];
+      const parts = d.split("-");
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : d;
+    };
+
+    const serviceCards = [
       {
-        idx: "01",
-        href: "#lapor",
-        title: "Lapor Masalah Lingkungan",
-        desc: "Laporkan jalan berlubang, lampu mati, saluran mampet, atau sampah langsung di lokasi peta.",
-        cta: "Buat laporan",
-        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>`,
+        href: "#layanan/sidnok-adminduk",
+        title: "Si D'Nok Adminduk",
+        desc: "KK, Akta Lahir/Mati, SKPWNI & IKD daring resmi Disdukcapil.",
+        img: "assets/img/svc-admin.jpg"
       },
       {
-        idx: "02",
-        href: "#layanan",
-        title: "Urus Layanan Harian",
-        desc: "Ajukan surat pengantar, jadwal angkut sampah, atau cek syarat dan alamat loket resmi.",
-        cta: "Buka layanan",
-        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="8" y1="13" x2="16" y2="13"/><line x1="8" y1="17" x2="13" y2="17"/></svg>`,
+        href: "#layanan/epuskesmas-pustaka",
+        title: "e-Puskesmas (PUSTAKA)",
+        desc: "Pendaftaran antrean online seluruh Puskesmas Kota Semarang.",
+        img: "assets/img/svc-health.jpg"
       },
       {
-        idx: "03",
-        href: "#peta",
-        title: "Pantau Peta & Bukti Tuntas",
-        desc: "Lihat laporan yang sedang ditangani beserta foto sebelum dan sesudah perbaikan secara terbuka.",
-        cta: "Lihat peta",
-        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>`,
+        href: "#layanan/bapenda-lakone-pbb",
+        title: "LAKONE & e-SPPT PBB",
+        desc: "Cek & unduh SPPT PBB-P2 serta pajak daerah Bapenda Semarang.",
+        img: "assets/img/svc-hero-wide.jpg"
       },
       {
-        idx: "04",
-        href: "#musyawarah",
-        title: "Forum Warga & Kerja Bakti",
-        desc: "Berdiskusi bersama tetangga, pengurus RT/RW, komunitas, dan petugas wilayah setempat.",
-        cta: "Buka musyawarah",
-        icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,
+        href: "#layanan/dpmptsp-perizinan",
+        title: "Perizinan DPMPTSP",
+        desc: "Izin usaha OSS-RBA, reklame & konsultasi perizinan daerah.",
+        img: "assets/img/svc-hero.jpg"
       },
+      {
+        href: "#layanan/dlh-sampah-lingkungan",
+        title: "Lingkungan & DLH",
+        desc: "Bank sampah RW, angkut sampah & pemangkasan pohon rawan.",
+        img: "assets/img/svc-waste.jpg"
+      }
     ];
 
-    const renderCaseCard = (r, i, total) => `
-      <div class="cin-case-top">
-        <span class="cin-case-idx tabular">Laporan ${String(i + 1).padStart(2, "0")} / ${String(total).padStart(2, "0")}</span>
-        <div class="cin-case-nav">
-          <button type="button" class="cin-case-arrow" id="cin-prev" aria-label="Laporan sebelumnya">&larr;</button>
-          <button type="button" class="cin-case-arrow" id="cin-next" aria-label="Laporan berikutnya">&rarr;</button>
-        </div>
-      </div>
-      <a href="#laporan/${esc(r.id)}" class="cin-case-body">
-        <div class="cin-case-copy">
-          <span class="cin-case-code tabular">${esc(r.id)} &middot; ${esc(DATA.STATUS_META[r.status].label)}</span>
-          <strong>${esc(r.title)}</strong>
-          <small>${esc(r.district)} &middot; Lihat detail &rarr;</small>
-        </div>
-        <img src="${esc(getHeroThumb(r))}" alt="${esc(r.title)}" width="96" height="72" class="cin-case-thumb" />
-      </a>
-    `;
+  main.innerHTML = `
+      <!-- 1. HERO FULL-BLEED NAVY GELAP (Search + Quick Chips + Animated C-Pin Beacon) -->
+      <section class="drb-hero" aria-label="Beranda Portal CIVORA Kota Semarang">
+        <img src="assets/img/hero-semarang.jpg" alt="Koridor jalan protokol Kota Semarang" class="drb-hero-bg" fetchpriority="high" />
+        <div class="drb-hero-scrim" aria-hidden="true"></div>
 
-    main.innerHTML = `
-      <!-- Section 1: Calm Full-Bleed Documentary Semarang Hero (Zero Duplicate Buttons) -->
-      <section class="cin-hero" aria-label="Beranda Portal CIVORA">
-        <img src="assets/img/hero-semarang.jpg" alt="Koridor pedestrian dan jalan protokol Kota Semarang saat senja" class="cin-hero-bg" fetchpriority="high" />
-        <div class="cin-hero-scrim" aria-hidden="true"></div>
+        <div class="land-wrap drb-hero-inner">
+          <div class="drb-hero-grid">
+            <div class="drb-hero-copy civ-rev civ-rev-left is-visible">
+              <span class="drb-eyebrow">Portal Warga Kota Semarang &middot; Satu Pintu</span>
+              <h1 class="drb-h1">CIVORA bersama<br/><span>warga Semarang.</span></h1>
+              <p class="drb-lead">Laporkan masalah kota, akses layanan resmi Pemkot Semarang, dan pantau bukti tuntas secara terbuka dari satu tempat.</p>
 
-        <div class="land-wrap cin-hero-inner">
-          <div class="cin-hero-grid">
-            <div class="cin-hero-copy">
-              <h1 class="cin-h1">Lapor masalah kota, urus layanan, &amp; <em>pantau hasilnya.</em></h1>
-              <p class="cin-lead">Warga tidak perlu bingung mencari dinas yang berwenang. Cukup lapor di satu pintu, lalu pantau perkembangan hingga ada bukti foto selesai.</p>
-              <div class="cin-cta-row">
-                <a href="#lapor" class="btn cin-btn-light">Buat Laporan Sekarang <span class="cin-btn-dot" aria-hidden="true">&rarr;</span></a>
-                <a href="#dashboard" class="btn cin-btn-ghost">Masuk ke Portal</a>
+              <form class="drb-search-bar" id="drb-hero-search" role="search" novalidate>
+                <label for="drb-search-inp" class="sr-only">Cari laporan atau layanan</label>
+                <input type="search" id="drb-search-inp" class="drb-search-inp" placeholder="Cari jalan, layanan, atau kode CVR-001..." autocomplete="off" />
+                <button type="submit" class="drb-search-btn" aria-label="Cari di CIVORA">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                    <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+                  </svg>
+                </button>
+              </form>
+
+              <div class="drb-quick-chips" aria-label="Pintasan kategori cepat">
+                <button type="button" class="drb-chip" data-quick-cat="jalan">Jalan</button>
+                <button type="button" class="drb-chip" data-quick-cat="drainase">Drainase</button>
+                <button type="button" class="drb-chip" data-quick-cat="lampu">Lampu Jalan</button>
+                <a href="#layanan/sidnok-adminduk" class="drb-chip">Si D&rsquo;Nok</a>
+                <a href="#layanan/bapenda-lakone-pbb" class="drb-chip">PBB-P2</a>
               </div>
             </div>
 
-            <aside class="cin-case-card" id="cin-case-card" aria-label="Contoh laporan warga">
-              ${renderCaseCard(featured[0], 0, featured.length)}
-            </aside>
-          </div>
-
-          <div class="cin-bottom-rail">
-            <span class="tag-subtle" style="color:#D4E2F0;">Data langsung di portal saat ini:</span>
-            <div class="cin-live-counts" aria-label="Ringkasan data aktif">
-              <div><strong class="tabular">${state.reports.length}</strong><span>Laporan tercatat</span></div>
-              <div><strong class="tabular">${tuntas.length}</strong><span>Tuntas berbukti foto</span></div>
-              <div><strong class="tabular">${DATA.SERVICES.length}</strong><span>Layanan harian aktif</span></div>
+            <!-- Floating 3D CIVORA C-Pin Emblem (NO shield!) -->
+            <div class="drb-hero-visual civ-rev civ-rev-up is-visible" aria-hidden="true">
+              <div class="drb-beacon-wrap">
+                <span class="drb-ring drb-ring-1"></span>
+                <span class="drb-ring drb-ring-2"></span>
+                <div class="drb-cpin-float">
+                  <img src="assets/img/civora-cpin-3d.jpg" alt="" width="440" height="440" class="drb-cpin-3d-img" fetchpriority="high" />
+                </div>
+                <span class="drb-float-dot drb-fd-1"></span>
+                <span class="drb-float-dot drb-fd-2"></span>
+                <span class="drb-float-dot drb-fd-3"></span>
+              </div>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Section 2: Easy Code Tracker Strip -->
-      <section class="cin-track-band" aria-label="Cek status laporan atau layanan">
+      <!-- 2. GRID 5 KARTU LAYANAN RESMI KOTA SEMARANG -->
+      <section class="drb-sec drb-sec-light" id="sec-layanan" aria-labelledby="drb-svc-title">
         <div class="land-wrap">
-          <form class="cin-track-bar" id="sd-track-form" novalidate>
-            <div class="cin-track-meta">
-              <label for="sd-track-input" class="cin-track-title">Sudah Punya Kode Laporan?</label>
-              <span class="cin-track-sub">Ketik kode laporan (CVR) atau layanan (LYN) untuk langsung cek statusnya.</span>
-            </div>
-            <div class="cin-track-controls">
-              <input type="search" id="sd-track-input" class="input cin-track-input" placeholder="Contoh: CVR-001 atau LYN-001" autocomplete="off" />
-              <button type="submit" class="btn btn-primary">Cek Status</button>
-            </div>
-            <div class="cin-track-quick">
-              <span>Contoh:</span>
-              <button type="button" data-quick-track="CVR-001">CVR-001</button>
-              <button type="button" data-quick-track="CVR-003">CVR-003</button>
-              <button type="button" data-quick-track="LYN-001">LYN-001</button>
-            </div>
-          </form>
-        </div>
-      </section>
-
-      <!-- Section 3: 4 Plain-Language Primary Tasks (Zero Menu Overload) -->
-      <section id="sec-layanan" class="land-section" aria-label="Pilihan keperluan utama">
-        <div class="land-wrap">
-          <div class="cin-sec-head">
-            <div>
-              <span class="cin-sec-kicker">Mulai Dari Sini</span>
-              <h2>Pilih Keperluan Anda</h2>
-              <p>Empat layanan utama dalam bahasa sederhana, bisa langsung dipakai tanpa panduan rumit.</p>
-            </div>
-            <a href="#dashboard" class="btn btn-outline btn-sm">Buka Beranda Kerja &rarr;</a>
+          <div class="drb-split-head">
+            <h2 class="drb-h2 civ-rev civ-rev-left" id="drb-svc-title">Layanan Publik<br/>untuk <span>Warga</span></h2>
+            <p class="drb-head-sub civ-rev civ-rev-right">Akses langsung layanan daring resmi Pemerintah Kota Semarang lengkap dengan syarat dokumen dan tautan portal resmi.</p>
           </div>
 
-          <div class="cin-four-grid">
-            ${coreTasks
+          <div class="drb-svc-grid">
+            ${serviceCards
               .map(
-                (item) => `
-                <a href="${item.href}" class="sd-dir-cell">
-                  <div class="sd-dir-top">
-                    <span class="sd-dir-icon">${item.icon}</span>
-                    <span class="sd-dir-idx">${item.idx}</span>
+                (s, i) => `
+              <a href="${esc(s.href)}" class="drb-svc-card civ-rev civ-rev-up" style="--stagger:${i * 70}ms;">
+                <div class="drb-svc-copy">
+                  <h3>${esc(s.title)}</h3>
+                  <p>${esc(s.desc)}</p>
+                </div>
+                <div class="drb-svc-media">
+                  <img src="${esc(s.img)}" alt="${esc(s.title)}" width="320" height="190" loading="lazy" />
+                </div>
+                <span class="drb-svc-arrow" aria-hidden="true">&rarr;</span>
+              </a>`
+      )
+      .join("")}
+          </div>
+        </div>
+      </section>
+
+      <!-- 3. BANNER KARTU NAVY ROUNDED (Satu Pintu CIVORA) -->
+      <section class="drb-sec drb-sec-white" aria-label="Portal Satu Pintu CIVORA">
+        <div class="land-wrap">
+          <div class="drb-app-banner civ-rev civ-rev-up">
+            <div class="drb-app-copy civ-rev civ-rev-left">
+              <span class="drb-app-kicker">Satu Pintu Digital</span>
+              <h2 class="drb-app-title">Portal <span>CIVORA</span> Semarang</h2>
+              <p>Buat laporan dalam 4 langkah mudah, lacak status secara terbuka, dan cek bukti foto sebelum–sesudah langsung dari perangkat Anda.</p>
+              <div class="drb-app-actions">
+                <a href="#peta" class="btn drb-btn-orange">Buka Peta Laporan &rarr;</a>
+                <a href="#lapor" class="btn drb-btn-outline-light">Buat Laporan</a>
+              </div>
+            </div>
+
+            <div class="drb-app-preview civ-rev civ-rev-right" aria-hidden="true">
+              <div class="drb-phone-mock">
+                <div class="drb-phone-notch"></div>
+                <div class="drb-phone-head">
+                  <strong>civora</strong>
+                  <span>Semarang</span>
+                </div>
+                <div class="drb-phone-stats">
+                  <div><strong class="tabular">${state.reports.length}</strong><small>Laporan</small></div>
+                  <div><strong class="tabular">${tuntas.length}</strong><small>Tuntas</small></div>
+                </div>
+                <div class="drb-phone-mini-row"><span>16</span><small>Kecamatan Terjangkau</small></div>
+                <div class="drb-phone-mini-row"><span>177</span><small>Kelurahan Lengkap</small></div>
+                <div class="drb-phone-mini-row is-teal"><span>6</span><small>Layanan Resmi Pemkot</small></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. LAPORAN & BUKTI TUNTAS TERKINI (Split Feature: 1 Besar + 3 Baris) -->
+      <section class="drb-sec drb-sec-light" id="sec-bukti" aria-labelledby="drb-news-title">
+        <div class="land-wrap">
+          <div class="drb-split-head">
+            <h2 class="drb-h2 civ-rev civ-rev-left" id="drb-news-title">Laporan &amp; Bukti <span>Terkini</span></h2>
+            <a href="#laporan" class="drb-see-all civ-rev civ-rev-right">Lihat Semua <span aria-hidden="true">&rarr;</span></a>
+          </div>
+
+          <div class="drb-news-grid">
+            ${
+              heroFeat
+                ? `<a href="#laporan/${esc(heroFeat.id)}" class="drb-news-feat civ-rev civ-rev-up">
+                     <img src="${esc(getRepThumb(heroFeat))}" alt="${esc(heroFeat.title)}" width="640" height="440" loading="lazy" />
+                     <div class="drb-news-scrim" aria-hidden="true"></div>
+                     <div class="drb-news-feat-body">
+                       <span class="drb-feat-pill">${esc(heroFeat.id)} &middot; ${esc(DATA.STATUS_META[toStatusKey(heroFeat.status)]?.label || heroFeat.status)}</span>
+                       <h3>${esc(heroFeat.title)}</h3>
+                       <small>${esc(heroFeat.district)} &middot; ${esc(formatSlashDate(heroFeat.updatedAt))}</small>
+                     </div>
+                   </a>`
+                : ""
+            }
+
+            <div class="drb-news-list">
+              ${sideReports
+                .map(
+                  (r, i) => `
+                <a href="#laporan/${esc(r.id)}" class="drb-news-item civ-rev civ-rev-right" style="--stagger:${i * 90}ms;">
+                  <img src="${esc(getRepThumb(r))}" alt="" width="112" height="80" loading="lazy" class="drb-news-thumb" />
+                  <div class="drb-news-copy">
+                    <span class="drb-news-meta">${esc(r.id)} &middot; ${esc(DATA.STATUS_META[toStatusKey(r.status)]?.label || r.status)}</span>
+                    <h3>${esc(r.title)}</h3>
+                    <small>${esc(r.district)} &middot; ${esc(formatSlashDate(r.updatedAt))}</small>
                   </div>
-                  <h3>${item.title}</h3>
-                  <p>${item.desc}</p>
-                  <span class="sd-dir-go">${item.cta} &rarr;</span>
-                </a>
-              `
-              )
-              .join("")}
-          </div>
-        </div>
-      </section>
-
-      <!-- Section 4: Documentary Before / After Evidence Spotlight -->
-      <section id="sec-bukti" class="intl-spotlight" aria-label="Contoh bukti tuntas terbuka">
-        <div class="land-wrap">
-          <div class="intl-spotlight-grid">
-            <div class="intl-proof-frame">
-              <div class="compare-box" id="land-compare-box">
-                <img src="${esc(proofReport.afterPhoto || "assets/img/impact-after.jpg")}" alt="Kondisi sesudah penanganan ${esc(proofReport.id)}" width="720" height="450" loading="lazy" />
-                <div class="compare-before" id="land-compare-before" style="clip-path: inset(0 50% 0 0);">
-                  <img src="${esc(proofReport.beforePhoto || "assets/img/impact-before.jpg")}" alt="Kondisi sebelum penanganan ${esc(proofReport.id)}" width="720" height="450" loading="lazy" />
-                </div>
-                <div class="compare-divider" id="land-compare-divider" style="left:50%;">
-                  <div class="compare-knob" aria-hidden="true">&harr;</div>
-                </div>
-                <span class="compare-label compare-label-left">Sebelum</span>
-                <span class="compare-label compare-label-right">Sesudah (Selesai)</span>
-                <input type="range" min="5" max="95" value="50" class="compare-range" id="land-compare-range" aria-label="Geser perbandingan foto sebelum dan sesudah" />
-              </div>
-              <div class="intl-proof-cap">
-                <span>Geser garis tengah ke kiri atau kanan untuk membandingkan foto</span>
-                <span class="dossier-code">${esc(proofReport.id)}</span>
-              </div>
-            </div>
-
-            <div class="intl-case-panel">
-              <span class="cin-sec-kicker">Bukti Selesai Terbuka</span>
-              <h2>${esc(proofReport.title)}</h2>
-              <p class="intl-case-desc">Laporan baru dianggap selesai jika petugas sudah mengunggah foto hasil perbaikan. Jika hasilnya belum sesuai, pelapor bisa mengajukan sanggahan.</p>
-              <dl class="intl-case-meta">
-                <div><dt>Kode Laporan</dt><dd class="tabular">${esc(proofReport.id)}</dd></div>
-                <div><dt>Wilayah</dt><dd>${esc(proofReport.district)}</dd></div>
-                <div><dt>Status</dt><dd>${renderStatusBadge(proofReport.status)}</dd></div>
-                <div><dt>Penanggung Jawab</dt><dd>${esc(proofReport.assignedTo)}</dd></div>
-              </dl>
-              <div class="intl-case-actions">
-                <a href="#laporan/${esc(proofReport.id)}" class="btn btn-primary">Lihat Rincian ${esc(proofReport.id)}</a>
-                <a href="#aksi" class="btn btn-outline">Bukti Selesai Lainnya</a>
-              </div>
+                  <span class="drb-news-arrow" aria-hidden="true">&rarr;</span>
+                </a>`
+                )
+                .join("")}
             </div>
           </div>
         </div>
       </section>
 
-      <!-- Section 5: Plain-Language Privacy, Emergency & Portal Entry -->
-      <section id="sec-mulai" class="land-info-band" aria-label="Bantuan, privasi, dan akses portal">
+      <!-- 5. BANNER FOTO FULL-BLEED (Hadir di Tengah Warga) -->
+      <section class="drb-full-band" aria-label="Kolaborasi warga dan dinas">
+        <img src="assets/img/prop-community.jpg" alt="Suasana ruang publik dan interaksi warga Kota Semarang" class="drb-full-bg" loading="lazy" />
+        <div class="drb-full-scrim" aria-hidden="true"></div>
+        <div class="land-wrap drb-full-inner">
+          <div class="drb-full-copy civ-rev civ-rev-left">
+            <h2>Hadir di Tengah<br/><span>Warga Semarang.</span></h2>
+            <p>Warga, komunitas lapangan, dan dinas teknis bekerja dalam satu alur transparan — setiap laporan memiliki penanggung jawab jelas hingga bukti foto selesai terbit.</p>
+            <a href="#komunitas" class="btn drb-btn-orange">Kenali Komunitas &rarr;</a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. JARINGAN LAYANAN 16 KECAMATAN / 177 KELURAHAN (Interactive Mini-Map) -->
+      <section class="drb-sec drb-sec-white" aria-labelledby="drb-map-title">
         <div class="land-wrap">
-          <div class="sd-info-grid">
+          <div class="drb-split-head">
+            <h2 class="drb-h2 civ-rev civ-rev-left" id="drb-map-title">Jaringan laporan di seluruh<br/><span>Kota Semarang</span></h2>
+            <div class="civ-rev civ-rev-right drb-map-cta-col">
+              <p>Mencakup <strong>16 kecamatan</strong> dan <strong>177 kelurahan</strong> dengan filter wilayah berjenjang dan lapisan heatmap urgensi.</p>
+              <a href="#peta" class="btn drb-btn-orange btn-sm">Buka Peta Interaktif &rarr;</a>
+            </div>
+          </div>
+
+          <div class="drb-map-frame civ-rev civ-rev-up">
+            <div id="land-map" aria-label="Peta sebaran laporan Kota Semarang"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 7. INFORMASI PUBLIK. MUDAH DIAKSES. (Split 2 Kolom + 4 List Row) -->
+      <section class="drb-sec drb-sec-light" id="sec-mulai" aria-labelledby="drb-info-title">
+        <div class="land-wrap drb-info-grid">
+          <div class="civ-rev civ-rev-left">
+            <span class="drb-info-kicker">Transparansi &amp; Bantuan</span>
+            <h2 class="drb-h2" id="drb-info-title">Informasi Publik.<br/><span>Mudah Diakses.</span></h2>
+            <p class="drb-head-sub" style="margin-top:10px; margin-bottom:18px;">Semua data agregat wilayah, arsip bukti tuntas, dan ruang musyawarah dapat diperiksa warga tanpa biaya.</p>
+            <a href="#analitik" class="btn drb-btn-orange btn-sm">Lihat Data Wilayah &rarr;</a>
+          </div>
+
+          <div class="drb-info-list">
+            <a href="#analitik" class="drb-info-row civ-rev civ-rev-right" style="--stagger:0ms;"><span>Sebaran &amp; Analitik 16 Kecamatan</span><span aria-hidden="true">&rarr;</span></a>
+            <a href="#aksi" class="drb-info-row civ-rev civ-rev-right" style="--stagger:70ms;"><span>Arsip Bukti Tuntas Terbuka</span><span aria-hidden="true">&rarr;</span></a>
+            <a href="#transparansi" class="drb-info-row civ-rev civ-rev-right" style="--stagger:140ms;"><span>Daftar Proyek Kota Semarang</span><span aria-hidden="true">&rarr;</span></a>
+            <a href="#musyawarah" class="drb-info-row civ-rev civ-rev-right" style="--stagger:210ms;"><span>Forum Warga &amp; Aturan Anti-Spam</span><span aria-hidden="true">&rarr;</span></a>
+          </div>
+        </div>
+      </section>
+
+      <!-- 8. KOMITMEN LAYANAN TERBUKA (Split Editorial, zero fake portraits) -->
+      <section class="drb-sec drb-sec-white" aria-label="Komitmen transparansi CIVORA">
+        <div class="land-wrap drb-quote-grid">
+          <div class="drb-quote-copy civ-rev civ-rev-left">
+            <span class="drb-info-kicker">Komitmen Portal</span>
+            <blockquote>&ldquo;Setiap laporan warga harus <span>terukur prosesnya</span> dan berakhir pada <span>bukti nyata.</span>&rdquo;</blockquote>
+            <p>Metadata EXIF foto dibersihkan otomatis demi privasi pelapor. Verifikator tidak diperbolehkan menutup tuntas laporan yang diverifikasinya sendiri.</p>
+          </div>
+          <div class="drb-quote-art civ-rev civ-rev-up">
+            <img src="assets/img/svc-hero-wide.jpg" alt="Ilustrasi pelayanan warga terpadu Kota Semarang" width="960" height="540" loading="lazy" />
+          </div>
+        </div>
+      </section>
+
+      <!-- 9. FOOTER NAVY GELAP + WATERMARK RAKSASA CIVORA -->
+      <footer class="drb-footer" aria-label="Footer CIVORA Kota Semarang">
+        <div class="land-wrap drb-footer-top">
+          <div class="drb-footer-brand civ-rev civ-rev-left">
+            <div class="drb-footer-logo">
+              <svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true">
+                <path d="M76.05 28.14 A34 34 0 1 0 76.05 71.86" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" />
+                <path fill-rule="evenodd" fill="#F2994A" d="M50 70 C50 70 37 56 37 46 A13 13 0 0 1 63 46 C63 56 50 70 50 70Z M50 41 a5 5 0 1 0 0.01 0Z" />
+                <circle cx="84" cy="50" r="6" fill="#3CC7BC" />
+              </svg>
+              <strong>civora</strong>
+            </div>
+            <p>Satu pintu layanan publik, peta laporan, dan Forum Warga Kota Semarang. Mockup simulasi tanpa backend.</p>
+          </div>
+
+          <div class="drb-footer-cols civ-rev civ-rev-right">
             <div>
-              <h2>Keamanan Data &amp; Bantuan Darurat</h2>
-              <ul class="sd-notice-list">
-                <li>
-                  <strong>Identitas Anda Dirahasiakan</strong>
-                  Nama dan nomor HP pelapor tidak ditampilkan ke umum. Data lokasi otomatis pada file foto (EXIF) langsung dihapus sebelum disimpan.
-                </li>
-                <li>
-                  <strong>Keadaan Darurat (Kebakaran / Kecelakaan)</strong>
-                  Jangan menunggu laporan web. Segera hubungi [NOMOR DARURAT: diverifikasi Pemkot].
-                </li>
-                <li>
-                  <strong>Penanda Instansi &amp; Waktu Layanan</strong>
-                  Label [NAMA DINAS] dan [SLA: ditetapkan dinas] adalah penanda resmi sementara menunggu ketetapan Pemerintah Kota Semarang.
-                </li>
-              </ul>
+              <h4>Layanan</h4>
+              <a href="#lapor">Buat Laporan</a>
+              <a href="#layanan">Layanan Harian</a>
+              <a href="#peta">Peta Laporan</a>
+              <a href="#musyawarah">Forum Warga</a>
             </div>
-
-            <div class="sd-portal-box">
-              <h3>Siap Menggunakan CIVORA?</h3>
-              <p>Buka portal untuk melihat peta laporan, mengajukan layanan harian, atau masuk dengan nomor HP (OTP).</p>
-              <div class="sd-portal-actions">
-                <a href="#dashboard" class="btn btn-primary btn-block">Masuk ke Portal CIVORA</a>
-                <a href="#masuk" class="btn btn-outline btn-block">Masuk / Daftar Pakai Nomor HP</a>
-                <button type="button" class="btn btn-ghost btn-block" id="btn-replay-intro">Putar Ulang Animasi Pembuka</button>
-              </div>
+            <div>
+              <h4>Transparansi</h4>
+              <a href="#aksi">Bukti Tuntas</a>
+              <a href="#analitik">Data Wilayah</a>
+              <a href="#transparansi">Proyek Kota</a>
+              <a href="#komunitas">Komunitas</a>
+            </div>
+            <div>
+              <h4>Akses</h4>
+              <a href="#masuk">Masuk Akun</a>
+              <a href="#dashboard">Buka Portal</a>
+              <button type="button" class="drb-footer-demo-btn" id="land-demo-btn">Mode Demo</button>
             </div>
           </div>
         </div>
-      </section>
+        <div class="drb-footer-watermark" aria-hidden="true">CIVORA</div>
+        <div class="land-wrap drb-footer-bottom">
+          <span>&copy; 2026 CIVORA Kota Semarang &middot; Placeholder instansi &amp; SLA menunggu ketetapan Pemkot.</span>
+          <span>Darurat jiwa: ${esc(DATA.EMERGENCY_NUMBER)}</span>
+        </div>
+      </footer>
     `;
 
-    // Wire floating hero case switcher
-    const bindCaseSwitcher = () => {
-      const card = document.getElementById("cin-case-card");
-      if (!card) return;
-      const prev = card.querySelector("#cin-prev");
-      const next = card.querySelector("#cin-next");
-      if (prev) {
-        prev.addEventListener("click", () => {
-          featIdx = (featIdx - 1 + featured.length) % featured.length;
-          card.innerHTML = renderCaseCard(featured[featIdx], featIdx, featured.length);
-          bindCaseSwitcher();
-        });
-      }
-      if (next) {
-        next.addEventListener("click", () => {
-          featIdx = (featIdx + 1) % featured.length;
-          card.innerHTML = renderCaseCard(featured[featIdx], featIdx, featured.length);
-          bindCaseSwitcher();
-        });
-      }
-    };
-    bindCaseSwitcher();
-
-    // Wire code tracker
-    const trackForm = document.getElementById("sd-track-form");
-    const trackInput = document.getElementById("sd-track-input");
-    const runTrack = (rawCode) => {
-      const code = (rawCode || "").trim().toUpperCase();
-      if (!code) {
-        showToast("Ketik kode laporan (mis. CVR-001) atau layanan (mis. LYN-001).", "info");
-        if (trackInput) trackInput.focus();
-        return;
-      }
-      const rep = state.reports.find((r) => r.id.toUpperCase() === code);
-      if (rep) {
-        navigate(`#laporan/${rep.id}`);
-        return;
-      }
-      const svc = state.serviceTickets.find((t) => t.id.toUpperCase() === code);
-      if (svc) {
-        ui.akunTab = "layanan";
-        navigate("#akun");
-        showToast(`Tiket layanan ${svc.id} ditemukan (${svc.status}).`, "success");
-        return;
-      }
-      showToast(`Kode "${code}" tidak ditemukan. Coba ketik CVR-001 atau LYN-001.`, "warning");
-    };
-
-    if (trackForm) {
-      trackForm.addEventListener("submit", (e) => {
+    // Bind Hero Search
+    const heroForm = document.getElementById("drb-hero-search");
+    if (heroForm) {
+      heroForm.addEventListener("submit", (e) => {
         e.preventDefault();
-        runTrack(trackInput ? trackInput.value : "");
+        const q = (document.getElementById("drb-search-inp").value || "").trim();
+        if (!q) {
+          window.location.hash = "#peta";
+          return;
+        }
+        const upper = q.toUpperCase();
+        const exactReport = state.reports.find((r) => r.id.toUpperCase() === upper);
+        if (exactReport) {
+          window.location.hash = `#laporan/${exactReport.id}`;
+          return;
+        }
+        ui.mapFilters = { ...ui.mapFilters, q };
+        window.location.hash = "#peta";
       });
     }
-    main.querySelectorAll("[data-quick-track]").forEach((btn) => {
+
+    // Bind Quick Chips
+    main.querySelectorAll("[data-quick-cat]").forEach((btn) => {
       btn.addEventListener("click", () => {
-        const code = btn.getAttribute("data-quick-track");
-        if (trackInput) trackInput.value = code;
-        runTrack(code);
+        ui.mapFilters = { q: "", category: btn.getAttribute("data-quick-cat"), status: "all", urgency: "all", district: "all", kelurahan: "all" };
+        window.location.hash = "#peta";
       });
     });
 
-    // Wire before/after evidence slider
-    const landRange = document.getElementById("land-compare-range");
-    if (landRange) {
-      landRange.addEventListener("input", () => {
-        const val = Number(landRange.value);
-        const before = document.getElementById("land-compare-before");
-        const divider = document.getElementById("land-compare-divider");
-        if (before) before.style.clipPath = `inset(0 ${100 - val}% 0 0)`;
-        if (divider) divider.style.left = `${val}%`;
-      });
+    // Footer Demo Mode Trigger
+    const landDemo = document.getElementById("land-demo-btn");
+    if (landDemo) landDemo.addEventListener("click", openDemoModeModal);
+
+    // Real Interactive Leaflet Mini-Map for Semarang Network Section
+    const miniMap = createLeafletMap("land-map", SEMARANG_CENTER, 12, "standard");
+    if (miniMap) {
+      state.reports
+        .filter((r) => !["digabung", "ditolak"].includes(toStatusKey(r.status)))
+        .forEach((r) => {
+          window.L.marker([r.lat, r.lng], { icon: createPinIcon(r) })
+            .addTo(miniMap)
+            .bindPopup(
+              `<div style="max-width:200px; font-family:var(--font-sans);">
+                <div style="font-size:11px; font-weight:700; color:#4E6072;">${esc(r.id)} &middot; ${esc(DATA.STATUS_META[toStatusKey(r.status)]?.label || r.status)}</div>
+                <div style="font-size:12.5px; font-weight:700; margin:3px 0 6px;">${esc(r.title)}</div>
+                <a href="#laporan/${esc(r.id)}" style="font-size:11.5px; font-weight:700; color:#12355B; text-decoration:underline;">Buka Detail</a>
+              </div>`
+            );
+        });
     }
 
-    const replayBtn = document.getElementById("btn-replay-intro");
-    if (replayBtn) replayBtn.addEventListener("click", () => playIntroCurtain(true));
+    // Smooth Directional Scroll Reveal Observer (left/right -> center, bottom -> top)
+    const revEls = main.querySelectorAll(".civ-rev:not(.is-visible)");
+    if ("IntersectionObserver" in window && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      const io = new IntersectionObserver(
+        (entries) => {
+          entries.forEach((entry) => {
+            if (entry.isIntersecting) {
+              entry.target.classList.add("is-visible");
+              io.unobserve(entry.target);
+            }
+          });
+        },
+        { threshold: 0.14, rootMargin: "0px 0px -40px 0px" }
+      );
+      revEls.forEach((el) => io.observe(el));
+    } else {
+      revEls.forEach((el) => el.classList.add("is-visible"));
+    }
   }
