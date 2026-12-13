@@ -135,32 +135,28 @@
         const setFrame = (frameIdx) => {
           if (activeFlyer !== flyer) return;
           flyer.querySelectorAll(".cpin-frame").forEach((img, i) => {
-            img.classList.toggle("is-active", i <= frameIdx);
+            img.classList.toggle("is-active", i === frameIdx);
           });
         };
 
-        // 220ms: Open curtains + start silky FLIP glide to exact landing spot (0, 0, scale 1)
+        // 200ms: Open curtains + start smooth straight FLIP glide to exact landing spot
         introTimers.push(setTimeout(() => {
           clone.classList.add("is-open");
-          flyer.style.transition = "transform 1380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease";
+          flyer.style.transition = "transform 1280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease";
           flyer.style.transform = "translate3d(0px, 0px, 0) scale(1)";
-        }, 220));
+        }, 200));
 
-        // Frame 2 (~7-10° turn awakening)
-        introTimers.push(setTimeout(() => setFrame(1), 500));
+        // Clean single-direction forward progression: F1 -> F2 -> F3 -> F4
+        introTimers.push(setTimeout(() => setFrame(1), 460));
+        introTimers.push(setTimeout(() => setFrame(2), 820));
+        introTimers.push(setTimeout(() => setFrame(3), 1160));
 
-        // Frame 3 (~12° tilt with soft diagonal glass shimmer)
-        introTimers.push(setTimeout(() => setFrame(2), 880));
-
-        // Frame 4 (full glossy hero render)
-        introTimers.push(setTimeout(() => setFrame(3), 1240));
-
-        // Seamless pixel-identical handoff to real floating hero 3D C-Pin
+        // Seamless landing: real hero C-Pin starts floating gently from 0px after takeover
         introTimers.push(setTimeout(() => {
           const hv = document.querySelector(".drb-hero-visual");
           if (hv) hv.classList.remove("is-awaiting-intro");
           if (activeFlyer === flyer) flyer.classList.add("is-fading");
-        }, 1620));
+        }, 1520));
       } else {
         clone.classList.add("is-open");
         if (heroVis) heroVis.classList.remove("is-awaiting-intro");

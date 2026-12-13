@@ -9213,10 +9213,10 @@ body.is-landing .app-main {
   }
 }
 
-/* Floating Keyframes for Hero 3D C-Pin */
+/* Floating Keyframes for Hero 3D C-Pin (pure smooth vertical float, zero wobble) */
 @keyframes drbFloat {
-  0%, 100% { transform: translate3d(0, 0, 0) rotate(-1deg); }
-  50% { transform: translate3d(0, -14px, 0) rotate(1.5deg); }
+  0%, 100% { transform: translate3d(0, 0, 0); }
+  50% { transform: translate3d(0, -10px, 0); }
 }
 @keyframes drbRiseIn {
   0% { opacity: 0; transform: translate3d(0, 44px, 0) scale(0.94); }
@@ -10117,8 +10117,12 @@ body.is-landing .app-main {
 }
 .drb-hero-visual.is-awaiting-intro .drb-beacon-wrap {
   opacity: 0;
-  transform: scale(0.98);
+  transform: scale(1);
   transition: none;
+}
+.drb-hero-visual.is-awaiting-intro .drb-cpin-float {
+  animation: none !important;
+  transform: translate3d(0, 0, 0);
 }
 .drb-hero-visual .drb-beacon-wrap {
   transition: opacity 400ms cubic-bezier(0.22, 1, 0.36, 1), transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
