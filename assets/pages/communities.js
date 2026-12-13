@@ -164,7 +164,7 @@
       createEvtBtn.addEventListener("click", () => {
         openModal(
           "Buat Jadwal Kerja Bakti",
-          "Agenda baru otomatis tampil di halaman Komunitas dan Musyawarah Warga.",
+          "Agenda baru otomatis tampil di halaman Komunitas dan Forum Warga.",
           `
             <form id="evt-form" class="field" style="gap:12px;" novalidate>
               <div class="field"><label class="field-label" for="ev-title">Nama Kegiatan (Wajib)</label><input class="input" id="ev-title" autofocus required placeholder="Contoh: Pembersihan Saluran RW 02" /></div>

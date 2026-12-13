@@ -47,7 +47,7 @@
       {
         idx: "04",
         href: "#musyawarah",
-        title: "Musyawarah & Kerja Bakti",
+        title: "Forum Warga & Kerja Bakti",
         desc: "Berdiskusi bersama tetangga, pengurus RT/RW, komunitas, dan petugas wilayah setempat.",
         cta: "Buka musyawarah",
         icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>`,

@@ -50,7 +50,7 @@
             { nav: "dashboard", href: "#dashboard", icon: "home", label: "Beranda Publik" },
             { nav: "peta", href: "#peta", icon: "map", label: "Peta Laporan" },
             { nav: "layanan", href: "#layanan", icon: "doc", label: "Layanan Harian" },
-            { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Musyawarah" },
+            { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Forum Warga" },
             { nav: "aksi", href: "#aksi", icon: "check", label: "Bukti Tuntas" },
           ]}
         ],
@@ -63,7 +63,7 @@
           { nav: "peta", href: "#peta", icon: "map", label: "Peta" },
           { nav: "layanan", href: "#layanan", icon: "doc", label: "Layanan" },
           { nav: "lapor", href: "#lapor", icon: "plus", label: "Lapor", fab: true },
-          { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Musyawarah" },
+          { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Forum Warga" },
           { nav: "akun", href: "#akun", icon: "user", label: "Akun" },
         ]
       };
@@ -81,7 +81,7 @@
           ]},
           { group: "Lingkungan", items: [
             { nav: "peta", href: "#peta", icon: "map", label: "Peta Laporan" },
-            { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Musyawarah" },
+            { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Forum Warga" },
             { nav: "komunitas", href: "#komunitas", icon: "users", label: "Kerja Bakti" },
           ]}
         ],
@@ -94,7 +94,7 @@
           { nav: "peta", href: "#peta", icon: "map", label: "Peta" },
           { nav: "layanan", href: "#layanan", icon: "doc", label: "Layanan" },
           { nav: "lapor", href: "#lapor", icon: "plus", label: "Lapor", fab: true },
-          { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Musyawarah" },
+          { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Forum Warga" },
           { nav: "akun", href: "#akun", icon: "user", label: "Akun" },
         ]
       };
@@ -112,7 +112,7 @@
           { group: "Wilayah & Warga", items: [
             { nav: "peta", href: "#peta", icon: "map", label: "Peta Wilayah" },
             { nav: "komunitas", href: "#komunitas", icon: "users", label: "Jadwal Kerja Bakti" },
-            { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Musyawarah" },
+            { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Forum Warga" },
           ]}
         ],
         more: [
@@ -423,7 +423,7 @@
           });
           state.discussions.filter((d) => !d.hiddenByModerator).forEach((d) => {
             if (!q || `${d.title} ${d.district} ${d.body}`.toLowerCase().includes(q)) {
-              items.push({ kind: "Musyawarah", code: d.id, title: d.title, sub: `${d.district} · ${d.comments.length} tanggapan`, hash: `#musyawarah/${d.id}` });
+              items.push({ kind: "Forum Warga", code: d.id, title: d.title, sub: `${d.district} · ${d.comments.length} tanggapan`, hash: `#musyawarah/${d.id}` });
             }
           });
           DATA.PUBLIC_PROJECTS.forEach((p) => {

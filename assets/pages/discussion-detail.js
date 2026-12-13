@@ -171,7 +171,7 @@ function renderDiscussionDetailView(main, topicId) {
 
       <details class="panel msw-rules" open>
         <summary class="msw-rules-head">
-          <span class="msw-rules-title">Aturan Ruang Musyawarah &amp; Perlindungan Anti-Spam</span>
+          <span class="msw-rules-title">Aturan Forum Warga &amp; Perlindungan Anti-Spam</span>
           <span class="msw-rules-sub">Jeda kirim 3 detik &middot; Tanpa data pribadi &middot; Terpantau moderator</span>
         </summary>
         <ul class="msw-rules-list">
@@ -234,7 +234,7 @@ function renderDiscussionDetailView(main, topicId) {
 
       <section class="panel" aria-labelledby="msw-list-heading">
         <div class="panel-head" style="flex-wrap:wrap; gap:10px;">
-          <h2 class="panel-title" id="msw-list-heading">Alur Musyawarah (${sorted.length} dari ${stats.total})</h2>
+          <h2 class="panel-title" id="msw-list-heading">Alur Forum Warga (${sorted.length} dari ${stats.total})</h2>
           <span class="tag-subtle">Tanggapan Resmi disematkan di paling atas</span>
         </div>
 

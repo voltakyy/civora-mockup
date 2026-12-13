@@ -42,7 +42,7 @@
           { label: "Buka Peta Laporan", href: "#peta" },
           { label: "Katalog Layanan", href: "#layanan" },
           { label: "Arsip Bukti Tuntas", href: "#transparansi" },
-          { label: "Musyawarah Warga", href: "#musyawarah" },
+          { label: "Forum Warga", href: "#musyawarah" },
         ],
       },
       warga: {
@@ -55,7 +55,7 @@
         shortcuts: [
           { label: "+ Buat Laporan Baru", href: "#lapor" },
           { label: "Ajukan Layanan", href: "#layanan" },
-          { label: "Musyawarah Warga", href: "#musyawarah" },
+          { label: "Forum Warga", href: "#musyawarah" },
           { label: "Agenda Kerja Bakti", href: "#komunitas" },
         ],
       },
@@ -70,7 +70,7 @@
           { label: "Daftar Laporan", href: "#laporan" },
           { label: "Kelola Kerja Bakti", href: "#komunitas" },
           { label: "Peta Wilayah", href: "#peta" },
-          { label: "Musyawarah Warga", href: "#musyawarah" },
+          { label: "Forum Warga", href: "#musyawarah" },
         ],
       },
       petugas: {
@@ -96,7 +96,7 @@
         boundary: "Setiap keputusan moderasi dan pemisahan laporan wajib menyertakan alasan tertulis pada riwayat.",
         shortcuts: [
           { label: "Daftar Laporan", href: "#laporan" },
-          { label: "Moderasi Musyawarah", href: "#musyawarah" },
+          { label: "Moderasi Forum Warga", href: "#musyawarah" },
           { label: "Peta Sebaran Wilayah", href: "#peta" },
           { label: "Transparansi Bukti", href: "#transparansi" },
         ],

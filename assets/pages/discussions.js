@@ -15,10 +15,10 @@
       <div class="container">
         <div class="page-head">
           <div>
-            <h1>Musyawarah Warga</h1>
+            <h1>Forum Warga</h1>
             <p>Pembahasan terbuka tingkat kecamatan dan tindak lanjut isu bersama. Topik warga langsung tayang dengan moderasi pasca-tayang.</p>
           </div>
-          <button type="button" class="btn btn-primary" id="btn-new-topic">Buat Topik Musyawarah</button>
+          <button type="button" class="btn btn-primary" id="btn-new-topic">Buat Topik Forum</button>
         </div>
 
         <div class="tabs-wrap">
@@ -192,7 +192,7 @@
     document.getElementById("btn-new-topic").addEventListener("click", () => {
       requireLoginOrRun("membuat topik musyawarah", () => {
         openModal(
-          "Buat Topik Musyawarah Baru",
+          "Buat Topik Forum Baru",
           "Topik langsung tayang secara terbuka dan dimoderasi setelah tayang.",
           `
             <form id="topic-form" class="field" style="gap:12px;" novalidate>

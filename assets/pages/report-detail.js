@@ -177,7 +177,7 @@
                   ${relatedTopic ? `
                     <a href="#musyawarah/${esc(relatedTopic.id)}" class="ledger-row">
                       <div class="ledger-main">
-                        <div class="ledger-top"><span class="badge badge-diverifikasi">Musyawarah</span><span class="tag-subtle tabular">${relatedTopic.comments.length} tanggapan</span></div>
+                        <div class="ledger-top"><span class="badge badge-diverifikasi">Forum Warga</span><span class="tag-subtle tabular">${relatedTopic.comments.length} tanggapan</span></div>
                         <div class="ledger-title" style="font-size:var(--text-sm);">${esc(relatedTopic.title)}</div>
                       </div>
                     </a>
@@ -247,8 +247,8 @@
                 }
                 ${
                   relatedTopic
-                    ? `<a href="#musyawarah/${esc(relatedTopic.id)}" class="btn btn-ghost btn-block">Diskusi Musyawarah (${relatedTopic.comments.length})</a>`
-                    : `<a href="#musyawarah" class="btn btn-ghost btn-block">Bahas di Musyawarah</a>`
+                    ? `<a href="#musyawarah/${esc(relatedTopic.id)}" class="btn btn-ghost btn-block">Diskusi Forum Warga (${relatedTopic.comments.length})</a>`
+                    : `<a href="#musyawarah" class="btn btn-ghost btn-block">Bahas di Forum Warga</a>`
                 }
               </div>
             </section>
