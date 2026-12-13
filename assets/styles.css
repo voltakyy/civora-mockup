@@ -2424,8 +2424,9 @@ html.intro-lock body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
+  text-align: center;
   gap: var(--s-4);
-  padding: var(--s-4);
+  padding: var(--s-5);
   transition: opacity 0.55s ease, transform 0.85s ease;
 }
 
@@ -2437,7 +2438,9 @@ html.intro-lock body {
 .intro-brand {
   display: flex;
   align-items: center;
+  justify-content: center;
   gap: clamp(12px, 2.2vw, 24px);
+  max-width: 100%;
 }
 
 .intro-mark {
@@ -2593,13 +2596,35 @@ html.intro-lock body {
 
 .intro-tag {
   margin: 0;
+  max-width: min(520px, 92vw);
+  text-align: center;
+  line-height: 1.5;
   color: #D2E0EE;
-  font-size: clamp(13px, 1.5vw, 15px);
+  font-size: clamp(12px, 1.5vw, 15px);
   font-weight: 600;
-  letter-spacing: 0.08em;
+  letter-spacing: 0.06em;
   text-transform: uppercase;
   opacity: 0;
   animation: intro-fade 0.65s 1.05s ease forwards;
+}
+
+@media (max-width: 520px) {
+  .intro-brand {
+    flex-direction: column;
+    gap: 8px;
+  }
+  .intro-mark {
+    width: clamp(104px, 32vw, 132px);
+  }
+  .intro-word {
+    justify-content: center;
+    font-size: clamp(42px, 13vw, 56px);
+  }
+  .intro-tag {
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    max-width: 28ch;
+  }
 }
 
 @keyframes intro-fade {
