@@ -10409,10 +10409,10 @@ body:not(.is-landing) .airy-cat-item:hover .airy-cat-circle {
   transform: translateY(-2px);
 }
 body:not(.is-landing) .airy-cat-item.is-active .airy-cat-circle {
-  background: #0B1F3A;
-  border-color: #0B1F3A;
-  color: #3CC7BC;
-  box-shadow: 0 6px 14px rgba(11, 31, 58, 0.2);
+  background: #FFFFFF;
+  border: 2px solid #0F766E;
+  color: #0F766E;
+  box-shadow: 0 4px 12px rgba(15, 118, 110, 0.14);
 }
 body:not(.is-landing) .airy-cat-item.is-active .airy-cat-lbl {
   color: #0B1F3A;
