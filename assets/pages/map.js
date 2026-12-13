@@ -2,7 +2,7 @@
   function getFilteredReports() {
     const { q, category, status, urgency, district, kelurahan } = ui.mapFilters;
     const query = q.trim().toLowerCase();
-    return state.reports.filter((r) => {
+    return sortReportsByPriority(state.reports.filter((r) => {
       if (category !== "all" && r.category !== category) return false;
       if (status !== "all" && r.status !== status) return false;
       if (urgency !== "all" && (r.urgency || "normal") !== urgency) return false;
@@ -10,7 +10,7 @@
       if (kelurahan && kelurahan !== "all" && (r.kelurahan || "") !== kelurahan) return false;
       if (query && !`${r.id} ${r.title} ${r.address} ${r.district} ${r.kelurahan || ""}`.toLowerCase().includes(query)) return false;
       return true;
-    });
+    }));
   }
 
   function renderMapView(main) {

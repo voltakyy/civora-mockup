@@ -75,12 +75,33 @@
     return `<span class="badge ${meta.badgeClass}">${statusIconSvg(meta.key)}<span>${esc(meta.label)}</span></span>`;
   }
 
+  const URG_WARN_SVG = `<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex-shrink:0;"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>`;
+
+  function sortReportsByPriority(list) {
+    const urgRank = (u) => {
+      const k = String(u || "normal").toLowerCase();
+      return k === "kritis" ? 3 : k === "tinggi" ? 2 : 1;
+    };
+    const isActive = (r) => !["tuntas", "ditolak", "digabung"].includes(String(r.status || "").toLowerCase());
+    return (list || []).slice().sort((a, b) => {
+      const aAct = isActive(a) ? 1 : 0;
+      const bAct = isActive(b) ? 1 : 0;
+      if (aAct !== bAct) return bAct - aAct;
+      if (aAct === 1) {
+        const diff = urgRank(b.urgency) - urgRank(a.urgency);
+        if (diff !== 0) return diff;
+      }
+      return String(b.updatedAt || b.createdAt || "").localeCompare(String(a.updatedAt || a.createdAt || ""));
+    });
+  }
+
   function renderUrgencyBadge(urgency) {
     const u = String(urgency || "normal").toLowerCase();
     const lvl = u === "kritis" ? 3 : u === "tinggi" ? 2 : 1;
     const lbl = u === "kritis" ? "Kritis" : u === "tinggi" ? "Tinggi" : "Normal";
     const cls = u === "kritis" ? "is-kritis" : u === "tinggi" ? "is-tinggi" : "";
-    return `<span class="urg-meter ${cls}" aria-label="Tingkat urgensi ${lbl}"><span>${lbl}</span><span class="urg-bars" aria-hidden="true"><i class="${lvl >= 1 ? "is-on" : ""}"></i><i class="${lvl >= 2 ? "is-on" : ""}"></i><i class="${lvl >= 3 ? "is-on" : ""}"></i></span></span>`;
+    const icon = u === "kritis" ? URG_WARN_SVG : "";
+    return `<span class="urg-meter ${cls}" aria-label="Tingkat urgensi ${lbl}">${icon}<span>${lbl}</span><span class="urg-bars" aria-hidden="true"><i class="${lvl >= 1 ? "is-on" : ""}"></i><i class="${lvl >= 2 ? "is-on" : ""}"></i><i class="${lvl >= 3 ? "is-on" : ""}"></i></span></span>`;
   }
 
   function renderDraftRecoveryStrip() {

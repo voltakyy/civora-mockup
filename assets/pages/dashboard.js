@@ -207,7 +207,7 @@
         reports.length === 0
           ? `<div class="empty-state"><h3>Belum ada laporan yang cocok</h3><p>Ubah kategori atau kata kunci pencarian untuk melihat laporan lainnya.</p><button type="button" class="btn btn-outline btn-sm" id="dash-reset-btn">Tampilkan Semua</button></div>`
           : `<div class="airy-card-grid">
-              ${reports
+              ${sortReportsByPriority(reports)
                 .slice(0, 6)
                 .map(
                   (r) => `
@@ -215,7 +215,7 @@
                   <div class="airy-photo-wrap">
                     <img src="${esc(getDashCoverImg(r))}" alt="${esc(r.title)}" width="480" height="270" loading="lazy" />
                     <span class="airy-photo-tag">${esc(r.id)} &middot; ${esc(DATA.STATUS_META[r.status]?.label || r.status)}</span>
-                    <span class="airy-photo-crit airy-photo-urg is-${esc(r.urgency || "normal")}">${r.urgency === "kritis" ? "Kritis" : r.urgency === "tinggi" ? "Tinggi" : "Normal"}</span>
+                    <span class="airy-photo-crit airy-photo-urg is-${esc(r.urgency || "normal")}">${r.urgency === "kritis" ? `${URG_WARN_SVG}<span>Kritis</span>` : r.urgency === "tinggi" ? "Tinggi" : "Normal"}</span>
                   </div>
                   <div class="airy-photo-body">
                     <h3>${esc(r.title)}</h3>
@@ -375,13 +375,13 @@
   function renderPetugasDashboard(main, u) {
     const counts = getRoleQueueCounts();
     const q = (dashUi.q || "").trim().toLowerCase();
-    const queue = state.reports.filter((r) => {
+    const queue = sortReportsByPriority(state.reports.filter((r) => {
       if (r.assignedTo !== u.agency || (r.status !== "diverifikasi" && r.status !== "ditindaklanjuti")) return false;
       if (dashUi.district !== "all" && r.district !== dashUi.district) return false;
       if (dashUi.kelurahan !== "all" && (r.kelurahan || "") !== dashUi.kelurahan) return false;
       if (q && !`${r.id} ${r.title} ${r.address} ${r.district} ${r.kelurahan || ""}`.toLowerCase().includes(q)) return false;
       return true;
-    });
+    }));
 
     main.innerHTML = `
       <div class="container airy-container">

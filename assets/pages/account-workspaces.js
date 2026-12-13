@@ -1,7 +1,7 @@
 "use strict";
   function renderWargaWorkspace(host, u) {
     const activeTab = ["laporan", "layanan", "draf"].includes(ui.akunTab) ? ui.akunTab : "laporan";
-    const myReports = state.reports.filter((r) => r.reporterId === "warga-1" || state.followedIds.includes(r.id));
+    const myReports = sortReportsByPriority(state.reports.filter((r) => r.reporterId === "warga-1" || state.followedIds.includes(r.id)));
     const draft = loadDraft();
 
     host.innerHTML = `
@@ -107,10 +107,10 @@
 
   function renderKomunitasWorkspace(host, u) {
     const activeTab = ["verifikasi", "tugas"].includes(ui.akunTab) ? ui.akunTab : "verifikasi";
-    const needVerify = state.reports.filter((r) => r.status === "diterima");
-    const assignedToKomunitas = state.reports.filter(
+    const needVerify = sortReportsByPriority(state.reports.filter((r) => r.status === "diterima"));
+    const assignedToKomunitas = sortReportsByPriority(state.reports.filter(
       (r) => r.assignedTo === "Komunitas Lapangan" && (r.status === "diverifikasi" || r.status === "ditindaklanjuti")
-    );
+    ));
 
     host.innerHTML = `
       <div class="banner banner-info" style="margin-bottom:16px;">
@@ -203,9 +203,9 @@
 
   function renderPetugasWorkspace(host, u) {
     const activeTab = ["laporan", "layanan"].includes(ui.akunTab) ? ui.akunTab : "laporan";
-    const queue = state.reports.filter(
+    const queue = sortReportsByPriority(state.reports.filter(
       (r) => r.assignedTo === u.agency && (r.status === "diverifikasi" || r.status === "ditindaklanjuti")
-    );
+    ));
     const agencyTickets = state.serviceTickets.filter((t) => t.agency === u.agency);
     if (!ui.petugasSelectedId || !queue.some((r) => r.id === ui.petugasSelectedId)) {
       ui.petugasSelectedId = queue[0] ? queue[0].id : null;

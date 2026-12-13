@@ -10556,6 +10556,11 @@ body:not(.is-landing) .topbar .btn-orange:hover {
 
 /* Reduced motion: disable transforms, keep gentle opacity only */
 /* 3-tier Red Urgency Contrast Scale (Kritis: Merah tua, Tinggi: Merah, Normal: Merah muda) */
+.airy-photo-urg {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
 .airy-photo-urg.is-kritis {
   background: #990000 !important;
   color: #FFFFFF !important;
