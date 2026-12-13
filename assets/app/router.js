@@ -168,10 +168,10 @@
           { nav: "dashboard", href: "#dashboard", icon: "home", label: "Ringkasan Kendali" },
           { nav: "akun", href: "#akun", icon: "alert", label: "Eskalasi", badge: counts.admEsc, badgeTone: "danger", tab: "eskalasi" },
           { nav: "akun", href: "#akun", icon: "shield", label: "Banding Ditolak", badge: counts.admAppeal, tab: "banding" },
-          { nav: "akun", href: "#akun", icon: "merge", label: "Duplikat / Gabung", badge: counts.admMerged, tab: "digabung" },
+          { nav: "akun", href: "#akun", icon: "merge", label: "Duplikat / Gabung", badge: counts.admMerged, tab: "duplikat" },
         ]},
         { group: "Tata Kelola", items: [
-          { nav: "akun", href: "#akun", icon: "chat", label: "Moderasi Forum", badge: counts.admMod, tab: "moderasi" },
+          { nav: "akun", href: "#akun", icon: "chat", label: "Moderasi Forum", badge: counts.admMod, tab: "musyawarah" },
           { nav: "akun", href: "#akun", icon: "list", label: "Matriks RBAC", tab: "rbac" },
           { nav: "akun", href: "#akun", icon: "doc", label: "Jejak Audit", tab: "audit" },
         ]}
@@ -185,8 +185,8 @@
       mobile: [
         { nav: "dashboard", href: "#dashboard", icon: "home", label: "Kendali" },
         { nav: "akun", href: "#akun", icon: "alert", label: "Eskalasi", tab: "eskalasi" },
-        { nav: "akun", href: "#akun", icon: "merge", label: "Duplikat", tab: "digabung", fab: true },
-        { nav: "akun", href: "#akun", icon: "chat", label: "Moderasi", tab: "moderasi" },
+        { nav: "akun", href: "#akun", icon: "merge", label: "Duplikat", tab: "duplikat", fab: true },
+        { nav: "akun", href: "#akun", icon: "chat", label: "Moderasi", tab: "musyawarah" },
         { nav: "akun", href: "#akun", icon: "user", label: "Akun" },
       ]
     };

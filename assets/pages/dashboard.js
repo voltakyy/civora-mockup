@@ -345,8 +345,8 @@
         <div class="ops-stat-strip" role="region" aria-label="Ringkasan antrean admin">
           <a href="#akun" class="ops-stat" data-jump-tab="eskalasi"><span>Eskalasi</span><strong class="tabular ${counts.admEsc ? "is-danger" : ""}">${counts.admEsc}</strong></a>
           <a href="#akun" class="ops-stat" data-jump-tab="banding"><span>Banding 1x</span><strong class="tabular">${counts.admAppeal}</strong></a>
-          <a href="#akun" class="ops-stat" data-jump-tab="digabung"><span>Digabung (Pisahkan)</span><strong class="tabular">${counts.admMerged}</strong></a>
-          <a href="#akun" class="ops-stat" data-jump-tab="moderasi"><span>Moderasi Forum</span><strong class="tabular">${counts.admMod}</strong></a>
+          <a href="#akun" class="ops-stat" data-jump-tab="duplikat"><span>Digabung (Pisahkan)</span><strong class="tabular">${counts.admMerged}</strong></a>
+          <a href="#akun" class="ops-stat" data-jump-tab="musyawarah"><span>Moderasi Forum</span><strong class="tabular">${counts.admMod}</strong></a>
         </div>
 
         <section class="ops-surface" style="margin-bottom:var(--s-5);">
