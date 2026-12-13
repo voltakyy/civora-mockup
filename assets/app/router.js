@@ -223,7 +223,11 @@
     if (avatar) avatar.textContent = u.avatar;
     if (nameEl) nameEl.textContent = (u.role === "warga" && state.accountPrefs?.displayName) ? state.accountPrefs.displayName : u.name;
     if (roleEl) roleEl.textContent = u.shortRole;
-    if (notifCount) notifCount.textContent = String((state.notifications || []).length);
+    if (notifCount) {
+      const unread = (state.notifications || []).filter((n) => !n.read).length;
+      notifCount.textContent = String(unread);
+      notifCount.hidden = unread === 0;
+    }
 
     // Dynamic Topbar Primary CTA per Role (No "+ Buat Laporan" for Admin/Petugas/Komunitas!)
     const topCta = document.querySelector(".topbar-lapor-btn");

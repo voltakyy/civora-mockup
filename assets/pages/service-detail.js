@@ -6,6 +6,9 @@
       return;
     }
 
+    const u = getUser();
+    const isStaffOnly = u.role === "petugas" || u.role === "admin";
+
     main.innerHTML = `
       <div class="container">
         <nav aria-label="Breadcrumb" style="margin-bottom:14px; font-size:var(--text-xs); display:flex; gap:8px; align-items:center;">
@@ -47,32 +50,38 @@
 
             ${
               s.type === "formulir_digital"
-                ? `
-                  <section class="panel">
-                    <div class="panel-head"><h2 class="panel-title">Formulir Pengajuan Daring</h2></div>
-                    <div class="panel-pad">
-                      <form id="svc-apply-form" class="field" style="gap:12px;" novalidate>
-                        <div class="field">
-                          <label class="field-label" for="svc-name">Nama Lengkap Pemohon (Tidak ditampilkan publik)</label>
-                          <input class="input" id="svc-name" required placeholder="Nama sesuai KTP" />
-                          <span class="field-error" id="err-svc-name" hidden></span>
-                        </div>
-                        <div class="field">
-                          <label class="field-label" for="svc-district">Kecamatan Domisili</label>
-                          <select class="select" id="svc-district">
-                            ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("")}
-                          </select>
-                        </div>
-                        <div class="field">
-                          <label class="field-label" for="svc-note">Rincian Keperluan Pengajuan</label>
-                          <textarea class="textarea" id="svc-note" required placeholder="Jelaskan keperluan permohonan secara ringkas."></textarea>
-                          <span class="field-error" id="err-svc-note" hidden></span>
-                        </div>
-                        <button type="submit" class="btn btn-primary">Kirim Pengajuan &amp; Terbitkan Nomor Lacak</button>
-                      </form>
+                ? isStaffOnly
+                  ? `
+                    <div class="banner banner-info">
+                      <div><strong>Khusus Akun Warga &amp; Komunitas:</strong> Anda sedang aktif sebagai <strong>${esc(u.shortRole)}</strong>. Untuk memproses pengajuan layanan masuk, buka <a href="#tugas" class="prose-link" id="svc-go-queue">Ruang Kerja Layanan</a>.</div>
                     </div>
-                  </section>
-                `
+                  `
+                  : `
+                    <section class="panel">
+                      <div class="panel-head"><h2 class="panel-title">Formulir Pengajuan Daring</h2></div>
+                      <div class="panel-pad">
+                        <form id="svc-apply-form" class="field" style="gap:12px;" novalidate>
+                          <div class="field">
+                            <label class="field-label" for="svc-name">Nama Lengkap Pemohon (Tidak ditampilkan publik)</label>
+                            <input class="input" id="svc-name" required placeholder="Nama sesuai KTP" />
+                            <span class="field-error" id="err-svc-name" hidden></span>
+                          </div>
+                          <div class="field">
+                            <label class="field-label" for="svc-district">Kecamatan Domisili</label>
+                            <select class="select" id="svc-district">
+                              ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("")}
+                            </select>
+                          </div>
+                          <div class="field">
+                            <label class="field-label" for="svc-note">Rincian Keperluan Pengajuan</label>
+                            <textarea class="textarea" id="svc-note" required placeholder="Jelaskan keperluan permohonan secara ringkas (min. 10 karakter)."></textarea>
+                            <span class="field-error" id="err-svc-note" hidden></span>
+                          </div>
+                          <button type="submit" class="btn btn-primary">Kirim Pengajuan &amp; Terbitkan Nomor Lacak</button>
+                        </form>
+                      </div>
+                    </section>
+                  `
                 : `
                   <div class="banner banner-info">
                     <div><strong>Pelayanan Tatap Muka di Loket:</strong> Siapkan dokumen persyaratan di atas dan kunjungi loket resmi ${esc(s.agency)} sesuai titik peta.</div>
@@ -105,45 +114,62 @@
       showToast("Alamat loket disalin ke papan klip.");
     });
 
+    const staffQueueLink = document.getElementById("svc-go-queue");
+    if (staffQueueLink) staffQueueLink.addEventListener("click", () => { ui.akunTab = "layanan"; });
+
     const form = document.getElementById("svc-apply-form");
     if (form) {
       form.addEventListener("submit", (e) => {
         e.preventDefault();
-        const name = document.getElementById("svc-name").value.trim();
-        const note = document.getElementById("svc-note").value.trim();
+        const nameEl = document.getElementById("svc-name");
+        const noteEl = document.getElementById("svc-note");
+        const errName = document.getElementById("err-svc-name");
+        const errNote = document.getElementById("err-svc-note");
+        const name = nameEl.value.trim();
+        const note = noteEl.value.trim();
         let bad = false;
-        if (!name) {
-          const el = document.getElementById("err-svc-name");
-          el.textContent = "Nama pemohon wajib diisi untuk verifikasi petugas.";
-          el.hidden = false;
+        setFieldError(nameEl, errName, "");
+        setFieldError(noteEl, errNote, "");
+        if (name.length < 2) {
+          setFieldError(nameEl, errName, "Nama pemohon wajib diisi (min. 2 karakter).");
           bad = true;
         }
-        if (!note) {
-          const el = document.getElementById("err-svc-note");
-          el.textContent = "Rincian keperluan wajib diisi.";
-          el.hidden = false;
+        if (note.length < 10) {
+          setFieldError(noteEl, errNote, "Tuliskan rincian keperluan minimal 10 karakter.");
           bad = true;
         }
         if (bad) return;
 
         requireLoginOrRun("mengajukan permohonan layanan", () => {
-          const id = `LYN-2026-${String(state.serviceTickets.length + 1).padStart(2, "0")}`;
-          state.serviceTickets.unshift({
-            id,
-            serviceSlug: s.slug,
-            serviceTitle: s.title,
-            agency: s.agency,
-            applicantId: getUser().id,
-            status: "Diterima",
-            createdAt: nowLabel(),
-            note
+          openConfirmModal({
+            title: "Kirim Pengajuan Layanan?",
+            subtitle: `${s.title} · ${s.agency}`,
+            message: "Nomor lacak resmi akan diterbitkan dan pengajuan Anda akan masuk ke antrean petugas dinas.",
+            detailLabel: `Pemohon: ${name}`,
+            detailText: note,
+            confirmLabel: "Ya, Kirim Pengajuan",
+            confirmClass: "btn-primary",
+            onConfirm: () => {
+              const id = `LYN-2026-${String(state.serviceTickets.length + 1).padStart(2, "0")}`;
+              state.serviceTickets.unshift({
+                id,
+                serviceSlug: s.slug,
+                serviceTitle: s.title,
+                agency: s.agency,
+                applicantId: getUser().id,
+                status: "Diterima",
+                createdAt: nowLabel(),
+                note
+              });
+              addAudit(`Pengajuan layanan ${id} (${s.slug}) dikirim.`);
+              addNotification(`Nomor lacak layanan ${id} (${s.category}) berhasil diterbitkan.`, "#tugas", "layanan");
+              saveState();
+              updateChrome();
+              showToast(`Pengajuan ${id} berhasil dikirim.`);
+              ui.akunTab = "layanan";
+              window.location.hash = "#tugas";
+            }
           });
-          addAudit(`Pengajuan layanan ${id} (${s.slug}) dikirim.`);
-          addNotification(`Nomor lacak layanan ${id} diterbitkan.`, "#akun");
-          saveState();
-          showToast(`Pengajuan ${id} berhasil dikirim.`);
-          ui.akunTab = "layanan";
-          window.location.hash = "#akun";
         });
       });
     }

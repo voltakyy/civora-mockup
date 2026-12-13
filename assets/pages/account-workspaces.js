@@ -88,10 +88,11 @@
                       <span class="date-stamp-day tabular">${esc(ev.day)}</span>
                     </div>
                     <div class="ledger-main">
-                      <span class="badge badge-tuntas" style="width:fit-content;">Terdaftar</span>
+                      <span class="badge badge-tuntas" style="width:fit-content;">Terdaftar &middot; Grup WA</span>
                       <h2 class="ledger-title">${esc(ev.title)}</h2>
                       <div class="ledger-sub">${esc(ev.location)} &middot; ${esc(ev.time)}</div>
                     </div>
+                    ${ev.waGroupUrl ? `<a href="${esc(ev.waGroupUrl)}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-sm">Buka Grup WA</a>` : ""}
                   </div>
                 `
                 )
@@ -297,8 +298,9 @@
             onConfirm: () => {
               tk.status = next;
               addAudit(`Petugas memperbarui layanan ${id} menjadi ${next}.`);
-              addNotification(`Pengajuan layanan ${id} kini berstatus ${next}.`, "#akun");
+              addNotification(`Pengajuan layanan ${id} (${tk.serviceTitle}) kini berstatus ${next}.`, "#tugas", "layanan");
               saveState();
+              updateChrome();
               showToast(`Layanan ${id} diperbarui ke ${next}.`);
               renderPetugasWorkspace(host, u);
             }

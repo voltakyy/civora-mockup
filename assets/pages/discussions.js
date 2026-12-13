@@ -46,6 +46,7 @@
                     ${visibleEvents
                       .map((ev) => {
                         const joined = (state.joinedEventIds || []).includes(ev.id);
+                        const isFull = !joined && ev.participants >= ev.quota;
                         return `
                           <div class="ledger-row" style="align-items:center;">
                             <div class="date-stamp">
@@ -57,6 +58,7 @@
                               <div class="ledger-top">
                                 <span class="badge badge-tuntas">${esc(ev.district)}</span>
                                 ${ev.linkedReportId ? `<a href="#laporan/${esc(ev.linkedReportId)}" class="dossier-code">Terkait ${esc(ev.linkedReportId)}</a>` : ""}
+                                ${isFull ? `<span class="badge badge-ditolak">Kuota Penuh</span>` : ""}
                               </div>
                               <h2 class="ledger-title">${esc(ev.title)}</h2>
                               <div class="ledger-sub">${esc(ev.location)} &middot; Penyelenggara: ${esc(ev.organizer)} &middot; <strong class="tabular">${ev.participants}/${ev.quota}</strong> peserta</div>
@@ -64,7 +66,9 @@
                             ${
                               isStaffOnly
                                 ? `<span class="tag-subtle">Khusus Warga</span>`
-                                : `<button type="button" class="btn ${joined ? "btn-teal" : "btn-outline"} btn-sm" data-join-evt="${esc(ev.id)}">${joined ? "Terdaftar" : "Daftar Ikut"}</button>`
+                                : isFull
+                                  ? `<button type="button" class="btn btn-outline btn-sm" disabled>Kuota Penuh</button>`
+                                  : `<button type="button" class="btn ${joined ? "btn-teal" : "btn-outline"} btn-sm" data-join-evt="${esc(ev.id)}">${joined ? "Terdaftar" : "Daftar Ikut"}</button>`
                             }
                           </div>
                         `;
@@ -175,9 +179,18 @@
         const id = btn.getAttribute("data-join-evt");
         const ev = (state.events || []).find((x) => x.id === id);
         if (!ev) return;
+        const curU = getUser();
+        if (curU.role === "petugas" || curU.role === "admin") {
+          showToast("Pendaftaran kerja bakti khusus akun Warga & Komunitas.");
+          return;
+        }
         requireLoginOrRun("mendaftar kegiatan kerja bakti", () => {
           state.joinedEventIds = state.joinedEventIds || [];
           const already = state.joinedEventIds.includes(id);
+          if (!already && ev.participants >= ev.quota) {
+            showToast(`Kuota peserta untuk ${ev.title} sudah penuh (${ev.participants}/${ev.quota}).`, "warning");
+            return;
+          }
           openWaGroupJoinModal({
             already,
             entityLabel: "Kerja Bakti",
@@ -194,7 +207,7 @@
                 ev.participants += 1;
               }
               addAudit(`Warga terkonfirmasi masuk grup WA & mendaftar kerja bakti ${ev.title}.`);
-              addNotification(`Terkonfirmasi ikut kerja bakti "${ev.title}" (${ev.day} ${ev.month}, ${ev.time}) melalui Grup WhatsApp koordinasi.`, "#tugas");
+              addNotification(`Terkonfirmasi ikut kerja bakti "${ev.title}" (${ev.day} ${ev.month}, ${ev.time}) melalui Grup WhatsApp koordinasi.`, "#tugas", "kegiatan");
               saveState();
               updateChrome();
               showToast(`Terdaftar pada ${ev.title}. Notifikasi telah dikirim.`);
@@ -264,10 +277,14 @@
                   ${DATA.DISTRICTS.map((d) => `<option value="${esc(d)}">${esc(d)}</option>`).join("")}
                 </select>
               </div>
+              <div class="msw-honeypot" aria-hidden="true">
+                <label for="top-hp">Kosongkan kolom ini</label>
+                <input type="text" id="top-hp" tabindex="-1" autocomplete="off" />
+              </div>
               <div class="field">
-                <label class="field-label" for="top-body">Pokok Bahasan (Wajib)</label>
-                <textarea class="textarea" id="top-body" required placeholder="Uraikan masalah bersama dan usulan tindakan warga."></textarea>
-                <span class="field-error" id="top-err" hidden></span>
+                <label class="field-label" for="top-body">Pokok Bahasan (Wajib, min. 15 karakter)</label>
+                <textarea class="textarea" id="top-body" required maxlength="500" placeholder="Uraikan masalah bersama dan usulan tindakan warga. Jangan cantumkan NIK atau nomor HP pribadi."></textarea>
+                <span class="field-error" id="top-err" role="alert" hidden></span>
               </div>
               <div style="display:flex; gap:8px; justify-content:flex-end;">
                 <button type="button" class="btn btn-outline" id="m-cancel">Batal</button>
@@ -279,12 +296,29 @@
             root.querySelector("#m-cancel").addEventListener("click", closeModal);
             root.querySelector("#topic-form").addEventListener("submit", (e) => {
               e.preventDefault();
+              const hp = (root.querySelector("#top-hp").value || "").trim();
               const title = root.querySelector("#top-title").value.trim();
               const district = root.querySelector("#top-dist").value;
               const body = root.querySelector("#top-body").value.trim();
-              if (!title || !body) {
-                const err = root.querySelector("#top-err");
-                err.textContent = "Judul dan pokok bahasan wajib diisi.";
+              const err = root.querySelector("#top-err");
+              if (hp) {
+                err.textContent = "Pengiriman terdeteksi tidak wajar oleh sistem anti-spam.";
+                err.hidden = false;
+                return;
+              }
+              if (title.length < 10) {
+                err.textContent = "Judul pembahasan minimal 10 karakter agar jelas dibaca warga lain.";
+                err.hidden = false;
+                return;
+              }
+              if (body.length < 15) {
+                err.textContent = "Pokok bahasan minimal 15 karakter agar fokus pada solusi bersama.";
+                err.hidden = false;
+                return;
+              }
+              const combined = `${title} ${body}`;
+              if (/\b\d{16}\b/.test(combined) || /(?:\+62|62|08)\d{8,12}\b/.test(combined.replace(/[\s-]/g, ""))) {
+                err.textContent = "Demi privasi, jangan tuliskan NIK (16 digit) atau nomor HP pribadi di Forum Warga.";
                 err.hidden = false;
                 return;
               }
@@ -303,9 +337,11 @@
                 comments: []
               });
               addAudit(`Topik musyawarah baru ${id} diterbitkan.`);
+              addNotification(`Topik Forum Warga ${id} "${title}" berhasil diterbitkan di ${district}.`, `#musyawarah/${id}`);
               saveState();
+              updateChrome();
               closeModal();
-              showToast("Topik musyawarah diterbitkan.");
+              showToast("Topik Forum Warga diterbitkan.", "success");
               window.location.hash = `#musyawarah/${id}`;
             });
           }

@@ -8403,3 +8403,25 @@ html, body, .portal-shell, .app-main, .container {
     grid-column: 1 / -1;
   }
 }
+
+/* Notification unread/read state & badge hide */
+.notif-dot[hidden] {
+  display: none !important;
+}
+.notif-row.is-unread {
+  background: #F4F8FC;
+}
+.notif-row.is-unread:hover {
+  background: #EBF3FB;
+}
+.notif-row.is-read {
+  opacity: 0.78;
+}
+.notif-unread-dot {
+  width: 8px;
+  height: 8px;
+  border-radius: 999px;
+  background: #12355B;
+  flex-shrink: 0;
+  display: inline-block;
+}

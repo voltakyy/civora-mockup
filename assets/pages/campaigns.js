@@ -20,6 +20,7 @@
           ${campaigns
             .map((cmp) => {
               const joined = (state.joinedCampaignIds || []).includes(cmp.id);
+              const isFull = !joined && cmp.volunteers >= cmp.quota;
               return `
                 <article class="svc-digital-card">
                   <div class="svc-digital-media">
@@ -30,6 +31,7 @@
                       <div class="ledger-top" style="margin-bottom:6px;">
                         <span class="badge badge-tuntas">${esc(cmp.status)}</span>
                         <span class="tag-subtle">${esc(cmp.district)}</span>
+                        ${isFull ? `<span class="badge badge-ditolak">Kuota Penuh</span>` : ""}
                       </div>
                       <h3 style="margin-bottom:6px;">${esc(cmp.title)}</h3>
                       <p style="font-size:var(--text-xs); margin-bottom:10px;">${esc(cmp.summary)}</p>
@@ -43,7 +45,9 @@
                       ${
                         isStaffOnly
                           ? `<span class="tag-subtle">Relawan khusus Warga</span>`
-                          : `<button type="button" class="btn ${joined ? "btn-teal" : "btn-primary"} btn-sm" data-join-cmp="${esc(cmp.id)}">${joined ? "Terdaftar Relawan" : "Daftar Relawan"}</button>`
+                          : isFull
+                            ? `<button type="button" class="btn btn-outline btn-sm" disabled>Kuota Penuh</button>`
+                            : `<button type="button" class="btn ${joined ? "btn-teal" : "btn-primary"} btn-sm" data-join-cmp="${esc(cmp.id)}">${joined ? "Terdaftar Relawan" : "Daftar Relawan"}</button>`
                       }
                     </div>
                   </div>
@@ -103,6 +107,10 @@
         requireLoginOrRun("mendaftar sebagai relawan kampanye", () => {
           state.joinedCampaignIds = state.joinedCampaignIds || [];
           const already = state.joinedCampaignIds.includes(id);
+          if (!already && cmp.volunteers >= cmp.quota) {
+            showToast(`Kuota relawan untuk ${cmp.title} sudah penuh (${cmp.volunteers}/${cmp.quota}).`, "warning");
+            return;
+          }
           openWaGroupJoinModal({
             already,
             entityLabel: "Relawan Kampanye",

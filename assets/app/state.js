@@ -61,13 +61,15 @@
           id: "n-1",
           at: "2026-12-09 15:40",
           text: "Laporan CVR-001 ditandai Tuntas disertai foto bukti terbuka.",
-          link: "#laporan/CVR-001"
+          link: "#laporan/CVR-001",
+          read: false
         },
         {
           id: "n-2",
           at: "2026-12-08 11:30",
           text: "Laporan CVR-007 digabung ke laporan induk CVR-003.",
-          link: "#laporan/CVR-007"
+          link: "#laporan/CVR-007",
+          read: false
         }
       ]
     };
@@ -149,8 +151,16 @@
     state.auditLog.unshift({ at: nowLabel(), actor: `${u.name} (${u.shortRole})`, action });
   }
 
-  function addNotification(text, link) {
-    state.notifications.unshift({ id: "n-" + Date.now(), at: nowLabel(), text, link });
+  function addNotification(text, link, tab) {
+    state.notifications = state.notifications || [];
+    state.notifications.unshift({
+      id: "n-" + Date.now() + "-" + Math.floor(Math.random() * 100),
+      at: nowLabel(),
+      text,
+      link: link || "#dashboard",
+      tab: tab || null,
+      read: false
+    });
   }
 
   /* ---------- Formatting & Accessible UI Helpers ---------- */

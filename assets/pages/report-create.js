@@ -409,6 +409,7 @@
         addAudit(`Warga mengirim laporan baru ${newId} (${draftState.district}).`);
         addNotification(`Laporan ${newId} diterima dan menunggu pemeriksaan awal.`, `#laporan/${newId}`);
         saveState();
+        updateChrome();
         clearDraft();
         showToast(`Laporan ${newId} tercatat.`);
         window.location.hash = `#laporan/${newId}`;

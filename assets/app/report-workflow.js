@@ -58,6 +58,7 @@
           addAudit(`Memverifikasi ${r.id} dan meneruskan ke ${agency}.`);
           addNotification(`Laporan ${r.id} telah Diverifikasi dan diteruskan ke ${agency}.`, `#laporan/${r.id}`);
           saveState();
+          updateChrome();
           closeModal();
           showToast(`Laporan ${r.id} diverifikasi.`);
           renderRoute();
@@ -107,7 +108,9 @@
             note: `Verifikasi dibatalkan Admin: ${note}`
           });
           addAudit(`Membatalkan verifikasi ${r.id}.`);
+          addNotification(`Verifikasi laporan ${r.id} dibatalkan Admin dan dikembalikan ke Diterima.`, `#laporan/${r.id}`);
           saveState();
+          updateChrome();
           closeModal();
           showToast(`Verifikasi ${r.id} dibatalkan.`);
           renderRoute();
@@ -144,6 +147,7 @@
         addAudit(`Memulai tindak lanjut ${r.id}.`);
         addNotification(`Laporan ${r.id} sedang Ditindaklanjuti oleh ${r.assignedTo}.`, `#laporan/${r.id}`);
         saveState();
+        updateChrome();
         showToast(`Laporan ${r.id} berstatus Ditindaklanjuti.`);
         renderRoute();
       }
@@ -209,6 +213,7 @@
               note: `Batas pengalihan (2x) terlewati saat mengusulkan ${target}. Otomatis dieskalasi ke Admin. Alasan: ${reason}`
             });
             addAudit(`Eskalasi otomatis ${r.id} ke Admin (batas pengalihan 2x terlewati).`);
+            addNotification(`Laporan ${r.id} dieskalasi otomatis ke Admin karena batas pengalihan 2x tercapai.`, `#laporan/${r.id}`);
             showToast(`Batas 2x pengalihan tercapai. ${r.id} dieskalasi ke Admin.`);
           } else {
             r.transferCount = nextCount;
@@ -221,9 +226,11 @@
               note: `Dialihkan ke ${target} (ke-${nextCount}/2). Kembali ke status Diverifikasi di antrean tujuan. Alasan: ${reason}`
             });
             addAudit(`Mengalihkan ${r.id} ke ${target} (ke-${nextCount}).`);
+            addNotification(`Laporan ${r.id} dialihkan ke ${target} (pengalihan ke-${nextCount}/2).`, `#laporan/${r.id}`);
             showToast(`${r.id} dialihkan ke ${target}.`);
           }
           saveState();
+          updateChrome();
           closeModal();
           renderRoute();
         });
@@ -338,6 +345,7 @@
           addAudit(`Menutup ${r.id} sebagai Tuntas disertai foto bukti.`);
           addNotification(`Laporan ${r.id} ditandai Tuntas. Periksa bukti foto di detail laporan.`, `#laporan/${r.id}`);
           saveState();
+          updateChrome();
           closeModal();
           showToast(`Laporan ${r.id} ditandai Tuntas.`);
           renderRoute();
@@ -419,7 +427,9 @@
             });
             r.status = "diverifikasi";
             addAudit(`Sanggahan warga membuka kembali ${r.id} ke status Diverifikasi.`);
+            addNotification(`Sanggahan warga diterima: ${r.id} Dibuka Kembali ke antrean ${r.assignedTo}.`, `#laporan/${r.id}`);
             saveState();
+            updateChrome();
             closeModal();
             showToast(`${r.id} Dibuka Kembali dan kembali ke antrean Diverifikasi.`);
             renderRoute();
@@ -473,7 +483,9 @@
             note: `Ditolak: ${reason} (Pelapor dapat mengajukan banding 1x.)`
           });
           addAudit(`Menolak ${r.id} dengan alasan tertulis.`);
+          addNotification(`Laporan ${r.id} ditandai Ditolak. Anda dapat mengajukan banding 1x melalui detail laporan.`, `#laporan/${r.id}`);
           saveState();
+          updateChrome();
           closeModal();
           showToast(`${r.id} ditandai Ditolak.`);
           renderRoute();
@@ -523,7 +535,9 @@
               note: `Mengajukan banding 1x ke Admin: ${reason}`
             });
             addAudit(`Pelapor mengajukan banding 1x untuk ${r.id}.`);
+            addNotification(`Banding 1x untuk ${r.id} telah dikirim ke antrean tinjauan Admin.`, `#laporan/${r.id}`);
             saveState();
+            updateChrome();
             closeModal();
             showToast(`Banding ${r.id} masuk antrean Admin.`);
             renderRoute();
@@ -564,6 +578,7 @@
             note: `Banding diterima Admin: ${note} Status kembali ke Diterima.`
           });
           addAudit(`Menerima banding ${r.id}: ${note}`);
+          addNotification(`Banding laporan ${r.id} diterima Admin. Status kembali ke Diterima.`, `#laporan/${r.id}`);
           showToast(`Banding ${r.id} diterima.`);
         } else {
           r.appealStatus = "rejected";
@@ -574,9 +589,11 @@
             note: `Banding ditolak Admin (final): ${note}`
           });
           addAudit(`Menolak banding ${r.id} (final): ${note}`);
+          addNotification(`Banding laporan ${r.id} ditolak secara final oleh Admin.`, `#laporan/${r.id}`);
           showToast(`Banding ${r.id} ditolak.`);
         }
         saveState();
+        updateChrome();
         renderRoute();
       }
     });
@@ -661,6 +678,7 @@
           addAudit(`${u.shortRole} menggabungkan ${r.id} ke laporan induk ${parentId}. Alasan: ${reason}`);
           addNotification(`Laporan ${r.id} digabung ke laporan induk ${parentId}.`, `#laporan/${parentId}`);
           saveState();
+          updateChrome();
           closeModal();
           showToast(`${r.id} digabung ke ${parentId}.`, "success");
           renderRoute();
@@ -697,7 +715,9 @@
           note: `Dipisahkan dari ${oldParent || "-"} oleh Admin (${reason}). Status kembali ke ${DATA.STATUS_META[restored].label}.`
         });
         addAudit(`Memisahkan ${r.id} dari ${oldParent} (kembali ke ${restored}). Alasan: ${reason}`);
+        addNotification(`Laporan ${r.id} dipisahkan dari induk ${oldParent || "-"} dan kembali ke status ${DATA.STATUS_META[restored].label}.`, `#laporan/${r.id}`);
         saveState();
+        updateChrome();
         showToast(`${r.id} dipisahkan dan kembali ke ${DATA.STATUS_META[restored].label}.`);
         renderRoute();
       }

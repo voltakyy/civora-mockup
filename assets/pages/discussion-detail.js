@@ -92,6 +92,8 @@ function renderDiscussionDetailView(main, topicId) {
   if (!Array.isArray(state.supportedCommentIds)) state.supportedCommentIds = [];
   if (!Array.isArray(state.supportedDiscussionIds)) state.supportedDiscussionIds = [];
 
+  const u = getUser();
+  const isStaffOnly = u.role === "petugas" || u.role === "admin";
   const topicSupported = state.supportedDiscussionIds.includes(d.id);
   const allComments = Array.isArray(d.comments) ? d.comments : [];
 
@@ -141,10 +143,14 @@ function renderDiscussionDetailView(main, topicId) {
           <span class="badge badge-diverifikasi">${esc(d.district)}</span>
           ${d.linkedReportId ? `<a href="#laporan/${esc(d.linkedReportId)}" class="dossier-code">Terkait ${esc(d.linkedReportId)}</a>` : ""}
         </div>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <button type="button" class="btn ${topicSupported ? "btn-primary" : "btn-secondary"} btn-sm" id="btn-support-topic">
-            ${topicSupported ? "✓ Didukung" : "Dukung Topik"} (${d.supportCount || 0})
-          </button>
+        <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+          ${
+            isStaffOnly
+              ? `<span class="tag-subtle tabular">${d.supportCount || 0} dukungan warga</span>`
+              : `<button type="button" class="btn ${topicSupported ? "btn-primary" : "btn-secondary"} btn-sm" id="btn-support-topic">
+                   ${topicSupported ? "✓ Didukung" : "Dukung Topik"} (${d.supportCount || 0})
+                 </button>`
+          }
           <button type="button" class="btn btn-ghost btn-sm" id="btn-flag-detail" ${d.flagged ? "disabled" : ""}>
             ${d.flagged ? "Dilaporkan ke Moderator" : "Laporkan Topik"}
           </button>
@@ -278,9 +284,13 @@ function renderDiscussionDetailView(main, topicId) {
                       <p class="msw-comment-body">${esc(c.text)}</p>
 
                       <div class="msw-comment-actions">
-                        <button type="button" class="msw-act-btn ${upvoted ? "is-active" : ""}" data-upvote-id="${esc(c.id)}">
-                          ${upvoted ? "✓ Didukung" : "Dukung Poin"} (<span class="tabular">${upvotes}</span>)
-                        </button>
+                        ${
+                          isStaffOnly
+                            ? `<span class="tag-subtle tabular">${upvotes} dukungan</span>`
+                            : `<button type="button" class="msw-act-btn ${upvoted ? "is-active" : ""}" data-upvote-id="${esc(c.id)}">
+                                 ${upvoted ? "✓ Didukung" : "Dukung Poin"} (<span class="tabular">${upvotes}</span>)
+                               </button>`
+                        }
                         <button type="button" class="msw-act-btn" data-reply-id="${esc(c.id)}">Balas</button>
                         <button type="button" class="msw-act-btn is-flag" data-flag-comment="${esc(c.id)}" ${c.flagged ? "disabled" : ""}>
                           ${c.flagged ? "Dilaporkan" : "Laporkan"}
@@ -298,20 +308,36 @@ function renderDiscussionDetailView(main, topicId) {
   // Sync cooldown countdown button if user re-entered while cooling down
   mswStartCooldownTicker();
 
-  document.getElementById("btn-support-topic").addEventListener("click", () => {
-    requireLoginOrRun("mendukung topik musyawarah", () => {
-      const idx = state.supportedDiscussionIds.indexOf(d.id);
-      if (idx >= 0) {
-        state.supportedDiscussionIds.splice(idx, 1);
-        d.supportCount = Math.max(0, (d.supportCount || 1) - 1);
-      } else {
-        state.supportedDiscussionIds.push(d.id);
-        d.supportCount = (d.supportCount || 0) + 1;
-      }
-      saveState();
-      renderRoute();
+  const supportTopicBtn = document.getElementById("btn-support-topic");
+  if (supportTopicBtn) {
+    supportTopicBtn.addEventListener("click", () => {
+      requireLoginOrRun("mendukung topik Forum Warga", () => {
+        const already = state.supportedDiscussionIds.includes(d.id);
+        openConfirmModal({
+          title: already ? "Batalkan dukungan topik?" : "Dukung topik Forum Warga ini?",
+          subtitle: `${d.id} · ${d.district}`,
+          detailLabel: "Topik Forum Warga",
+          detailText: d.title,
+          confirmLabel: already ? "Ya, Batalkan Dukungan" : "Ya, Dukung Topik",
+          confirmClass: already ? "btn-outline" : "btn-teal",
+          onConfirm: () => {
+            const idx = state.supportedDiscussionIds.indexOf(d.id);
+            if (idx >= 0) {
+              state.supportedDiscussionIds.splice(idx, 1);
+              d.supportCount = Math.max(0, (d.supportCount || 1) - 1);
+              showToast(`Dukungan pada ${d.id} dibatalkan.`);
+            } else {
+              state.supportedDiscussionIds.push(d.id);
+              d.supportCount = (d.supportCount || 0) + 1;
+              showToast(`Anda mendukung topik ${d.id}.`);
+            }
+            saveState();
+            renderRoute();
+          }
+        });
+      });
     });
-  });
+  }
 
   document.getElementById("btn-flag-detail").addEventListener("click", () => {
     if (d.flagged) return;
@@ -510,10 +536,14 @@ function renderDiscussionDetailView(main, topicId) {
         text
       });
 
+      if (isOfficialRole) {
+        addNotification(`Tanggapan Resmi diterbitkan pada topik ${d.id}: "${d.title}".`, `#musyawarah/${d.id}`);
+      }
       mswUi.lastSentAt = Date.now();
       mswUi.lastText = normText;
       mswUi.replyTo = null;
       saveState();
+      updateChrome();
       showToast("Tanggapan terkirim. Jeda kirim 3 detik aktif.");
       renderRoute();
     });
