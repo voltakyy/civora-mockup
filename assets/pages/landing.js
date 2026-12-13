@@ -230,7 +230,7 @@
         <div class="land-wrap drb-full-inner">
           <div class="drb-full-copy civ-rev civ-rev-left">
             <h2>Hadir di Tengah<br/><span>Warga Semarang.</span></h2>
-            <p>Warga, komunitas lapangan, dan dinas teknis bekerja dalam satu alur transparan — setiap laporan memiliki penanggung jawab jelas hingga bukti foto selesai terbit.</p>
+            <p>Warga, komunitas lapangan, dan dinas teknis bekerja dalam satu alur transparan. Setiap laporan memiliki penanggung jawab jelas hingga bukti foto selesai terbit.</p>
             <a href="#komunitas" class="btn drb-btn-orange">Kenali Komunitas &rarr;</a>
           </div>
         </div>
