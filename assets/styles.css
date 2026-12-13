@@ -7996,6 +7996,108 @@ html, body, .portal-shell, .app-main, .container {
   margin-top: 2px;
 }
 
+/* ==========================================================================
+   Proportional Mobile Typography & Anti-Squish Ledger Reflow (<= 639px)
+   ========================================================================== */
+@media (max-width: 639px) {
+  :root {
+    --text-xs: 0.7rem;
+    --text-sm: 0.8125rem;
+    --text-base: 0.875rem;
+    --text-md: 0.9375rem;
+    --text-lg: 1.0625rem;
+    --text-xl: 1.25rem;
+  }
+
+  body {
+    font-size: 13.5px;
+  }
+
+  h1,
+  .ops-head h1,
+  .prof-page-title,
+  .airy-greet-only h1 {
+    font-size: 1.15rem;
+    line-height: 1.25;
+  }
+
+  h2,
+  .section-head h2,
+  .airy-sec-head h2,
+  .panel-title {
+    font-size: 0.95rem;
+  }
+
+  h3,
+  .ledger-title,
+  .airy-photo-body h3 {
+    font-size: 0.875rem;
+    line-height: 1.38;
+  }
+
+  .btn {
+    font-size: 12.5px;
+    padding-left: 12px;
+    padding-right: 12px;
+  }
+
+  .badge,
+  .dossier-code,
+  .tag-subtle {
+    font-size: 11px;
+  }
+
+  .mob-nav-item span,
+  .mob-fab-label {
+    font-size: 10px;
+  }
+
+  .prof-hero {
+    padding: 16px;
+  }
+  .prof-hero-avatar {
+    width: 48px;
+    height: 48px;
+    font-size: 17px;
+  }
+  .prof-hero-copy strong {
+    font-size: 15px;
+  }
+  .prof-hero-copy span {
+    font-size: 12px;
+  }
+  .prof-stat-copy strong {
+    font-size: 16px;
+  }
+
+  /* Stop 3-column horizontal squish on narrow phones (e.g. Agenda Kerja Bakti at 340px) */
+  .ledger-row {
+    flex-wrap: wrap;
+    align-items: flex-start !important;
+    gap: 10px;
+    padding: 12px;
+  }
+  .ledger-row > .date-stamp {
+    min-width: 52px;
+    padding: 6px;
+  }
+  .ledger-row > .ledger-main {
+    flex: 1 1 180px;
+    min-width: 0;
+  }
+  .ledger-row > .btn,
+  .ledger-row > button.btn,
+  .ledger-row > a.btn {
+    flex: 1 0 100%;
+    width: 100%;
+    justify-content: center;
+  }
+  .ledger-top {
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+}
+
 /* Account layout overflow fixes (works at 1280px, mobile, and A+ large text mode) */
 .acct-stack-layout {
   display: flex;
