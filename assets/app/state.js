@@ -25,6 +25,7 @@
     selectedReportId: null,
     motionPaused: false,
     mapLayer: "standard",
+    mapDisplayMode: "pins", // "pins" | "heatmap"
     directoryMode: "table", // "table" | "gallery"
     mapFilters: { q: "", category: "all", status: "all", urgency: "all" },
     serviceFilters: { q: "", type: "all" },

@@ -6896,6 +6896,33 @@ html, body, .portal-shell, .app-main, .container {
   overflow-x: clip;
 }
 
+/* Map Dual Display Controls (Tanda Lokasi / Heatmap) */
+.map-controls-bar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 500;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 8px;
+  max-width: calc(100% - 64px);
+}
+.map-controls-bar .map-layer-toggle {
+  position: static;
+}
+.heat-legend-bar {
+  display: inline-block;
+  width: 120px;
+  height: 10px;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22C55E 0%, #A3E635 30%, #FACC15 58%, #F97316 80%, #DC2626 100%);
+  border: 1px solid rgba(17, 24, 39, 0.14);
+}
+.civ-heat-canvas {
+  z-index: 250;
+}
+
 /* Account layout overflow fixes (works at 1280px, mobile, and A+ large text mode) */
 .acct-stack-layout {
   display: flex;
