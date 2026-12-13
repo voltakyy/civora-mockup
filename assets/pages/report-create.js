@@ -1,14 +1,17 @@
 "use strict";
   function renderCreateReportView(main) {
     const activeUser = getUser();
-    if (activeUser.role === "komunitas" || activeUser.role === "petugas" || activeUser.role === "admin") {
+    const canReport = activeUser.role === "guest"
+      ? getRbacValue("guest", "create_report") !== "Tidak"
+      : canRoleByRbac(activeUser.role, "create_report");
+    if (!canReport) {
       main.innerHTML = `
         <div class="container">
           <div class="empty-state">
-            <h1>Formulir Ini Khusus Akun Warga</h1>
-            <p>Anda sedang aktif sebagai <strong>${esc(activeUser.shortRole)}</strong>. Peran operasional tidak membuat laporan warga dari ruang kerja ini.</p>
+            <h1>Pembuatan Laporan Tidak Diaktifkan untuk Peran Ini</h1>
+            <p>Anda sedang aktif sebagai <strong>${esc(activeUser.shortRole)}</strong>. Sesuai Matriks RBAC saat ini, peran ini tidak membuat laporan warga baru, namun tetap dapat memantau seluruh daftar laporan dan peta kota.</p>
             <div style="display:flex; flex-wrap:wrap; justify-content:center; gap:var(--s-2); margin-top:var(--s-3);">
-              <a href="#dashboard" class="btn btn-primary">Kembali ke ${activeUser.role === "admin" ? "Pusat Kendali" : activeUser.role === "petugas" ? "Meja Dinas" : "Meja Komunitas"}</a>
+              <a href="#laporan" class="btn btn-primary">Lihat Daftar Laporan</a>
               <a href="#peta" class="btn btn-outline">Buka Peta Laporan</a>
             </div>
           </div>

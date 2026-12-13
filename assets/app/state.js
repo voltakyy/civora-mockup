@@ -46,6 +46,7 @@
       campaigns: JSON.parse(JSON.stringify(DATA.CAMPAIGNS)),
       serviceTickets: JSON.parse(JSON.stringify(DATA.INITIAL_SERVICE_TICKETS)),
       auditLog: JSON.parse(JSON.stringify(DATA.INITIAL_AUDIT_LOG)),
+      rbacMatrix: JSON.parse(JSON.stringify(DATA.RBAC_MATRIX)),
       followedIds: ["CVR-001", "CVR-003"],
       supportedDiscussionIds: ["MSW-01"],
       joinedEventIds: [],
@@ -74,6 +75,9 @@
       if (!raw) return createInitialState();
       const parsed = JSON.parse(raw);
       if (!parsed || !Array.isArray(parsed.reports)) return createInitialState();
+      if (!Array.isArray(parsed.rbacMatrix) || parsed.rbacMatrix.length !== DATA.RBAC_MATRIX.length || !parsed.rbacMatrix[0]?.key) {
+        parsed.rbacMatrix = JSON.parse(JSON.stringify(DATA.RBAC_MATRIX));
+      }
       return parsed;
     } catch (_) {
       return createInitialState();
@@ -111,6 +115,23 @@
 
   function getUser() {
     return DATA.ROLES[state.currentRole] || DATA.ROLES.guest;
+  }
+
+  function getRbacMatrix() {
+    if (!Array.isArray(state.rbacMatrix) || !state.rbacMatrix.length) {
+      state.rbacMatrix = JSON.parse(JSON.stringify(DATA.RBAC_MATRIX));
+    }
+    return state.rbacMatrix;
+  }
+
+  function getRbacValue(role, key) {
+    const row = getRbacMatrix().find((r) => r.key === key);
+    return row ? (row[role] || "Tidak") : "Tidak";
+  }
+
+  function canRoleByRbac(role, key) {
+    const val = getRbacValue(role, key);
+    return val !== "Tidak" && val !== "OTP";
   }
 
   function nowLabel() {

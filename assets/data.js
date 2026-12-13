@@ -680,15 +680,15 @@ window.CIVORA_DATA = {
   ],
 
   RBAC_MATRIX: [
-    { group: "Akses Publik", capability: "Lihat peta laporan, bukti tuntas, layanan & transparansi", guest: "Ya", warga: "Ya", komunitas: "Ya", petugas: "Ya", admin: "Ya" },
-    { group: "Pelaporan & Partisipasi", capability: "Buat laporan baru, ajukan layanan & daftar kerja bakti", guest: "OTP", warga: "Ya", komunitas: "Ya", petugas: "Tidak", admin: "Tidak" },
-    { group: "Pelaporan & Partisipasi", capability: "Sanggah status Tuntas & ajukan banding 1x (Ditolak)", guest: "Tidak", warga: "Ya", komunitas: "Tidak", petugas: "Tidak", admin: "Tidak" },
-    { group: "Alur Penanganan", capability: "Verifikasi awal laporan masuk (Diterima ke Diverifikasi)", guest: "Tidak", warga: "Tidak", komunitas: "Ya", petugas: "Tidak", admin: "Ya" },
-    { group: "Alur Penanganan", capability: "Gabungkan laporan duplikat", guest: "Tidak", warga: "Tidak", komunitas: "Ya", petugas: "Terbatas*", admin: "Ya" },
-    { group: "Alur Penanganan", capability: "Tindaklanjuti & alihkan dinas (maks. 2x)", guest: "Tidak", warga: "Tidak", komunitas: "Tidak", petugas: "Ya", admin: "Ya" },
-    { group: "Alur Penanganan", capability: "Tutup status Tuntas (wajib foto bukti)", guest: "Tidak", warga: "Tidak", komunitas: "Terbatas**", petugas: "Ya", admin: "Tidak" },
-    { group: "Tata Kelola & Moderasi", capability: "Pisahkan (Unmerge) duplikat keliru", guest: "Tidak", warga: "Tidak", komunitas: "Tidak", petugas: "Tidak", admin: "Ya" },
-    { group: "Tata Kelola & Moderasi", capability: "Putuskan eskalasi, banding 1x & moderasi Forum Warga", guest: "Tidak", warga: "Tidak", komunitas: "Tidak", petugas: "Tidak", admin: "Ya" }
+    { key: "public_view", lockedRoles: ["guest", "warga", "komunitas", "petugas", "admin"], group: "Akses Publik", capability: "Lihat peta laporan, bukti tuntas, layanan & transparansi", guest: "Ya", warga: "Ya", komunitas: "Ya", petugas: "Ya", admin: "Ya" },
+    { key: "create_report", group: "Pelaporan & Partisipasi", capability: "Buat laporan baru, ajukan layanan & daftar kerja bakti", guest: "OTP", warga: "Ya", komunitas: "Ya", petugas: "Tidak", admin: "Tidak" },
+    { key: "dispute_appeal", group: "Pelaporan & Partisipasi", capability: "Sanggah status Tuntas & ajukan banding 1x (Ditolak)", guest: "Tidak", warga: "Ya", komunitas: "Tidak", petugas: "Tidak", admin: "Tidak" },
+    { key: "verify_report", group: "Alur Penanganan", capability: "Verifikasi awal laporan masuk (Diterima ke Diverifikasi)", guest: "Tidak", warga: "Tidak", komunitas: "Ya", petugas: "Tidak", admin: "Ya" },
+    { key: "merge_duplicate", group: "Alur Penanganan", capability: "Gabungkan laporan duplikat", guest: "Tidak", warga: "Tidak", komunitas: "Ya", petugas: "Terbatas*", admin: "Ya" },
+    { key: "followup_transfer", group: "Alur Penanganan", capability: "Tindaklanjuti & alihkan dinas (maks. 2x)", guest: "Tidak", warga: "Tidak", komunitas: "Tidak", petugas: "Ya", admin: "Ya" },
+    { key: "close_tuntas", group: "Alur Penanganan", capability: "Tutup status Tuntas (wajib foto bukti)", guest: "Tidak", warga: "Tidak", komunitas: "Terbatas**", petugas: "Ya", admin: "Tidak" },
+    { key: "unmerge_duplicate", lockedRoles: ["admin"], group: "Tata Kelola & Moderasi", capability: "Pisahkan (Unmerge) duplikat keliru", guest: "Tidak", warga: "Tidak", komunitas: "Tidak", petugas: "Tidak", admin: "Ya" },
+    { key: "admin_governance", lockedRoles: ["admin"], group: "Tata Kelola & Moderasi", capability: "Putuskan eskalasi, banding 1x, ubah RBAC & moderasi Forum", guest: "Tidak", warga: "Tidak", komunitas: "Tidak", petugas: "Tidak", admin: "Ya" }
   ],
 
   COMMUNITIES: [

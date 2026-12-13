@@ -95,20 +95,36 @@
         const id = btn.getAttribute("data-join-cmp");
         const cmp = (state.campaigns || []).find((x) => x.id === id);
         if (!cmp) return;
+        const curU = getUser();
+        if (curU.role === "admin" || curU.role === "petugas") {
+          showToast("Pendaftaran relawan kampanye khusus untuk akun Warga & Komunitas.");
+          return;
+        }
         requireLoginOrRun("mendaftar sebagai relawan kampanye", () => {
           state.joinedCampaignIds = state.joinedCampaignIds || [];
-          if (state.joinedCampaignIds.includes(id)) {
-            state.joinedCampaignIds = state.joinedCampaignIds.filter((x) => x !== id);
-            cmp.volunteers = Math.max(0, cmp.volunteers - 1);
-            showToast("Pendaftaran relawan dibatalkan.");
-          } else {
-            state.joinedCampaignIds.push(id);
-            cmp.volunteers += 1;
-            addNotification(`Terdaftar sebagai relawan: ${cmp.title}.`, "#aksi");
-            showToast(`Terdaftar relawan: ${cmp.title}.`);
-          }
-          saveState();
-          renderRoute();
+          const already = state.joinedCampaignIds.includes(id);
+          openConfirmModal({
+            title: already ? "Batalkan pendaftaran relawan?" : "Daftar sebagai relawan kampanye?",
+            subtitle: `${cmp.district} · ${cmp.organizer}`,
+            detailLabel: cmp.title,
+            detailText: `${cmp.volunteers}/${cmp.quota} relawan terdaftar`,
+            confirmLabel: already ? "Ya, Batalkan" : "Ya, Daftar Relawan",
+            confirmClass: already ? "btn-danger-solid" : "btn-teal",
+            onConfirm: () => {
+              if (already) {
+                state.joinedCampaignIds = state.joinedCampaignIds.filter((x) => x !== id);
+                cmp.volunteers = Math.max(0, cmp.volunteers - 1);
+                showToast("Pendaftaran relawan dibatalkan.");
+              } else {
+                state.joinedCampaignIds.push(id);
+                cmp.volunteers += 1;
+                addNotification(`Terdaftar sebagai relawan: ${cmp.title}.`, "#aksi");
+                showToast(`Terdaftar relawan: ${cmp.title}.`);
+              }
+              saveState();
+              renderRoute();
+            }
+          });
         });
       });
     });

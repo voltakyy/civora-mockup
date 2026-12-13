@@ -6698,6 +6698,30 @@ body:not(.is-landing) .ops-stat strong.is-teal { color: #0F766E; }
 }
 .rbac-notes strong { color: #111827; }
 
+.rbac-edit-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  padding: 4px 10px;
+  border-radius: 6px;
+  cursor: pointer;
+  transition: background 0.12s ease, border-color 0.12s ease;
+}
+.rbac-edit-btn:hover {
+  background: #F3F4F6;
+  border-color: #D1D5DB;
+}
+.rbac-edit-btn.is-cond {
+  background: #FEF3C7;
+}
+.rbac-edit-btn.is-cond:hover {
+  background: #FDE68A;
+  border-color: #F59E0B;
+}
+.rbac-cell.is-locked {
+  opacity: 0.72;
+  cursor: not-allowed;
+}
+
 /* Account layout overflow fixes (works at 1280px, mobile, and A+ large text mode) */
 .acct-stack-layout {
   display: flex;

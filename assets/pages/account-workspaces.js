@@ -110,9 +110,19 @@
       const clr = body.querySelector("#btn-clear-draft");
       if (clr) {
         clr.addEventListener("click", () => {
-          clearDraft();
-          showToast("Draf offline dihapus.");
-          renderWargaWorkspace(host, u);
+          openConfirmModal({
+            title: "Hapus draf laporan?",
+            subtitle: "Draf yang tersimpan di perangkat ini akan dihapus permanen.",
+            detailLabel: "Draf tersimpan",
+            detailText: draft.title || draft.description || "Laporan baru",
+            confirmLabel: "Ya, Hapus Draf",
+            confirmClass: "btn-danger-solid",
+            onConfirm: () => {
+              clearDraft();
+              showToast("Draf offline dihapus.");
+              renderWargaWorkspace(host, u);
+            }
+          });
         });
       }
     }
@@ -274,12 +284,22 @@
           const next = b.getAttribute("data-next");
           const tk = state.serviceTickets.find((x) => x.id === id);
           if (!tk) return;
-          tk.status = next;
-          addAudit(`Petugas memperbarui layanan ${id} menjadi ${next}.`);
-          addNotification(`Pengajuan layanan ${id} kini berstatus ${next}.`, "#akun");
-          saveState();
-          showToast(`Layanan ${id} diperbarui ke ${next}.`);
-          renderPetugasWorkspace(host, u);
+          openConfirmModal({
+            title: next === "Selesai" ? `Tandai layanan ${id} Selesai?` : `Mulai proses layanan ${id}?`,
+            subtitle: "Status pengajuan akan diperbarui dan notifikasi dikirim ke pemohon.",
+            detailLabel: id,
+            detailText: tk.serviceTitle,
+            confirmLabel: next === "Selesai" ? "Ya, Tandai Selesai" : "Ya, Mulai Proses",
+            confirmClass: next === "Selesai" ? "btn-teal" : "btn-primary",
+            onConfirm: () => {
+              tk.status = next;
+              addAudit(`Petugas memperbarui layanan ${id} menjadi ${next}.`);
+              addNotification(`Pengajuan layanan ${id} kini berstatus ${next}.`, "#akun");
+              saveState();
+              showToast(`Layanan ${id} diperbarui ke ${next}.`);
+              renderPetugasWorkspace(host, u);
+            }
+          });
         });
       });
       return;
@@ -425,12 +445,32 @@
         b.addEventListener("click", () => {
           const r = findReport(b.getAttribute("data-a-resolve-esc"));
           if (!r) return;
-          r.isOverdue = false;
-          r.escalatedToAdmin = false;
-          addAudit(`Admin menyelesaikan penandaan eskalasi ${r.id}.`);
-          saveState();
-          showToast(`Eskalasi ${r.id} diselesaikan.`);
-          renderAdminWorkspace(host, u);
+          openConfirmModal({
+            title: `Selesaikan Eskalasi ${r.id}?`,
+            subtitle: "Penandaan eskalasi akan dihapus dari antrean Admin setelah Anda menuliskan catatan tindak lanjut.",
+            detailLabel: `${r.id} · ${r.assignedTo}`,
+            detailText: r.title,
+            confirmLabel: "Ya, Selesaikan Eskalasi",
+            confirmClass: "btn-primary",
+            requireReason: true,
+            reasonLabel: "Catatan Penyelesaian Eskalasi (Wajib)",
+            reasonPlaceholder: "Contoh: Sudah dikonfirmasi ke kepala seksi dinas terkait, jadwal perbaikan disepakati.",
+            onConfirm: (note) => {
+              r.isOverdue = false;
+              r.escalatedToAdmin = false;
+              r.updatedAt = nowLabel();
+              r.timeline.push({
+                at: r.updatedAt,
+                status: r.status,
+                actor: u.name,
+                note: `Eskalasi diselesaikan Admin: ${note}`
+              });
+              addAudit(`Admin menyelesaikan eskalasi ${r.id}: ${note}`);
+              saveState();
+              showToast(`Eskalasi ${r.id} diselesaikan.`);
+              renderRoute();
+            }
+          });
         })
       );
     } else if (activeTab === "banding") {
@@ -500,6 +540,11 @@
                       <span class="dossier-code" style="width:fit-content;">${esc(d.id)}</span>
                       <h2 class="ledger-title">${esc(d.title)}</h2>
                       <p style="font-size:var(--text-sm);">${esc(d.body)}</p>
+                      ${
+                        d.flagReason
+                          ? `<div style="margin-top:6px; padding:8px 10px; background:#FEF2F2; border:1px solid #FECACA; border-radius:6px; font-size:var(--text-xs); color:#991B1B;"><strong>Alasan Pelaporan:</strong> ${esc(d.flagReason)}${d.flagDetail ? ` &mdash; ${esc(d.flagDetail)}` : ""}</div>`
+                          : ""
+                      }
                       <div style="display:flex; gap:8px; margin-top:8px;">
                         <button type="button" class="btn btn-outline btn-sm" data-mod-keep="${esc(d.id)}">Pertahankan Tayang</button>
                         <button type="button" class="btn btn-danger-outline btn-sm" data-mod-hide="${esc(d.id)}">Sembunyikan Topik</button>
@@ -513,38 +558,78 @@
       body.querySelectorAll("[data-mod-keep]").forEach((b) =>
         b.addEventListener("click", () => {
           const t = state.discussions.find((x) => x.id === b.getAttribute("data-mod-keep"));
-          if (t) t.flagged = false;
-          addAudit(`Moderator mempertahankan topik ${t.id}.`);
-          saveState();
-          showToast("Topik dipertahankan.");
-          renderAdminWorkspace(host, u);
+          if (!t) return;
+          openConfirmModal({
+            title: `Pertahankan Topik ${t.id}?`,
+            subtitle: "Penandaan laporan akan dicabut dan topik tetap tayang di Forum Warga.",
+            detailLabel: t.id,
+            detailText: t.title,
+            confirmLabel: "Ya, Pertahankan",
+            confirmClass: "btn-primary",
+            onConfirm: () => {
+              t.flagged = false;
+              addAudit(`Moderator mempertahankan topik ${t.id}.`);
+              saveState();
+              showToast("Topik dipertahankan.");
+              renderRoute();
+            }
+          });
         })
       );
       body.querySelectorAll("[data-mod-hide]").forEach((b) =>
         b.addEventListener("click", () => {
           const t = state.discussions.find((x) => x.id === b.getAttribute("data-mod-hide"));
-          if (t) t.hiddenByModerator = true;
-          addAudit(`Moderator menyembunyikan topik ${t.id}.`);
-          saveState();
-          showToast("Topik disembunyikan.");
-          renderAdminWorkspace(host, u);
+          if (!t) return;
+          openConfirmModal({
+            title: `Sembunyikan Topik ${t.id}?`,
+            subtitle: "Topik tidak akan tampil lagi di Forum Warga publik.",
+            detailLabel: t.id,
+            detailText: t.title,
+            confirmLabel: "Ya, Sembunyikan",
+            confirmClass: "btn-danger-solid",
+            requireReason: true,
+            reasonLabel: "Alasan Penyembunyian (Wajib)",
+            reasonPlaceholder: "Contoh: Terbukti melanggar aturan Forum Warga (spam / data pribadi).",
+            onConfirm: (note) => {
+              t.hiddenByModerator = true;
+              addAudit(`Moderator menyembunyikan topik ${t.id}: ${note}`);
+              saveState();
+              showToast("Topik disembunyikan.");
+              renderRoute();
+            }
+          });
         })
       );
     } else if (activeTab === "rbac") {
-      const renderRbacCell = (val) => {
+      const matrix = getRbacMatrix();
+      const roleLabels = { guest: "Tamu", warga: "Warga", komunitas: "Komunitas", petugas: "Petugas", admin: "Admin" };
+      const roleKeys = ["guest", "warga", "komunitas", "petugas", "admin"];
+
+      const renderRbacCell = (row, rKey) => {
+        const val = row[rKey] || "Tidak";
+        const isLocked = Array.isArray(row.lockedRoles) && row.lockedRoles.includes(rKey);
+        let inner = "";
+        let cls = "is-no";
         if (val === "Ya") {
-          return `<span class="rbac-cell is-yes" title="Diizinkan"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Ya</span></span>`;
+          cls = "is-yes";
+          inner = `<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Ya</span>`;
+        } else if (val === "Tidak") {
+          cls = "is-no";
+          inner = `<span aria-hidden="true">&mdash;</span><span>Tidak</span>`;
+        } else {
+          cls = "is-cond";
+          const label = val === "OTP" ? "Perlu OTP" : val;
+          inner = `<svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/></svg><span>${esc(label)}</span>`;
         }
-        if (val === "Tidak") {
-          return `<span class="rbac-cell is-no" title="Tidak diizinkan"><span aria-hidden="true">&mdash;</span><span class="sr-only">Tidak</span></span>`;
+        if (isLocked) {
+          return `<span class="rbac-cell ${cls} is-locked" title="Terkunci sistem agar akses inti tidak rusak">${inner}</span>`;
         }
-        const label = val === "OTP" ? "Perlu OTP" : val;
-        return `<span class="rbac-cell is-cond" title="Bersyarat: ${esc(label)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/></svg><span>${esc(label)}</span></span>`;
+        return `<button type="button" class="rbac-cell rbac-edit-btn ${cls}" data-rbac-key="${esc(row.key)}" data-rbac-role="${rKey}" title="Klik untuk mengubah izin ${esc(roleLabels[rKey])}">${inner}</button>`;
       };
 
       const grouped = [];
       let lastGrp = "";
-      DATA.RBAC_MATRIX.forEach((row) => {
+      matrix.forEach((row) => {
         if (row.group && row.group !== lastGrp) {
           grouped.push(`<tr class="rbac-group-row"><td colspan="6">${esc(row.group)}</td></tr>`);
           lastGrp = row.group;
@@ -552,11 +637,7 @@
         grouped.push(`
           <tr>
             <td class="rbac-cap">${esc(row.capability)}</td>
-            <td class="rbac-val">${renderRbacCell(row.guest)}</td>
-            <td class="rbac-val">${renderRbacCell(row.warga)}</td>
-            <td class="rbac-val">${renderRbacCell(row.komunitas)}</td>
-            <td class="rbac-val">${renderRbacCell(row.petugas)}</td>
-            <td class="rbac-val">${renderRbacCell(row.admin)}</td>
+            ${roleKeys.map((rk) => `<td class="rbac-val">${renderRbacCell(row, rk)}</td>`).join("")}
           </tr>
         `);
       });
@@ -566,12 +647,15 @@
           <div class="rbac-head">
             <div>
               <h2>Matriks Kewenangan Peran (RBAC)</h2>
-              <p>Ringkasan hak akses dan pemisahan kewenangan (Separation of Duties) untuk 5 peran CIVORA.</p>
+              <p>Klik sel izin untuk mengubah hak akses peran secara langsung (selalu dengan konfirmasi &amp; tercatat di Jejak Audit).</p>
             </div>
-            <div class="rbac-legend" aria-label="Legenda simbol">
-              <span class="rbac-cell is-yes"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Diizinkan</span></span>
-              <span class="rbac-cell is-cond"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/></svg><span>Bersyarat</span></span>
-              <span class="rbac-cell is-no"><span aria-hidden="true">&mdash;</span><span>Tidak</span></span>
+            <div style="display:flex; flex-wrap:wrap; align-items:center; gap:12px;">
+              <div class="rbac-legend" aria-label="Legenda simbol">
+                <span class="rbac-cell is-yes"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Diizinkan</span></span>
+                <span class="rbac-cell is-cond"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/></svg><span>Bersyarat</span></span>
+                <span class="rbac-cell is-no"><span aria-hidden="true">&mdash;</span><span>Tidak</span></span>
+              </div>
+              <button type="button" class="btn btn-outline btn-sm" id="btn-rbac-reset">Reset Default</button>
             </div>
           </div>
 
@@ -597,6 +681,86 @@
           </div>
         </section>
       `;
+
+      body.querySelectorAll("[data-rbac-key]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const capKey = btn.getAttribute("data-rbac-key");
+          const rKey = btn.getAttribute("data-rbac-role");
+          const row = getRbacMatrix().find((x) => x.key === capKey);
+          if (!row) return;
+          const currentVal = row[rKey] || "Tidak";
+          const options = rKey === "guest" && capKey === "create_report"
+            ? ["OTP", "Tidak"]
+            : capKey === "merge_duplicate" && rKey === "petugas"
+            ? ["Terbatas*", "Ya", "Tidak"]
+            : capKey === "close_tuntas" && rKey === "komunitas"
+            ? ["Terbatas**", "Tidak"]
+            : ["Ya", "Tidak"];
+
+          openModal(
+            `Ubah Izin RBAC: ${roleLabels[rKey]}`,
+            row.capability,
+            `
+              <form id="rbac-edit-form" class="field" style="gap:12px;" novalidate>
+                <div class="field">
+                  <label class="field-label" for="rbac-new-val">Status Kewenangan untuk ${esc(roleLabels[rKey])}</label>
+                  <select class="select" id="rbac-new-val">
+                    ${options.map((o) => `<option value="${esc(o)}" ${o === currentVal ? "selected" : ""}>${esc(o === "OTP" ? "Perlu OTP" : o)}</option>`).join("")}
+                  </select>
+                </div>
+                <div class="field">
+                  <label class="field-label" for="rbac-reason">Alasan Perubahan Kewenangan (Wajib)</label>
+                  <textarea class="textarea" id="rbac-reason" required maxlength="240" style="min-height:76px;" placeholder="Contoh: Penyesuaian kebijakan operasional triwulan ini."></textarea>
+                  <span class="field-error" id="rbac-err" hidden></span>
+                </div>
+                <div style="display:flex; gap:8px; justify-content:flex-end; border-top:1px solid var(--border-hairline); padding-top:10px;">
+                  <button type="button" class="btn btn-outline" id="rbac-cancel">Batal</button>
+                  <button type="submit" class="btn btn-primary">Simpan Perubahan RBAC</button>
+                </div>
+              </form>
+            `,
+            (root) => {
+              root.querySelector("#rbac-cancel").addEventListener("click", closeModal);
+              root.querySelector("#rbac-edit-form").addEventListener("submit", (e) => {
+                e.preventDefault();
+                const nextVal = root.querySelector("#rbac-new-val").value;
+                const reason = (root.querySelector("#rbac-reason").value || "").trim();
+                const err = root.querySelector("#rbac-err");
+                if (reason.length < 5) {
+                  err.textContent = "Tuliskan alasan perubahan minimal 5 karakter.";
+                  err.hidden = false;
+                  return;
+                }
+                row[rKey] = nextVal;
+                addAudit(`Admin mengubah RBAC [${roleLabels[rKey]}] "${row.capability}": ${currentVal} -> ${nextVal}. Alasan: ${reason}`);
+                saveState();
+                closeModal();
+                showToast(`RBAC ${roleLabels[rKey]} diperbarui menjadi ${nextVal}.`);
+                renderRoute();
+              });
+            }
+          );
+        });
+      });
+
+      const resetBtn = body.querySelector("#btn-rbac-reset");
+      if (resetBtn) {
+        resetBtn.addEventListener("click", () => {
+          openConfirmModal({
+            title: "Kembalikan Matriks RBAC ke Default?",
+            subtitle: "Seluruh perubahan hak akses kustom akan dikembalikan ke standar awal CIVORA.",
+            confirmLabel: "Ya, Reset Default",
+            confirmClass: "btn-danger-solid",
+            onConfirm: () => {
+              state.rbacMatrix = JSON.parse(JSON.stringify(DATA.RBAC_MATRIX));
+              addAudit("Admin mengembalikan Matriks RBAC ke konfigurasi default.");
+              saveState();
+              showToast("Matriks RBAC dikembalikan ke default.");
+              renderRoute();
+            }
+          });
+        });
+      }
     } else {
       body.innerHTML = `<div class="panel panel-pad"><ol class="timeline">${state.auditLog
         .map(

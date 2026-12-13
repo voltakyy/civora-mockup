@@ -273,11 +273,20 @@
     const signOutBtn = document.getElementById("btn-sign-out");
     if (signOutBtn) {
       signOutBtn.addEventListener("click", () => {
-        state.currentRole = "guest";
-        saveState();
-        updateChrome();
-        showToast("Anda telah keluar dari akun.", "info");
-        navigate("#masuk");
+        openConfirmModal({
+          title: "Keluar dari Akun?",
+          subtitle: `Anda sedang masuk sebagai ${u.name} (${u.shortRole}).`,
+          message: "Sesi aktif akan ditutup dan Anda akan kembali ke Mode Baca Publik.",
+          confirmLabel: "Ya, Keluar Akun",
+          confirmClass: "btn-danger-solid",
+          onConfirm: () => {
+            state.currentRole = "guest";
+            saveState();
+            updateChrome();
+            showToast("Anda telah keluar dari akun.", "info");
+            navigate("#masuk");
+          }
+        });
       });
     }
 

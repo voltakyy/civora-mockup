@@ -104,6 +104,74 @@
     setTimeout(() => el.remove(), 3500);
   }
 
+  /* ---------- Shared Accessible Confirmation Modal ---------- */
+  function openConfirmModal(opts) {
+    const {
+      title = "Konfirmasi Tindakan",
+      subtitle = "Pastikan tindakan ini sudah sesuai sebelum dilanjutkan.",
+      message = "",
+      detailLabel = "",
+      detailText = "",
+      confirmLabel = "Ya, Lanjutkan",
+      confirmClass = "btn-primary",
+      requireReason = false,
+      reasonLabel = "Catatan / Alasan (Wajib)",
+      reasonPlaceholder = "Tuliskan alasan singkat agar tercatat di jejak audit...",
+      onConfirm
+    } = opts || {};
+
+    openModal(
+      title,
+      subtitle,
+      `
+        <form id="civora-confirm-form" class="field" style="gap:12px;" novalidate>
+          ${message ? `<p style="font-size:var(--text-sm); color:var(--ink-700); margin:0;">${esc(message)}</p>` : ""}
+          ${
+            detailText
+              ? `<div style="background:var(--surface-panel); border:1px solid var(--border); border-radius:6px; padding:10px 12px; font-size:var(--text-xs);">
+                   ${detailLabel ? `<strong style="display:block; color:var(--ink-900); margin-bottom:2px;">${esc(detailLabel)}</strong>` : ""}
+                   <span style="color:var(--ink-700);">${esc(detailText)}</span>
+                 </div>`
+              : ""
+          }
+          ${
+            requireReason
+              ? `<div class="field">
+                   <label class="field-label" for="confirm-reason">${esc(reasonLabel)}</label>
+                   <textarea class="textarea" id="confirm-reason" required maxlength="300" style="min-height:80px;" placeholder="${esc(reasonPlaceholder)}"></textarea>
+                   <span class="field-error" id="confirm-err" hidden></span>
+                 </div>`
+              : ""
+          }
+          <div style="display:flex; gap:8px; justify-content:flex-end; border-top:1px solid var(--border-hairline); padding-top:10px;">
+            <button type="button" class="btn btn-outline" id="confirm-cancel">Batal</button>
+            <button type="submit" class="btn ${esc(confirmClass)}" id="confirm-ok">${esc(confirmLabel)}</button>
+          </div>
+        </form>
+      `,
+      (root) => {
+        root.querySelector("#confirm-cancel").addEventListener("click", closeModal);
+        root.querySelector("#civora-confirm-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          let reason = "";
+          if (requireReason) {
+            const ta = root.querySelector("#confirm-reason");
+            const err = root.querySelector("#confirm-err");
+            reason = (ta.value || "").trim();
+            if (reason.length < 5) {
+              err.textContent = "Tuliskan alasan/catatan minimal 5 karakter sebelum melanjutkan.";
+              err.hidden = false;
+              ta.focus();
+              return;
+            }
+          }
+          closeModal();
+          if (typeof onConfirm === "function") onConfirm(reason);
+        });
+      }
+    );
+  }
+
   /* ---------- Anti-Spam Content Flagging Modal (Shared) ---------- */
   const FLAG_COOLDOWN_MS = 5000;
   let lastFlagSentAt = 0;

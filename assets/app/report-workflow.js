@@ -6,7 +6,10 @@
   function actionVerifyReport(reportId) {
     const r = findReport(reportId);
     const u = getUser();
-    if (!r || (u.role !== "komunitas" && u.role !== "admin")) return;
+    if (!r || !canRoleByRbac(u.role, "verify_report")) {
+      showToast("Peran aktif tidak memiliki izin verifikasi laporan (lihat Matriks RBAC).");
+      return;
+    }
     openModal(
       `Verifikasi Laporan ${r.id}`,
       "Pastikan titik lokasi dan foto sesuai kondisi lapangan sebelum meneruskan ke antrean pihak berwenang.",
@@ -116,27 +119,44 @@
   function actionStartFollowUp(reportId) {
     const r = findReport(reportId);
     const u = getUser();
-    if (!r || (u.role !== "petugas" && u.role !== "admin")) return;
-    r.status = "ditindaklanjuti";
-    r.isOverdue = false;
-    r.updatedAt = nowLabel();
-    r.timeline.push({
-      at: r.updatedAt,
-      status: "ditindaklanjuti",
-      actor: u.name,
-      note: `Tugas diterima oleh ${r.assignedTo} untuk penanganan di lapangan.`
+    if (!r || !canRoleByRbac(u.role, "followup_transfer")) {
+      showToast("Peran aktif tidak memiliki izin menindaklanjuti laporan (lihat Matriks RBAC).");
+      return;
+    }
+    openConfirmModal({
+      title: `Mulai Tindak Lanjut ${r.id}?`,
+      subtitle: `${r.assignedTo} · ${r.district}`,
+      message: "Status laporan akan berubah menjadi Ditindaklanjuti dan notifikasi publik akan dikirim ke pelapor serta warga pemantau.",
+      detailLabel: r.id,
+      detailText: r.title,
+      confirmLabel: "Ya, Mulai Tindaklanjuti",
+      confirmClass: "btn-primary",
+      onConfirm: () => {
+        r.status = "ditindaklanjuti";
+        r.isOverdue = false;
+        r.updatedAt = nowLabel();
+        r.timeline.push({
+          at: r.updatedAt,
+          status: "ditindaklanjuti",
+          actor: u.name,
+          note: `Tugas diterima oleh ${r.assignedTo} untuk penanganan di lapangan.`
+        });
+        addAudit(`Memulai tindak lanjut ${r.id}.`);
+        addNotification(`Laporan ${r.id} sedang Ditindaklanjuti oleh ${r.assignedTo}.`, `#laporan/${r.id}`);
+        saveState();
+        showToast(`Laporan ${r.id} berstatus Ditindaklanjuti.`);
+        renderRoute();
+      }
     });
-    addAudit(`Memulai tindak lanjut ${r.id}.`);
-    addNotification(`Laporan ${r.id} sedang Ditindaklanjuti oleh ${r.assignedTo}.`, `#laporan/${r.id}`);
-    saveState();
-    showToast(`Laporan ${r.id} berstatus Ditindaklanjuti.`);
-    renderRoute();
   }
 
   function actionTransferReport(reportId) {
     const r = findReport(reportId);
     const u = getUser();
-    if (!r || (u.role !== "petugas" && u.role !== "admin")) return;
+    if (!r || !canRoleByRbac(u.role, "followup_transfer")) {
+      showToast("Peran aktif tidak memiliki izin mengalihkan dinas (lihat Matriks RBAC).");
+      return;
+    }
     const otherAgencies = DATA.AGENCIES.filter((a) => a !== r.assignedTo);
     const nextCount = (r.transferCount || 0) + 1;
     const willEscalate = nextCount > 2;
@@ -214,6 +234,9 @@
   function canCloseReport(r, u) {
     if (r.status !== "diverifikasi" && r.status !== "ditindaklanjuti") {
       return { ok: false, reason: "Status laporan saat ini tidak dapat ditutup Tuntas." };
+    }
+    if (!canRoleByRbac(u.role, "close_tuntas")) {
+      return { ok: false, reason: "Peran aktif tidak memiliki izin menutup Tuntas sesuai Matriks RBAC." };
     }
     if (u.role === "petugas") {
       if (r.assignedTo !== u.agency) {
@@ -514,32 +537,49 @@
     const r = findReport(reportId);
     const u = getUser();
     if (!r || u.role !== "admin") return;
-    r.updatedAt = nowLabel();
-    if (approve) {
-      r.status = "diterima";
-      r.appealStatus = "approved";
-      r.rejectReason = null;
-      r.timeline.push({
-        at: r.updatedAt,
-        status: "diterima",
-        actor: u.name,
-        note: "Banding diterima Admin. Laporan dikembalikan ke status Diterima."
-      });
-      addAudit(`Menerima banding ${r.id}; status kembali ke Diterima.`);
-      showToast(`Banding ${r.id} diterima.`);
-    } else {
-      r.appealStatus = "rejected";
-      r.timeline.push({
-        at: r.updatedAt,
-        status: "ditolak",
-        actor: u.name,
-        note: "Banding ditolak Admin (keputusan final)."
-      });
-      addAudit(`Menolak banding ${r.id} (final).`);
-      showToast(`Banding ${r.id} ditolak.`);
-    }
-    saveState();
-    renderRoute();
+    openConfirmModal({
+      title: approve ? `Terima Banding ${r.id}?` : `Tolak Banding ${r.id} (Final)?`,
+      subtitle: approve
+        ? "Status laporan akan dikembalikan ke Diterima untuk diperiksa ulang."
+        : "Keputusan penolakan banding bersifat FINAL dan tidak dapat diajukan ulang oleh pelapor.",
+      detailLabel: r.id,
+      detailText: r.title,
+      confirmLabel: approve ? "Ya, Terima Banding" : "Ya, Tolak Banding (Final)",
+      confirmClass: approve ? "btn-teal" : "btn-danger-solid",
+      requireReason: true,
+      reasonLabel: approve ? "Catatan Penerimaan Banding (Wajib)" : "Alasan Penolakan Final (Wajib)",
+      reasonPlaceholder: approve
+        ? "Contoh: Setelah peninjauan ulang, lokasi termasuk fasilitas umum."
+        : "Contoh: Lokasi terkonfirmasi properti pribadi sesuai bukti lapangan.",
+      onConfirm: (note) => {
+        r.updatedAt = nowLabel();
+        if (approve) {
+          r.status = "diterima";
+          r.appealStatus = "approved";
+          r.rejectReason = null;
+          r.timeline.push({
+            at: r.updatedAt,
+            status: "diterima",
+            actor: u.name,
+            note: `Banding diterima Admin: ${note} Status kembali ke Diterima.`
+          });
+          addAudit(`Menerima banding ${r.id}: ${note}`);
+          showToast(`Banding ${r.id} diterima.`);
+        } else {
+          r.appealStatus = "rejected";
+          r.timeline.push({
+            at: r.updatedAt,
+            status: "ditolak",
+            actor: u.name,
+            note: `Banding ditolak Admin (final): ${note}`
+          });
+          addAudit(`Menolak banding ${r.id} (final): ${note}`);
+          showToast(`Banding ${r.id} ditolak.`);
+        }
+        saveState();
+        renderRoute();
+      }
+    });
   }
 
   function getMergeCandidates(r, u) {
@@ -554,7 +594,10 @@
   function actionMergeReport(reportId) {
     const r = findReport(reportId);
     const u = getUser();
-    if (!r || (u.role !== "komunitas" && u.role !== "petugas" && u.role !== "admin")) return;
+    if (!r || !canRoleByRbac(u.role, "merge_duplicate")) {
+      showToast("Peran aktif tidak memiliki izin menggabungkan duplikat (lihat Matriks RBAC).");
+      return;
+    }
     if (u.role === "petugas" && r.assignedTo !== u.agency) {
       showToast(`Petugas hanya dapat menggabungkan laporan milik ${u.agency}.`, "warning");
       return;
@@ -629,23 +672,36 @@
   function actionUnmergeReport(reportId) {
     const r = findReport(reportId);
     const u = getUser();
-    if (!r || u.role !== "admin" || r.status !== "digabung") return;
+    if (!r || !canRoleByRbac(u.role, "unmerge_duplicate") || r.status !== "digabung") return;
     const restored = r.previousStatus || "diterima";
     const oldParent = r.mergedInto;
-    r.status = restored;
-    r.mergedInto = null;
-    r.previousStatus = null;
-    r.updatedAt = nowLabel();
-    r.timeline.push({
-      at: r.updatedAt,
-      status: restored,
-      actor: u.name,
-      note: `Dipisahkan dari ${oldParent || "-"} oleh Admin. Status kembali ke ${DATA.STATUS_META[restored].label}.`
+    openConfirmModal({
+      title: `Pisahkan Laporan ${r.id}?`,
+      subtitle: `Laporan akan dipisahkan dari induk ${oldParent || "-"} dan dikembalikan ke status ${DATA.STATUS_META[restored].label}.`,
+      detailLabel: r.id,
+      detailText: r.title,
+      confirmLabel: "Ya, Pisahkan Laporan",
+      confirmClass: "btn-primary",
+      requireReason: true,
+      reasonLabel: "Alasan Pemisahan (Wajib)",
+      reasonPlaceholder: "Contoh: Lokasi berbeda setelah dicek ulang pada peta.",
+      onConfirm: (reason) => {
+        r.status = restored;
+        r.mergedInto = null;
+        r.previousStatus = null;
+        r.updatedAt = nowLabel();
+        r.timeline.push({
+          at: r.updatedAt,
+          status: restored,
+          actor: u.name,
+          note: `Dipisahkan dari ${oldParent || "-"} oleh Admin (${reason}). Status kembali ke ${DATA.STATUS_META[restored].label}.`
+        });
+        addAudit(`Memisahkan ${r.id} dari ${oldParent} (kembali ke ${restored}). Alasan: ${reason}`);
+        saveState();
+        showToast(`${r.id} dipisahkan dan kembali ke ${DATA.STATUS_META[restored].label}.`);
+        renderRoute();
+      }
     });
-    addAudit(`Memisahkan ${r.id} dari ${oldParent} (kembali ke ${restored}).`);
-    saveState();
-    showToast(`${r.id} dipisahkan dan kembali ke ${DATA.STATUS_META[restored].label}.`);
-    renderRoute();
   }
 
   /* ---------- Leaflet Map & Category Pin Factory ---------- */

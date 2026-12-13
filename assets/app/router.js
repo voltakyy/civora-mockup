@@ -69,14 +69,18 @@
       };
     }
     if (role === "warga") {
+      const canMakeReport = canRoleByRbac("warga", "create_report");
       return {
         label: "Warga Semarang",
-        cta: { href: "#lapor", text: "Buat Laporan", cls: "btn-action", icon: "plus" },
+        cta: canMakeReport
+          ? { href: "#lapor", text: "Buat Laporan", cls: "btn-action", icon: "plus" }
+          : { href: "#laporan", text: "Daftar Laporan", cls: "btn-primary", icon: "list" },
         primary: [
           { group: "Aktivitas Saya", items: [
             { nav: "dashboard", href: "#dashboard", icon: "home", label: "Beranda Warga" },
-            { nav: "lapor", href: "#lapor", icon: "plus", label: "Buat Laporan Baru" },
-            { nav: "akun", href: "#akun", icon: "list", label: "Laporan Saya", tab: "laporan" },
+            ...(canMakeReport ? [{ nav: "lapor", href: "#lapor", icon: "plus", label: "Buat Laporan Baru" }] : []),
+            { nav: "laporan-list", href: "#laporan", icon: "list", label: "Daftar Laporan" },
+            { nav: "akun", href: "#akun", icon: "doc", label: "Laporan Saya", tab: "laporan" },
             { nav: "layanan", href: "#layanan", icon: "doc", label: "Layanan Harian" },
           ]},
           { group: "Lingkungan", items: [
@@ -100,23 +104,25 @@
       };
     }
     if (role === "komunitas") {
+      const canMakeReport = canRoleByRbac("komunitas", "create_report");
       return {
         label: "Komunitas Lapangan",
         cta: { href: "#akun", text: `Verifikasi (${counts.komVerify})`, cls: "btn-teal", icon: "check", tab: "verifikasi" },
         primary: [
           { group: "Meja Lapangan", items: [
             { nav: "dashboard", href: "#dashboard", icon: "home", label: "Meja Komunitas" },
+            ...(canMakeReport ? [{ nav: "lapor", href: "#lapor", icon: "plus", label: "Buat Laporan Baru" }] : []),
             { nav: "akun", href: "#akun", icon: "check", label: "Antrean Verifikasi", badge: counts.komVerify, tab: "verifikasi" },
             { nav: "akun", href: "#akun", icon: "briefcase", label: "Tugas Komunitas", badge: counts.komTasks, tab: "tugas" },
           ]},
           { group: "Wilayah & Warga", items: [
+            { nav: "laporan-list", href: "#laporan", icon: "list", label: "Daftar Laporan" },
             { nav: "peta", href: "#peta", icon: "map", label: "Peta Wilayah" },
             { nav: "komunitas", href: "#komunitas", icon: "users", label: "Jadwal Kerja Bakti" },
             { nav: "musyawarah", href: "#musyawarah", icon: "chat", label: "Forum Warga" },
           ]}
         ],
         more: [
-          { nav: "laporan-list", href: "#laporan", icon: "list", label: "Daftar Laporan" },
           { nav: "aksi", href: "#aksi", icon: "check", label: "Bukti Tuntas" },
           { nav: "akun", href: "#akun", icon: "user", label: "Profil & Keamanan" },
         ],
@@ -171,14 +177,14 @@
           { nav: "akun", href: "#akun", icon: "merge", label: "Duplikat / Gabung", badge: counts.admMerged, tab: "duplikat" },
         ]},
         { group: "Tata Kelola", items: [
+          { nav: "laporan-list", href: "#laporan", icon: "list", label: "Daftar Laporan" },
+          { nav: "peta", href: "#peta", icon: "map", label: "Peta Kota" },
           { nav: "akun", href: "#akun", icon: "chat", label: "Moderasi Forum", badge: counts.admMod, tab: "musyawarah" },
           { nav: "akun", href: "#akun", icon: "list", label: "Matriks RBAC", tab: "rbac" },
           { nav: "akun", href: "#akun", icon: "doc", label: "Jejak Audit", tab: "audit" },
         ]}
       ],
       more: [
-        { nav: "peta", href: "#peta", icon: "map", label: "Peta Kota" },
-        { nav: "laporan-list", href: "#laporan", icon: "list", label: "Daftar Laporan" },
         { nav: "analitik", href: "#analitik", icon: "chart", label: "Data Wilayah" },
         { nav: "transparansi", href: "#transparansi", icon: "briefcase", label: "Proyek Kota" },
       ],

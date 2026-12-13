@@ -96,9 +96,13 @@
                             <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--s-3); flex-wrap:wrap; width:100%; padding-top:var(--s-3); border-top:1px solid var(--border-hairline);">
                               <span class="tag-subtle">${esc(d.authorLabel)} &middot; <strong class="tabular">${d.comments.length}</strong> tanggapan</span>
                               <div style="display:flex; align-items:center; gap:var(--s-2); flex-wrap:wrap;">
-                                <button type="button" class="btn ${supported ? "btn-teal" : "btn-outline"} btn-sm" data-support-topic="${esc(d.id)}" aria-pressed="${supported}">
-                                  <span class="tabular">${supported ? `Didukung (${d.supportCount || 0})` : `Dukung Usulan (${d.supportCount || 0})`}</span>
-                                </button>
+                                ${
+                                  isStaffOnly
+                                    ? `<span class="tag-subtle tabular">${d.supportCount || 0} dukungan warga</span>`
+                                    : `<button type="button" class="btn ${supported ? "btn-teal" : "btn-outline"} btn-sm" data-support-topic="${esc(d.id)}" aria-pressed="${supported}">
+                                         <span class="tabular">${supported ? `Didukung (${d.supportCount || 0})` : `Dukung Usulan (${d.supportCount || 0})`}</span>
+                                       </button>`
+                                }
                                 <button type="button" class="btn btn-outline btn-sm" data-flag-topic="${esc(d.id)}">${d.flagged ? "Dilaporkan" : "Laporkan"}</button>
                                 <a href="#musyawarah/${esc(d.id)}" class="btn btn-primary btn-sm">Buka Diskusi</a>
                               </div>
@@ -130,16 +134,31 @@
         const id = btn.getAttribute("data-support-topic");
         const topic = state.discussions.find((x) => x.id === id);
         if (!topic) return;
-        state.supportedDiscussionIds = state.supportedDiscussionIds || [];
-        if (state.supportedDiscussionIds.includes(id)) {
-          state.supportedDiscussionIds = state.supportedDiscussionIds.filter((x) => x !== id);
-          topic.supportCount = Math.max(0, (topic.supportCount || 1) - 1);
-        } else {
-          state.supportedDiscussionIds.push(id);
-          topic.supportCount = (topic.supportCount || 0) + 1;
-        }
-        saveState();
-        renderRoute();
+        requireLoginOrRun("mendukung usulan Forum Warga", () => {
+          state.supportedDiscussionIds = state.supportedDiscussionIds || [];
+          const already = state.supportedDiscussionIds.includes(id);
+          openConfirmModal({
+            title: already ? "Batalkan dukungan usulan?" : "Dukung usulan warga ini?",
+            subtitle: `${topic.id} · ${topic.district}`,
+            detailLabel: "Topik Forum Warga",
+            detailText: topic.title,
+            confirmLabel: already ? "Ya, Batalkan Dukungan" : "Ya, Dukung Usulan",
+            confirmClass: already ? "btn-outline" : "btn-teal",
+            onConfirm: () => {
+              if (already) {
+                state.supportedDiscussionIds = state.supportedDiscussionIds.filter((x) => x !== id);
+                topic.supportCount = Math.max(0, (topic.supportCount || 1) - 1);
+                showToast(`Dukungan pada ${id} dibatalkan.`);
+              } else {
+                state.supportedDiscussionIds.push(id);
+                topic.supportCount = (topic.supportCount || 0) + 1;
+                showToast(`Anda mendukung usulan ${id}.`);
+              }
+              saveState();
+              renderRoute();
+            }
+          });
+        });
       });
     });
 
@@ -150,18 +169,29 @@
         if (!ev) return;
         requireLoginOrRun("mendaftar kegiatan kerja bakti", () => {
           state.joinedEventIds = state.joinedEventIds || [];
-          if (state.joinedEventIds.includes(id)) {
-            state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
-            ev.participants = Math.max(0, ev.participants - 1);
-            showToast(`Pendaftaran ${ev.title} dibatalkan.`);
-          } else {
-            state.joinedEventIds.push(id);
-            ev.participants += 1;
-            addNotification(`Terdaftar pada kerja bakti: ${ev.title} (${ev.day} ${ev.month}).`, "#akun");
-            showToast(`Terdaftar pada ${ev.title}.`);
-          }
-          saveState();
-          renderRoute();
+          const already = state.joinedEventIds.includes(id);
+          openConfirmModal({
+            title: already ? "Batalkan pendaftaran kerja bakti?" : "Daftar ikut kerja bakti?",
+            subtitle: `${ev.day} ${ev.month} · ${ev.time}`,
+            detailLabel: ev.title,
+            detailText: `${ev.location} (${ev.participants}/${ev.quota} peserta)`,
+            confirmLabel: already ? "Ya, Batalkan Pendaftaran" : "Ya, Daftar Ikut",
+            confirmClass: already ? "btn-danger-solid" : "btn-teal",
+            onConfirm: () => {
+              if (already) {
+                state.joinedEventIds = state.joinedEventIds.filter((x) => x !== id);
+                ev.participants = Math.max(0, ev.participants - 1);
+                showToast(`Pendaftaran ${ev.title} dibatalkan.`);
+              } else {
+                state.joinedEventIds.push(id);
+                ev.participants += 1;
+                addNotification(`Terdaftar pada kerja bakti: ${ev.title} (${ev.day} ${ev.month}).`, "#akun");
+                showToast(`Terdaftar pada ${ev.title}.`);
+              }
+              saveState();
+              renderRoute();
+            }
+          });
         });
       });
     });
