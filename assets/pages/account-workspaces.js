@@ -38,6 +38,7 @@
                       <div class="ledger-top">
                         <span class="dossier-code">${esc(r.id)}</span>
                         ${renderStatusBadge(r.status)}
+                        ${renderUrgencyBadge(r.urgency)}
                         ${renderCategoryTag(r.category)}
                       </div>
                       <h2 class="ledger-title">${esc(r.title)}</h2>
@@ -147,6 +148,7 @@
                       <div class="ledger-top">
                         <span class="dossier-code">${esc(r.id)}</span>
                         ${renderStatusBadge(r.status)}
+                        ${renderUrgencyBadge(r.urgency)}
                         ${renderCategoryTag(r.category)}
                       </div>
                       <h2 class="ledger-title">${esc(r.title)}</h2>
@@ -178,6 +180,7 @@
                         <div class="ledger-top">
                           <span class="dossier-code">${esc(r.id)}</span>
                           ${renderStatusBadge(r.status)}
+                          ${renderUrgencyBadge(r.urgency)}
                         </div>
                         <h2 class="ledger-title">${esc(r.title)}</h2>
                         <div class="ledger-sub">${esc(r.address)}</div>
@@ -301,6 +304,7 @@
                     <div class="ledger-top">
                       <span class="dossier-code">${esc(r.id)}</span>
                       ${renderStatusBadge(r.status)}
+                      ${renderUrgencyBadge(r.urgency)}
                       ${r.isOverdue ? `<span class="escalate-flag">Lewat [BATAS WAKTU]</span>` : ""}
                     </div>
                     <h2 class="ledger-title" style="font-size:var(--text-sm);">${esc(r.title)}</h2>
@@ -321,6 +325,7 @@
                      <div class="ledger-top">
                        <span class="dossier-code">${esc(sel.id)}</span>
                        ${renderStatusBadge(sel.status)}
+                       ${renderUrgencyBadge(sel.urgency)}
                      </div>
                      <a href="#laporan/${esc(sel.id)}" class="prose-link" style="font-size:var(--text-xs);">Buka Halaman Detail</a>
                    </div>
@@ -405,6 +410,7 @@
                       <div class="ledger-top">
                         <span class="dossier-code">${esc(r.id)}</span>
                         ${renderStatusBadge(r.status)}
+                        ${renderUrgencyBadge(r.urgency)}
                         <span class="escalate-flag">Eskalasi Admin</span>
                       </div>
                       <h2 class="ledger-title">${esc(r.title)}</h2>
@@ -492,6 +498,7 @@
                       <div class="ledger-top">
                         <span class="dossier-code">${esc(r.id)}</span>
                         ${renderStatusBadge(r.status)}
+                        ${renderUrgencyBadge(r.urgency)}
                         <span class="tag-subtle">Induk: <strong>${esc(r.mergedInto)}</strong></span>
                       </div>
                       <h2 class="ledger-title">${esc(r.title)}</h2>

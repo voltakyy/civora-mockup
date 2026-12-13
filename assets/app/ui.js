@@ -75,6 +75,14 @@
     return `<span class="badge ${meta.badgeClass}">${statusIconSvg(meta.key)}<span>${esc(meta.label)}</span></span>`;
   }
 
+  function renderUrgencyBadge(urgency) {
+    const u = String(urgency || "normal").toLowerCase();
+    const lvl = u === "kritis" ? 3 : u === "tinggi" ? 2 : 1;
+    const lbl = u === "kritis" ? "Kritis" : u === "tinggi" ? "Tinggi" : "Normal";
+    const cls = u === "kritis" ? "is-kritis" : u === "tinggi" ? "is-tinggi" : "";
+    return `<span class="urg-meter ${cls}" aria-label="Tingkat urgensi ${lbl}"><span>${lbl}</span><span class="urg-bars" aria-hidden="true"><i class="${lvl >= 1 ? "is-on" : ""}"></i><i class="${lvl >= 2 ? "is-on" : ""}"></i><i class="${lvl >= 3 ? "is-on" : ""}"></i></span></span>`;
+  }
+
   function renderDraftRecoveryStrip() {
     const draft = loadDraft();
     if (!draft) return "";

@@ -577,6 +577,16 @@
       const nextBtn = document.getElementById("wiz-next");
       if (nextBtn) {
         nextBtn.addEventListener("click", () => {
+          if (curStep === 1) {
+            const urgEl = document.getElementById("rep-urgency");
+            const titleEl = document.getElementById("rep-title");
+            if (urgEl && ["normal", "tinggi", "kritis"].includes(urgEl.value)) {
+              draftState.urgency = urgEl.value;
+            }
+            if (titleEl) {
+              draftState.title = titleEl.value;
+            }
+          }
           if (curStep === 2) {
             const addrInp = document.getElementById("rep-address");
             const errAddr = document.getElementById("err-address");
@@ -619,7 +629,15 @@
           const nextNum = String(state.reports.length + 1).padStart(3, "0");
           const newId = `CVR-${nextNum}`;
           const t = nowLabel();
-          const fullAddress = `${draftState.address.trim()}, Kel. ${draftState.kelurahan}, ${draftState.district}`;
+          const addrClean = draftState.address.trim();
+          const addrParts = [addrClean];
+          if (draftState.kelurahan && !addrClean.toLowerCase().includes(draftState.kelurahan.toLowerCase())) {
+            addrParts.push(`Kel. ${draftState.kelurahan}`);
+          }
+          if (draftState.district && !addrClean.toLowerCase().includes(draftState.district.toLowerCase())) {
+            addrParts.push(draftState.district);
+          }
+          const fullAddress = addrParts.join(", ");
           const newReport = {
             id: newId,
             title: draftState.title.trim() || `${catObj.label} di ${draftState.address.trim().slice(0, 48)}`,
