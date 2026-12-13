@@ -3,6 +3,12 @@
     const filtered = getFilteredReports();
     const kels = getKelurahanList(ui.mapFilters.district);
 
+    const formatSlashDate = (raw) => {
+      const d = String(raw || "").split(" ")[0];
+      const parts = d.split("-");
+      return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : d;
+    };
+
     const shortCatLabel = (catId) => {
       const map = { jalan: "Jalan", drainase: "Drainase", lampu: "Lampu", pju: "Lampu", lingkungan: "Sampah", fasilitas: "Fasum", fasum: "Fasum" };
       return map[catId] || "Umum";
@@ -106,7 +112,10 @@
 
                           <div>
                             <h2 class="ledger-title" style="font-size:var(--text-md);">${esc(r.title)}</h2>
-                            <div class="tag-subtle" style="margin-top:var(--s-1);">${esc(r.address)} &middot; <span class="tabular">${esc(r.updatedAt.split(" ")[0])}</span></div>
+                            <div class="rep-sketch-meta">
+                              <span class="rep-sketch-addr">${esc(r.address)}</span>
+                              <span class="rep-sketch-date tabular">${esc(formatSlashDate(r.updatedAt))}</span>
+                            </div>
                           </div>
 
                           <div class="rep-step-bar" aria-label="Tahap laporan">
