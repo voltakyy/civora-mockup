@@ -266,8 +266,9 @@
 
           <div class="drb-info-list">
             <a href="#analitik" class="drb-info-row civ-rev civ-rev-right" style="--stagger:0ms;"><span>Sebaran &amp; Analitik 16 Kecamatan</span><span aria-hidden="true">&rarr;</span></a>
-            <a href="#transparansi" class="drb-info-row civ-rev civ-rev-right" style="--stagger:70ms;"><span>Daftar Proyek Kota Semarang</span><span aria-hidden="true">&rarr;</span></a>
-            <a href="#musyawarah" class="drb-info-row civ-rev civ-rev-right" style="--stagger:140ms;"><span>Forum Warga</span><span aria-hidden="true">&rarr;</span></a>
+            <a href="#layanan" class="drb-info-row civ-rev civ-rev-right" style="--stagger:70ms;"><span>Layanan Harian</span><span aria-hidden="true">&rarr;</span></a>
+            <a href="#transparansi" class="drb-info-row civ-rev civ-rev-right" style="--stagger:140ms;"><span>Daftar Proyek Kota Semarang</span><span aria-hidden="true">&rarr;</span></a>
+            <a href="#musyawarah" class="drb-info-row civ-rev civ-rev-right" style="--stagger:210ms;"><span>Forum Warga</span><span aria-hidden="true">&rarr;</span></a>
           </div>
         </div>
       </section>
