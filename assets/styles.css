@@ -7138,6 +7138,77 @@ html, body, .portal-shell, .app-main, .container {
   z-index: 250;
 }
 
+/* Role-Distinct Account Pages (#akun) */
+.acct-form-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+.acct-clean-list {
+  margin: 0;
+  padding: 16px 16px 8px 34px;
+  display: grid;
+  gap: 8px;
+  font-size: var(--text-sm);
+  color: #374151;
+  line-height: 1.5;
+}
+.acct-card-foot {
+  padding: 12px 16px 16px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+.acct-kv-list {
+  display: flex;
+  flex-direction: column;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  overflow: hidden;
+}
+.acct-kv-list > div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 4px 12px;
+  padding: 10px 12px;
+  border-bottom: 1px solid #F3F4F6;
+  font-size: 13px;
+}
+.acct-kv-list > div:last-child { border-bottom: 0; }
+.acct-kv-list span { color: #6B7280; }
+.acct-kv-list strong { color: #111827; text-align: right; overflow-wrap: anywhere; }
+
+.acct-policy-note {
+  background: #F9FAFB;
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  padding: 12px;
+  font-size: 13px;
+  color: #374151;
+}
+.acct-policy-note strong {
+  display: block;
+  color: #111827;
+  margin-bottom: 4px;
+}
+.acct-policy-note p {
+  margin: 0;
+  line-height: 1.5;
+}
+
+.acct-sec-card {
+  border: 1px solid #E5E7EB;
+  border-radius: 6px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 6px;
+}
+.acct-sec-card strong { font-size: 13px; color: #111827; }
+.acct-sec-card p { margin: 0 0 4px; font-size: 12px; color: #6B7280; line-height: 1.45; }
+
 /* Account layout overflow fixes (works at 1280px, mobile, and A+ large text mode) */
 .acct-stack-layout {
   display: flex;

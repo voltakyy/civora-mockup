@@ -109,7 +109,7 @@
           <section class="ops-surface">
             <div class="ops-surface-head">
               <h2>Laporan Saya &amp; Dipantau</h2>
-              <a href="#akun" class="prose-link" data-jump-tab="laporan">Kelola semua</a>
+              <a href="#tugas" class="prose-link" data-jump-tab="laporan">Kelola semua</a>
             </div>
             <div class="ops-rows">
               ${myReports.length === 0
@@ -178,8 +178,8 @@
         </header>
 
         <div class="ops-stat-strip" role="region" aria-label="Ringkasan komunitas">
-          <a href="#akun" class="ops-stat" data-jump-tab="verifikasi"><span>Menunggu Verifikasi</span><strong class="tabular is-teal">${needVerify.length}</strong></a>
-          <a href="#akun" class="ops-stat" data-jump-tab="tugas"><span>Tugas Lapangan</span><strong class="tabular">${assigned.length}</strong></a>
+          <a href="#tugas" class="ops-stat" data-jump-tab="verifikasi"><span>Menunggu Verifikasi</span><strong class="tabular is-teal">${needVerify.length}</strong></a>
+          <a href="#tugas" class="ops-stat" data-jump-tab="tugas"><span>Tugas Lapangan</span><strong class="tabular">${assigned.length}</strong></a>
           <a href="#komunitas" class="ops-stat"><span>Agenda Aktif</span><strong class="tabular">${(state.events || []).length}</strong></a>
         </div>
 
@@ -187,7 +187,7 @@
           <section class="ops-surface">
             <div class="ops-surface-head">
               <h2>Antrean Verifikasi Awal (${needVerify.length})</h2>
-              <a href="#akun" class="prose-link" data-jump-tab="verifikasi">Buka ruang tugas</a>
+              <a href="#tugas" class="prose-link" data-jump-tab="verifikasi">Buka ruang tugas</a>
             </div>
             <div class="ops-rows">
               ${needVerify.length === 0
@@ -211,7 +211,7 @@
           <section class="ops-surface">
             <div class="ops-surface-head">
               <h2>Ditugaskan ke Komunitas (${assigned.length})</h2>
-              <a href="#akun" class="prose-link" data-jump-tab="tugas">Lihat semua</a>
+              <a href="#tugas" class="prose-link" data-jump-tab="tugas">Lihat semua</a>
             </div>
             <div class="ops-rows">
               ${assigned.length === 0
@@ -337,22 +337,22 @@
             <p class="ops-sub">${counts.admEsc} eskalasi &middot; ${counts.admAppeal} banding menunggu &middot; ${counts.admMerged} laporan digabung &middot; ${counts.admMod} konten forum ditandai.</p>
           </div>
           <div class="ops-head-links">
-            <a href="#akun" class="btn btn-outline btn-sm" data-jump-tab="rbac">Matriks RBAC</a>
-            <a href="#akun" class="btn btn-outline btn-sm" data-jump-tab="audit">Audit Lengkap</a>
+            <a href="#tugas" class="btn btn-outline btn-sm" data-jump-tab="rbac">Matriks RBAC</a>
+            <a href="#tugas" class="btn btn-outline btn-sm" data-jump-tab="audit">Audit Lengkap</a>
           </div>
         </header>
 
         <div class="ops-stat-strip" role="region" aria-label="Ringkasan antrean admin">
-          <a href="#akun" class="ops-stat" data-jump-tab="eskalasi"><span>Eskalasi</span><strong class="tabular ${counts.admEsc ? "is-danger" : ""}">${counts.admEsc}</strong></a>
-          <a href="#akun" class="ops-stat" data-jump-tab="banding"><span>Banding 1x</span><strong class="tabular">${counts.admAppeal}</strong></a>
-          <a href="#akun" class="ops-stat" data-jump-tab="duplikat"><span>Digabung (Pisahkan)</span><strong class="tabular">${counts.admMerged}</strong></a>
-          <a href="#akun" class="ops-stat" data-jump-tab="musyawarah"><span>Moderasi Forum</span><strong class="tabular">${counts.admMod}</strong></a>
+          <a href="#tugas" class="ops-stat" data-jump-tab="eskalasi"><span>Eskalasi</span><strong class="tabular ${counts.admEsc ? "is-danger" : ""}">${counts.admEsc}</strong></a>
+          <a href="#tugas" class="ops-stat" data-jump-tab="banding"><span>Banding 1x</span><strong class="tabular">${counts.admAppeal}</strong></a>
+          <a href="#tugas" class="ops-stat" data-jump-tab="duplikat"><span>Digabung (Pisahkan)</span><strong class="tabular">${counts.admMerged}</strong></a>
+          <a href="#tugas" class="ops-stat" data-jump-tab="musyawarah"><span>Moderasi Forum</span><strong class="tabular">${counts.admMod}</strong></a>
         </div>
 
         <section class="ops-surface" style="margin-bottom:var(--s-5);">
           <div class="ops-surface-head">
             <h2>Antrean Tindak Lanjut Admin (${queue.length})</h2>
-            <a href="#akun" class="prose-link" data-jump-tab="eskalasi">Kelola di ruang admin</a>
+            <a href="#tugas" class="prose-link" data-jump-tab="eskalasi">Kelola di ruang admin</a>
           </div>
           <div class="ops-table-wrap">
             <table class="ops-table">
@@ -392,7 +392,7 @@
         <section class="ops-surface">
           <div class="ops-surface-head">
             <h2>Jejak Audit Terbaru</h2>
-            <a href="#akun" class="prose-link" data-jump-tab="audit">Lihat semua</a>
+            <a href="#tugas" class="prose-link" data-jump-tab="audit">Lihat semua</a>
           </div>
           <div class="ops-table-wrap">
             <table class="ops-table ops-table-compact">

@@ -80,7 +80,7 @@
             { nav: "dashboard", href: "#dashboard", icon: "home", label: "Beranda Warga" },
             ...(canMakeReport ? [{ nav: "lapor", href: "#lapor", icon: "plus", label: "Buat Laporan Baru" }] : []),
             { nav: "laporan-list", href: "#laporan", icon: "list", label: "Daftar Laporan" },
-            { nav: "akun", href: "#akun", icon: "doc", label: "Laporan Saya", tab: "laporan" },
+            { nav: "tugas", href: "#tugas", icon: "doc", label: "Laporan Saya", tab: "laporan" },
             { nav: "layanan", href: "#layanan", icon: "doc", label: "Layanan Harian" },
           ]},
           { group: "Lingkungan", items: [
@@ -92,7 +92,7 @@
         more: [
           { nav: "aksi", href: "#aksi", icon: "check", label: "Bukti Tuntas" },
           { nav: "transparansi", href: "#transparansi", icon: "briefcase", label: "Proyek Kota" },
-          { nav: "akun", href: "#akun", icon: "user", label: "Profil & Keamanan", tab: "laporan" },
+          { nav: "akun", href: "#akun", icon: "user", label: "Akun Warga" },
         ],
         mobile: [
           { nav: "peta", href: "#peta", icon: "map", label: "Peta" },
@@ -107,13 +107,13 @@
       const canMakeReport = canRoleByRbac("komunitas", "create_report");
       return {
         label: "Komunitas Lapangan",
-        cta: { href: "#akun", text: `Verifikasi (${counts.komVerify})`, cls: "btn-teal", icon: "check", tab: "verifikasi" },
+        cta: { href: "#tugas", text: `Verifikasi (${counts.komVerify})`, cls: "btn-teal", icon: "check", tab: "verifikasi" },
         primary: [
           { group: "Meja Lapangan", items: [
             { nav: "dashboard", href: "#dashboard", icon: "home", label: "Meja Komunitas" },
             ...(canMakeReport ? [{ nav: "lapor", href: "#lapor", icon: "plus", label: "Buat Laporan Baru" }] : []),
-            { nav: "akun", href: "#akun", icon: "check", label: "Antrean Verifikasi", badge: counts.komVerify, tab: "verifikasi" },
-            { nav: "akun", href: "#akun", icon: "briefcase", label: "Tugas Komunitas", badge: counts.komTasks, tab: "tugas" },
+            { nav: "tugas", href: "#tugas", icon: "check", label: "Antrean Verifikasi", badge: counts.komVerify, tab: "verifikasi" },
+            { nav: "tugas", href: "#tugas", icon: "briefcase", label: "Tugas Komunitas", badge: counts.komTasks, tab: "tugas" },
           ]},
           { group: "Wilayah & Warga", items: [
             { nav: "laporan-list", href: "#laporan", icon: "list", label: "Daftar Laporan" },
@@ -124,11 +124,11 @@
         ],
         more: [
           { nav: "aksi", href: "#aksi", icon: "check", label: "Bukti Tuntas" },
-          { nav: "akun", href: "#akun", icon: "user", label: "Profil & Keamanan" },
+          { nav: "akun", href: "#akun", icon: "user", label: "Akun Komunitas" },
         ],
         mobile: [
           { nav: "peta", href: "#peta", icon: "map", label: "Peta" },
-          { nav: "akun", href: "#akun", icon: "check", label: "Verifikasi", tab: "verifikasi" },
+          { nav: "tugas", href: "#tugas", icon: "check", label: "Verifikasi", tab: "verifikasi" },
           { nav: "dashboard", href: "#dashboard", icon: "home", label: "Meja", fab: true },
           { nav: "komunitas", href: "#komunitas", icon: "users", label: "Kerja Bakti" },
           { nav: "akun", href: "#akun", icon: "user", label: "Akun" },
@@ -138,12 +138,12 @@
     if (role === "petugas") {
       return {
         label: "Petugas Dinas",
-        cta: { href: "#akun", text: `Antrean Dinas (${counts.petQueue})`, cls: "btn-primary", icon: "briefcase", tab: "laporan" },
+        cta: { href: "#tugas", text: `Antrean Dinas (${counts.petQueue})`, cls: "btn-primary", icon: "briefcase", tab: "laporan" },
         primary: [
           { group: "Operasional Dinas", items: [
             { nav: "dashboard", href: "#dashboard", icon: "home", label: "Meja Dinas" },
-            { nav: "akun", href: "#akun", icon: "briefcase", label: "Antrean Tiket", badge: counts.petQueue, tab: "laporan" },
-            { nav: "akun", href: "#akun", icon: "doc", label: "Layanan Masuk", badge: counts.petSvc, tab: "layanan" },
+            { nav: "tugas", href: "#tugas", icon: "briefcase", label: "Antrean Tiket", badge: counts.petQueue, tab: "laporan" },
+            { nav: "tugas", href: "#tugas", icon: "doc", label: "Layanan Masuk", badge: counts.petSvc, tab: "layanan" },
             { nav: "peta", href: "#peta", icon: "map", label: "Peta Titik Dinas" },
           ]},
           { group: "Pemantauan", items: [
@@ -154,11 +154,11 @@
         more: [
           { nav: "analitik", href: "#analitik", icon: "chart", label: "Data Wilayah" },
           { nav: "transparansi", href: "#transparansi", icon: "briefcase", label: "Proyek Kota" },
-          { nav: "akun", href: "#akun", icon: "user", label: "Profil & Keamanan" },
+          { nav: "akun", href: "#akun", icon: "user", label: "Akun Dinas" },
         ],
         mobile: [
           { nav: "dashboard", href: "#dashboard", icon: "home", label: "Dinas" },
-          { nav: "akun", href: "#akun", icon: "briefcase", label: "Antrean", tab: "laporan" },
+          { nav: "tugas", href: "#tugas", icon: "briefcase", label: "Antrean", tab: "laporan" },
           { nav: "peta", href: "#peta", icon: "map", label: "Peta", fab: true },
           { nav: "laporan-list", href: "#laporan", icon: "list", label: "Laporan" },
           { nav: "akun", href: "#akun", icon: "user", label: "Akun" },
@@ -168,31 +168,32 @@
     // admin
     return {
       label: "Admin / Moderator",
-      cta: { href: "#akun", text: `Eskalasi (${counts.admEsc})`, cls: "btn-danger-solid", icon: "alert", tab: "eskalasi" },
+      cta: { href: "#tugas", text: `Eskalasi (${counts.admEsc})`, cls: "btn-danger-solid", icon: "alert", tab: "eskalasi" },
       primary: [
         { group: "Pusat Kendali", items: [
           { nav: "dashboard", href: "#dashboard", icon: "home", label: "Ringkasan Kendali" },
-          { nav: "akun", href: "#akun", icon: "alert", label: "Eskalasi", badge: counts.admEsc, badgeTone: "danger", tab: "eskalasi" },
-          { nav: "akun", href: "#akun", icon: "shield", label: "Banding Ditolak", badge: counts.admAppeal, tab: "banding" },
-          { nav: "akun", href: "#akun", icon: "merge", label: "Duplikat / Gabung", badge: counts.admMerged, tab: "duplikat" },
+          { nav: "tugas", href: "#tugas", icon: "alert", label: "Eskalasi", badge: counts.admEsc, badgeTone: "danger", tab: "eskalasi" },
+          { nav: "tugas", href: "#tugas", icon: "shield", label: "Banding Ditolak", badge: counts.admAppeal, tab: "banding" },
+          { nav: "tugas", href: "#tugas", icon: "merge", label: "Duplikat / Gabung", badge: counts.admMerged, tab: "duplikat" },
         ]},
         { group: "Tata Kelola", items: [
           { nav: "laporan-list", href: "#laporan", icon: "list", label: "Daftar Laporan" },
           { nav: "peta", href: "#peta", icon: "map", label: "Peta Kota" },
-          { nav: "akun", href: "#akun", icon: "chat", label: "Moderasi Forum", badge: counts.admMod, tab: "musyawarah" },
-          { nav: "akun", href: "#akun", icon: "list", label: "Matriks RBAC", tab: "rbac" },
-          { nav: "akun", href: "#akun", icon: "doc", label: "Jejak Audit", tab: "audit" },
+          { nav: "tugas", href: "#tugas", icon: "chat", label: "Moderasi Forum", badge: counts.admMod, tab: "musyawarah" },
+          { nav: "tugas", href: "#tugas", icon: "list", label: "Matriks RBAC", tab: "rbac" },
+          { nav: "tugas", href: "#tugas", icon: "doc", label: "Jejak Audit", tab: "audit" },
         ]}
       ],
       more: [
         { nav: "analitik", href: "#analitik", icon: "chart", label: "Data Wilayah" },
         { nav: "transparansi", href: "#transparansi", icon: "briefcase", label: "Proyek Kota" },
+        { nav: "akun", href: "#akun", icon: "user", label: "Akun Admin" },
       ],
       mobile: [
         { nav: "dashboard", href: "#dashboard", icon: "home", label: "Kendali" },
-        { nav: "akun", href: "#akun", icon: "alert", label: "Eskalasi", tab: "eskalasi" },
-        { nav: "akun", href: "#akun", icon: "merge", label: "Duplikat", tab: "duplikat", fab: true },
-        { nav: "akun", href: "#akun", icon: "chat", label: "Moderasi", tab: "musyawarah" },
+        { nav: "tugas", href: "#tugas", icon: "alert", label: "Eskalasi", tab: "eskalasi" },
+        { nav: "tugas", href: "#tugas", icon: "merge", label: "Duplikat", tab: "duplikat", fab: true },
+        { nav: "tugas", href: "#tugas", icon: "chat", label: "Moderasi", tab: "musyawarah" },
         { nav: "akun", href: "#akun", icon: "user", label: "Akun" },
       ]
     };
@@ -232,7 +233,7 @@
       topCta.innerHTML = `${NAV_ICONS[cfg.cta.icon] || ""}<span>${esc(cfg.cta.text)}</span>`;
       topCta.onclick = cfg.cta.tab ? (e) => {
         ui.akunTab = cfg.cta.tab;
-        if (parseHash().name === "akun") {
+        if (parseHash().name === "tugas") {
           e.preventDefault();
           closeMobileSidebar();
           renderRoute();
@@ -254,7 +255,7 @@
     const sideNav = document.querySelector("#portal-sidebar .sidebar-nav");
     if (sideNav) {
       const renderLink = (it) => {
-        const isTabActive = it.tab ? (activeNav === "akun" && ui.akunTab === it.tab) : (activeNav === it.nav && !it.tab);
+        const isTabActive = it.tab ? (activeNav === "tugas" && ui.akunTab === it.tab) : (activeNav === it.nav && !it.tab);
         const badgeHtml = typeof it.badge === "number" && it.badge > 0
           ? `<span class="side-badge ${it.badgeTone === "danger" ? "is-danger" : ""} tabular">${it.badge}</span>`
           : "";
@@ -286,7 +287,7 @@
       sideNav.querySelectorAll("[data-set-akun-tab]").forEach((a) => {
         a.addEventListener("click", (e) => {
           ui.akunTab = a.getAttribute("data-set-akun-tab");
-          if (parseHash().name === "akun") {
+          if (parseHash().name === "tugas") {
             e.preventDefault();
             closeMobileSidebar();
             renderRoute();
@@ -299,7 +300,7 @@
     const mobNav = document.querySelector("nav.mobile-bottom-nav");
     if (mobNav) {
       mobNav.innerHTML = cfg.mobile.map((it) => {
-        const isTabActive = it.tab ? (activeNav === "akun" && ui.akunTab === it.tab) : (activeNav === it.nav && !it.tab);
+        const isTabActive = it.tab ? (activeNav === "tugas" && ui.akunTab === it.tab) : (activeNav === it.nav && !it.tab);
         if (it.fab) {
           return `<a href="${it.href}" class="mob-fab ${isTabActive ? "is-active" : ""}" data-nav="${it.nav}" ${it.tab ? `data-set-akun-tab="${it.tab}"` : ""} aria-label="${esc(it.label)}"><span class="mob-fab-circle">${NAV_ICONS[it.icon] || ""}</span><span class="mob-fab-label">${esc(it.label)}</span></a>`;
         }
@@ -309,7 +310,7 @@
       mobNav.querySelectorAll("[data-set-akun-tab]").forEach((a) => {
         a.addEventListener("click", (e) => {
           ui.akunTab = a.getAttribute("data-set-akun-tab");
-          if (parseHash().name === "akun") {
+          if (parseHash().name === "tugas") {
             e.preventDefault();
             closeMobileSidebar();
             renderRoute();
@@ -345,6 +346,7 @@
     if (head === "transparansi") return { name: "transparansi" };
     if (head === "notifikasi") return { name: "notifikasi" };
     if (head === "masuk" || head === "login") return { name: "masuk" };
+    if (head === "tugas") return { name: "tugas" };
     if (head === "akun") return { name: "akun" };
     return { name: "beranda" };
   }
@@ -431,6 +433,9 @@
         break;
       case "masuk":
         renderLoginView(main);
+        break;
+      case "tugas":
+        renderTasksView(main);
         break;
       case "akun":
         renderAccountView(main);

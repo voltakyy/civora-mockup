@@ -1,390 +1,115 @@
 "use strict";
-  function renderAccountView(main) {
-    const u = getUser();
+/* ==========================================================================
+   CIVORA — Separate Operational Workspace (#tugas) & 5 Distinct Role Account
+   Pages (#akun): Guest, Warga, Komunitas, Petugas, Admin
+   ========================================================================== */
+
+  function ensureAccountPrefs() {
     if (!state.accountPrefs) {
-      state.accountPrefs = {
-        district: "Tembalang",
-        statusNotif: true,
-      };
+      state.accountPrefs = { district: "Tembalang", statusNotif: true };
     }
-    const prefs = state.accountPrefs;
-    const shortIntro =
-      u.role === "guest"
-        ? "Akses baca publik aktif. Masuk lewat OTP untuk melapor dan memantau layanan."
-        : u.role === "warga"
-        ? "Akun warga terverifikasi OTP. Identitas pribadi disembunyikan dari publik."
-        : `Ruang tugas aktif untuk ${u.shortRole} Kota Semarang.`;
+    return state.accountPrefs;
+  }
 
-    const districts = [
-      "Tembalang",
-      "Banyumanik",
-      "Semarang Tengah",
-      "Semarang Selatan",
-      "Pedurungan",
-      "Gayamsari",
-      "Candisari",
-      "Gajahmungkur",
-      "Semarang Barat",
-      "Semarang Timur",
-      "Semarang Utara",
-    ];
+  function bindSignOutButton(btn, u) {
+    if (!btn) return;
+    btn.addEventListener("click", () => {
+      openConfirmModal({
+        title: "Keluar dari Akun?",
+        subtitle: `Anda sedang masuk sebagai ${u.name} (${u.shortRole}).`,
+        message: "Sesi aktif akan ditutup dan Anda akan kembali ke Mode Baca Publik.",
+        confirmLabel: "Ya, Keluar Akun",
+        confirmClass: "btn-danger-solid",
+        onConfirm: () => {
+          state.currentRole = "guest";
+          saveState();
+          updateChrome();
+          showToast("Anda telah keluar dari akun.", "info");
+          navigate("#masuk");
+        }
+      });
+    });
+  }
 
-    const roleSpecs = {
+  function openPasswordModal(title, subtitle) {
+    openModal(
+      title,
+      subtitle,
+      `
+        <form id="pw-change-form" class="field" style="gap:var(--s-3);" novalidate>
+          <div class="field"><label class="field-label" for="pw-old">Kata Sandi Saat Ini</label><input type="password" class="input" id="pw-old" placeholder="Masukkan kata sandi saat ini" /></div>
+          <div class="field"><label class="field-label" for="pw-new">Kata Sandi Baru (min. 6 karakter)</label><input type="password" class="input" id="pw-new" placeholder="Buat kata sandi baru" /></div>
+          <span class="field-error" id="pw-err" hidden></span>
+          <div style="display:flex; gap:var(--s-2); justify-content:flex-end;">
+            <button type="button" class="btn btn-outline" id="pw-cancel">Batal</button>
+            <button type="submit" class="btn btn-primary">Simpan Kata Sandi</button>
+          </div>
+        </form>
+      `,
+      (root) => {
+        root.querySelector("#pw-cancel").addEventListener("click", closeModal);
+        root.querySelector("#pw-change-form").addEventListener("submit", (e) => {
+          e.preventDefault();
+          const oldPw = (root.querySelector("#pw-old")?.value || "").trim();
+          const newPwEl = root.querySelector("#pw-new");
+          const newPw = (newPwEl?.value || "").trim();
+          const err = root.querySelector("#pw-err");
+          if (!oldPw || newPw.length < 6) {
+            setFieldError(newPwEl, err, "Isi kata sandi lama dan buat kata sandi baru minimal 6 karakter.");
+            return;
+          }
+          addAudit("Memperbarui kata sandi keamanan akun.");
+          saveState();
+          closeModal();
+          showToast("Kata sandi akun diperbarui.", "success");
+        });
+      }
+    );
+  }
+
+  /* ========================================================================
+     ROUTE: #tugas — Dedicated Operational Workspace (No Account Clutter)
+     ======================================================================== */
+  function renderTasksView(main) {
+    const u = getUser();
+    const metaByRole = {
       guest: {
-        can: [
-          "Memantau peta laporan geospasial dan status terbuka Kota Semarang",
-          "Memeriksa foto bukti tuntas sebelum dan sesudah penanganan",
-          "Membaca katalog layanan harian, syarat dokumen, dan diskusi warga",
-        ],
-        boundary: "Masuk via OTP diperlukan untuk membuat laporan, mengajukan layanan digital, atau berpartisipasi di musyawarah.",
-        shortcuts: [
-          { label: "Buka Peta Laporan", href: "#peta" },
-          { label: "Katalog Layanan", href: "#layanan" },
-          { label: "Arsip Bukti Tuntas", href: "#transparansi" },
-          { label: "Forum Warga", href: "#musyawarah" },
-        ],
+        title: "Aktivitas & Pantauan Publik",
+        sub: "Masuk dengan akun OTP untuk melacak laporan pribadi, pengajuan layanan, dan draf offline."
       },
       warga: {
-        can: [
-          "Membuat laporan isu geospasial berpeta dengan perlindungan privasi & hapus EXIF otomatis",
-          "Mengajukan layanan harian digital dan melacak status pengajuan",
-          "Ikut musyawarah warga, kerja bakti, menyanggah status Tuntas, dan banding 1x bila Ditolak",
-        ],
-        boundary: "Tidak dapat mengubah status disposisi petugas dinas atau menggabungkan laporan warga lain.",
-        shortcuts: [
-          { label: "+ Buat Laporan Baru", href: "#lapor" },
-          { label: "Ajukan Layanan", href: "#layanan" },
-          { label: "Forum Warga", href: "#musyawarah" },
-          { label: "Agenda Kerja Bakti", href: "#komunitas" },
-        ],
+        title: "Laporan & Aktivitas Saya",
+        sub: "Pantau laporan yang Anda kirim atau ikuti, tiket layanan harian, kerja bakti, serta draf offline."
       },
       komunitas: {
-        can: [
-          "Memverifikasi kesesuaian laporan lapangan di wilayah Kota Semarang",
-          "Mengelola agenda kerja bakti dan aksi kolaborasi warga",
-          "Menutup Tuntas khusus laporan yang ditugaskan kepada komunitas",
-        ],
-        boundary: "Aturan pemisahan tugas: tidak boleh memverifikasi dan menutup Tuntas pada laporan yang sama.",
-        shortcuts: [
-          { label: "Daftar Laporan", href: "#laporan" },
-          { label: "Kelola Kerja Bakti", href: "#komunitas" },
-          { label: "Peta Wilayah", href: "#peta" },
-          { label: "Forum Warga", href: "#musyawarah" },
-        ],
+        title: "Meja Kerja Komunitas Lapangan",
+        sub: "Periksa antrean verifikasi laporan awal dan tindak lanjuti tugas lapangan di wilayah Anda."
       },
       petugas: {
-        can: [
-          "Menerima laporan terverifikasi dan memperbarui status Ditindaklanjuti",
-          "Mengalihkan laporan ke dinas berwenang lain (maksimal 2 kali sebelum eskalasi Admin)",
-          "Mengunggah foto bukti penanganan untuk menutup status Tuntas",
-        ],
-        boundary: "Pengalihan ke-3 dan laporan diam melewati [BATAS WAKTU] otomatis naik ke Admin.",
-        shortcuts: [
-          { label: "Daftar Laporan", href: "#laporan" },
-          { label: "Peta Laporan Dinas", href: "#peta" },
-          { label: "Layanan Harian", href: "#layanan" },
-          { label: "Arsip Bukti Tuntas", href: "#transparansi" },
-        ],
+        title: `Ruang Kerja ${u.agency || "Dinas Teknis"}`,
+        sub: "Kerjakan laporan terverifikasi, alihkan kewenangan (maks. 2x), dan proses pengajuan layanan warga."
       },
       admin: {
-        can: [
-          "Menggabungkan laporan duplikat dan memisahkan kembali bila keliru",
-          "Menangani banding 1x laporan Ditolak serta eskalasi [BATAS WAKTU] & pengalihan >2x",
-          "Moderasi topik musyawarah dan menjaga kualitas data lintas wilayah",
-        ],
-        boundary: "Setiap keputusan moderasi dan pemisahan laporan wajib menyertakan alasan tertulis pada riwayat.",
-        shortcuts: [
-          { label: "Daftar Laporan", href: "#laporan" },
-          { label: "Moderasi Forum Warga", href: "#musyawarah" },
-          { label: "Peta Sebaran Wilayah", href: "#peta" },
-          { label: "Transparansi Bukti", href: "#transparansi" },
-        ],
-      },
+        title: "Pusat Kendali & Tata Kelola Admin",
+        sub: "Tangani eskalasi, banding 1x, pemisahan duplikat, moderasi Forum Warga, Matriks RBAC, dan Jejak Audit."
+      }
     };
-    const spec = roleSpecs[u.role] || roleSpecs.guest;
+    const meta = metaByRole[u.role] || metaByRole.guest;
 
     main.innerHTML = `
       <div class="container">
-        <section class="profile-header" aria-label="Profil akun">
-          <div class="profile-top-row">
-            <div class="profile-identity">
-              <div class="profile-avatar-lg" aria-hidden="true">${esc(u.avatar)}</div>
-              <div>
-                <h1>${esc(u.name)}</h1>
-                <p class="profile-summary">${esc(shortIntro)}</p>
-              </div>
-            </div>
-            ${
-              u.role === "guest"
-                ? `<button type="button" class="btn btn-action" id="btn-otp-login">Masuk via OTP</button>`
-                : `<button type="button" class="btn btn-outline-light" id="btn-sign-out">Keluar Akun</button>`
-            }
+        <header class="ops-head">
+          <div>
+            <h1>${esc(meta.title)}</h1>
+            <p class="ops-sub">${esc(meta.sub)}</p>
           </div>
-
-          <details class="access-disclosure">
-            <summary>
-              <span class="access-sum-left">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                <span>Hak Akses &amp; Pintasan Peran (${esc(u.shortRole)})</span>
-              </span>
-              <span class="access-sum-right">
-                <span class="tabular">${spec.can.length} kewenangan &middot; ${spec.shortcuts.length} pintasan</span>
-                <svg class="access-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"/></svg>
-              </span>
-            </summary>
-            <div class="access-disclosure-body">
-              <div class="access-grid">
-                <div>
-                  <div class="access-col-title">Kewenangan Aktif</div>
-                  <ul class="access-list">
-                    ${spec.can
-                      .map(
-                        (item) => `
-                        <li>
-                          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#3CC7BC" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink:0; margin-top:2px;" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg>
-                          <span>${esc(item)}</span>
-                        </li>
-                      `
-                      )
-                      .join("")}
-                  </ul>
-                  <div class="access-boundary">${esc(spec.boundary)}</div>
-                </div>
-                <div>
-                  <div class="access-col-title">Pintasan Cepat Peran</div>
-                  <div class="access-shortcuts">
-                    ${spec.shortcuts
-                      .map(
-                        (sc) => `
-                        <a href="${esc(sc.href)}" class="access-shortcut-btn">
-                          <span>${esc(sc.label)}</span>
-                          <span aria-hidden="true">&rarr;</span>
-                        </a>
-                      `
-                      )
-                      .join("")}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </details>
-        </section>
-
-        <div class="${u.role === "admin" || u.role === "petugas" || u.role === "komunitas" ? "acct-stack-layout" : "grid-12"}">
-          <div class="${u.role === "admin" || u.role === "petugas" || u.role === "komunitas" ? "acct-workspace-full" : "col-8 acct-workspace-order"}" id="role-workspace"></div>
-
-          <aside class="${u.role === "admin" || u.role === "petugas" || u.role === "komunitas" ? "acct-settings-wide" : "col-4 acct-aside-order"}" aria-label="Pengaturan akun dan privasi">
-            ${
-              u.role === "guest"
-                ? `
-                  <section class="acct-settings-box">
-                    <div class="acct-settings-head">
-                      <h2>Anda Belum Masuk</h2>
-                      <p>Masuk dengan nomor ponsel (OTP) untuk mengatur wilayah domisili dan notifikasi pembaruan status.</p>
-                    </div>
-                    <a href="#masuk" class="btn btn-primary btn-block">Masuk ke Akun CIVORA</a>
-                    <div class="tag-subtle" style="border-top:1px solid var(--border-hairline); padding-top:var(--s-3);">
-                      Sebagai tamu publik, Anda tetap dapat memantau peta laporan dan memeriksa bukti tuntas terbuka.
-                    </div>
-                  </section>
-                `
-                : `
-                  <section class="acct-settings-box">
-                    <div class="acct-settings-head">
-                      <h2>Profil &amp; Pengaturan Akun</h2>
-                      <p>Kelola nama tampilan, wilayah domisili, privasi, dan keamanan akun Anda.</p>
-                    </div>
-
-                    <div class="acct-meta-list">
-                      <div class="acct-meta-row">
-                        <span>Status Sesi</span>
-                        <strong>${u.role === "warga" ? "Terverifikasi OTP" : "Akun Tugas Aktif"}</strong>
-                      </div>
-                      <div class="acct-meta-row">
-                        <span>Peran Aktif</span>
-                        <strong>${esc(u.shortRole)}</strong>
-                      </div>
-                      <div class="acct-meta-row">
-                        <span>Kontak Terdaftar</span>
-                        <strong>${u.role === "warga" ? "+62 812-****-4410" : esc(u.role) + "@semarangkota.go.id"}</strong>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label class="label" for="acct-display-name">Nama Tampilan (Privat)</label>
-                      <div style="display:flex; gap:var(--s-2);">
-                        <input type="text" id="acct-display-name" class="input" value="${esc(prefs.displayName || u.name)}" maxlength="48" />
-                        <button type="button" class="btn btn-outline btn-sm" id="btn-save-name" style="flex-shrink:0;">Simpan</button>
-                      </div>
-                    </div>
-
-                    <div>
-                      <label class="label" for="acct-district-select">Wilayah Domisili (Kota Semarang)</label>
-                      <select id="acct-district-select" class="select">
-                        ${districts.map((d) => `<option value="${esc(d)}" ${prefs.district === d ? "selected" : ""}>Kec. ${esc(d)}</option>`).join("")}
-                      </select>
-                    </div>
-
-                    <div style="display:grid; gap:var(--s-2);">
-                      <button type="button" role="switch" aria-checked="${prefs.statusNotif}" class="acct-switch-row ${prefs.statusNotif ? "is-on" : ""}" id="pref-notif">
-                        <span>
-                          <strong>Notifikasi Perubahan Status</strong>
-                          <small>Terima pemberitahuan saat laporan diverifikasi, ditindaklanjuti, atau tuntas.</small>
-                        </span>
-                        <span class="acct-switch-pill" aria-hidden="true">${prefs.statusNotif ? "Aktif" : "Nonaktif"}</span>
-                      </button>
-                    </div>
-
-                    <div class="acct-security-box">
-                      <div class="acct-security-title">Keamanan Akun</div>
-                      <button type="button" class="btn btn-outline btn-block" id="btn-account-security">
-                        ${u.role === "warga" ? "Perbarui Verifikasi Nomor HP (OTP)" : "Ubah Kata Sandi Akun"}
-                      </button>
-                    </div>
-
-                    <div class="tag-subtle" style="border-top:1px solid var(--border-hairline); padding-top:var(--s-3);">
-                      Penghapusan metadata lokasi EXIF pada foto unggahan selalu aktif demi keamanan pelapor.
-                    </div>
-                  </section>
-                `
-            }
-          </aside>
-        </div>
+          <div class="ops-head-links">
+            <a href="#akun" class="btn btn-outline btn-sm">Profil &amp; Akun</a>
+          </div>
+        </header>
+        <div id="role-workspace"></div>
       </div>
     `;
-
-    const otpBtn = document.getElementById("btn-otp-login");
-    if (otpBtn) {
-      otpBtn.addEventListener("click", () => {
-        ui.returnHash = "#akun";
-        navigate("#masuk");
-      });
-    }
-
-    const signOutBtn = document.getElementById("btn-sign-out");
-    if (signOutBtn) {
-      signOutBtn.addEventListener("click", () => {
-        openConfirmModal({
-          title: "Keluar dari Akun?",
-          subtitle: `Anda sedang masuk sebagai ${u.name} (${u.shortRole}).`,
-          message: "Sesi aktif akan ditutup dan Anda akan kembali ke Mode Baca Publik.",
-          confirmLabel: "Ya, Keluar Akun",
-          confirmClass: "btn-danger-solid",
-          onConfirm: () => {
-            state.currentRole = "guest";
-            saveState();
-            updateChrome();
-            showToast("Anda telah keluar dari akun.", "info");
-            navigate("#masuk");
-          }
-        });
-      });
-    }
-
-    const saveNameBtn = document.getElementById("btn-save-name");
-    if (saveNameBtn) {
-      saveNameBtn.addEventListener("click", () => {
-        const val = (document.getElementById("acct-display-name")?.value || "").trim();
-        if (val.length < 2) {
-          showToast("Nama tampilan minimal 2 karakter.", "warning");
-          return;
-        }
-        state.accountPrefs.displayName = val;
-        saveState();
-        showToast("Nama tampilan berhasil diperbarui.", "success");
-      });
-    }
-
-    const secBtn = document.getElementById("btn-account-security");
-    if (secBtn) {
-      secBtn.addEventListener("click", () => {
-        if (u.role === "warga") {
-          openModal(
-            "Perbarui Verifikasi OTP",
-            "Pastikan nomor ponsel Anda masih aktif untuk menerima pemberitahuan status laporan.",
-            `
-              <form id="otp-refresh-form" class="field" style="gap:var(--s-3);" novalidate>
-                <div class="field"><label class="field-label" for="sec-phone">Nomor Ponsel Baru</label><input class="input tabular" id="sec-phone" placeholder="081234567890" value="081234564410" /></div>
-                <div class="field"><label class="field-label" for="sec-otp">Kode OTP Simulasi (123456)</label><input class="input tabular" id="sec-otp" maxlength="6" placeholder="123456" /></div>
-                <div style="display:flex; gap:var(--s-2); justify-content:flex-end;">
-                  <button type="button" class="btn btn-outline" id="sec-cancel">Batal</button>
-                  <button type="submit" class="btn btn-primary">Simpan Verifikasi</button>
-                </div>
-              </form>
-            `,
-            (root) => {
-              root.querySelector("#sec-cancel").addEventListener("click", closeModal);
-              root.querySelector("#otp-refresh-form").addEventListener("submit", (e) => {
-                e.preventDefault();
-                if (root.querySelector("#sec-otp").value.trim() !== "123456") {
-                  showToast("Masukkan kode OTP simulasi 123456.", "warning");
-                  return;
-                }
-                closeModal();
-                addAudit("Warga memperbarui verifikasi nomor ponsel (OTP).");
-                saveState();
-                showToast("Verifikasi nomor ponsel berhasil diperbarui.", "success");
-              });
-            }
-          );
-        } else {
-          openModal(
-            "Ubah Kata Sandi Akun",
-            "Gunakan minimal 8 karakter untuk menjaga keamanan ruang tugas Anda.",
-            `
-              <form id="pw-change-form" class="field" style="gap:var(--s-3);" novalidate>
-                <div class="field"><label class="field-label" for="pw-old">Kata Sandi Saat Ini</label><input class="input" type="password" id="pw-old" required /></div>
-                <div class="field"><label class="field-label" for="pw-new">Kata Sandi Baru</label><input class="input" type="password" id="pw-new" required minlength="8" /></div>
-                <div class="field"><label class="field-label" for="pw-conf">Ulangi Kata Sandi Baru</label><input class="input" type="password" id="pw-conf" required minlength="8" /></div>
-                <div style="display:flex; gap:var(--s-2); justify-content:flex-end;">
-                  <button type="button" class="btn btn-outline" id="pw-cancel">Batal</button>
-                  <button type="submit" class="btn btn-primary">Simpan Kata Sandi</button>
-                </div>
-              </form>
-            `,
-            (root) => {
-              root.querySelector("#pw-cancel").addEventListener("click", closeModal);
-              root.querySelector("#pw-change-form").addEventListener("submit", (e) => {
-                e.preventDefault();
-                const nw = root.querySelector("#pw-new").value;
-                const cf = root.querySelector("#pw-conf").value;
-                if (nw.length < 8) {
-                  showToast("Kata sandi baru minimal 8 karakter.", "warning");
-                  return;
-                }
-                if (nw !== cf) {
-                  showToast("Konfirmasi kata sandi tidak cocok.", "warning");
-                  return;
-                }
-                closeModal();
-                addAudit(`${u.shortRole} memperbarui kata sandi akun.`);
-                saveState();
-                showToast("Kata sandi berhasil diperbarui.", "success");
-              });
-            }
-          );
-        }
-      });
-    }
-
-    const districtSel = document.getElementById("acct-district-select");
-    if (districtSel) {
-      districtSel.addEventListener("change", () => {
-        state.accountPrefs.district = districtSel.value;
-        saveState();
-        showToast(`Wilayah domisili disimpan: Kec. ${districtSel.value}.`, "success");
-      });
-    }
-
-    const notifBtn = document.getElementById("pref-notif");
-    if (notifBtn) {
-      notifBtn.addEventListener("click", () => {
-        state.accountPrefs.statusNotif = !state.accountPrefs.statusNotif;
-        saveState();
-        renderAccountView(main);
-        showToast(state.accountPrefs.statusNotif ? "Notifikasi pembaruan status aktif." : "Notifikasi pembaruan status dimatikan.", "info");
-      });
-    }
 
     const host = document.getElementById("role-workspace");
     if (u.role === "guest" || u.role === "warga") renderWargaWorkspace(host, u);
@@ -393,3 +118,420 @@
     else if (u.role === "admin") renderAdminWorkspace(host, u);
   }
 
+  /* ========================================================================
+     ROUTE: #akun — 5 Genuinely Distinct Account Pages (One Per Role)
+     ======================================================================== */
+  function renderAccountView(main) {
+    const u = getUser();
+    if (u.role === "admin") { renderAdminAccount(main, u); return; }
+    if (u.role === "petugas") { renderPetugasAccount(main, u); return; }
+    if (u.role === "komunitas") { renderKomunitasAccount(main, u); return; }
+    if (u.role === "warga") { renderWargaAccount(main, u); return; }
+    renderGuestAccount(main, u);
+  }
+
+  /* ---------- 1. GUEST ACCOUNT PAGE ---------- */
+  function renderGuestAccount(main) {
+    main.innerHTML = `
+      <div class="container">
+        <header class="ops-head">
+          <div>
+            <h1>Akses Tamu Publik</h1>
+            <p class="ops-sub">Anda belum masuk ke akun CIVORA. Seluruh data keterbukaan publik tetap dapat dilihat tanpa login.</p>
+          </div>
+          <div class="ops-head-links">
+            <a href="#masuk" class="btn btn-primary btn-sm">Masuk dengan OTP</a>
+          </div>
+        </header>
+
+        <div class="ops-split">
+          <section class="ops-surface">
+            <div class="ops-surface-head"><h2>Tersedia Tanpa Login</h2></div>
+            <ul class="acct-clean-list">
+              <li>Membuka peta laporan interaktif (Pin Kategori &amp; Heatmap Urgensi)</li>
+              <li>Memeriksa bukti foto sebelum &amp; sesudah pada laporan berstatus Tuntas</li>
+              <li>Membaca direktori layanan harian, jam loket, dan syarat dokumen</li>
+              <li>Membaca diskusi Forum Warga &amp; pantauan proyek transparansi kota</li>
+            </ul>
+            <div class="acct-card-foot">
+              <a href="#peta" class="btn btn-outline btn-sm">Buka Peta Laporan</a>
+              <a href="#layanan" class="btn btn-outline btn-sm">Lihat Layanan Harian</a>
+            </div>
+          </section>
+
+          <section class="ops-surface">
+            <div class="ops-surface-head"><h2>Aktif Setelah Masuk Akun Warga (OTP)</h2></div>
+            <ul class="acct-clean-list">
+              <li>Mengirim laporan masalah kota &amp; menyimpan draf otomatis saat offline</li>
+              <li>Mengikuti pembaruan status laporan dan menerima notifikasi</li>
+              <li>Mengajukan formulir layanan digital, mendukung usulan &amp; ikut kerja bakti</li>
+              <li>Mengajukan sanggahan status Tuntas atau banding 1x bila laporan ditolak</li>
+            </ul>
+            <div class="acct-card-foot">
+              <a href="#masuk" class="btn btn-action btn-sm">Masuk / Verifikasi OTP</a>
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+  }
+
+  /* ---------- 2. WARGA ACCOUNT PAGE ---------- */
+  function renderWargaAccount(main, u) {
+    const prefs = ensureAccountPrefs();
+    const myReports = state.reports.filter((r) => r.reporterId === "warga-1" || state.followedIds.includes(r.id));
+    const myEvents = (state.events || []).filter((ev) => (state.joinedEventIds || []).includes(ev.id));
+    const districts = [
+      "Tembalang", "Banyumanik", "Semarang Tengah", "Semarang Selatan",
+      "Pedurungan", "Gayamsari", "Candisari", "Gajahmungkur", "Ngaliyan"
+    ];
+
+    main.innerHTML = `
+      <div class="container">
+        <header class="ops-head">
+          <div>
+            <h1>Akun Warga</h1>
+            <p class="ops-sub">${esc(prefs.displayName || u.name)} &middot; Terverifikasi OTP (+62 812-****-4410) &middot; Kec. ${esc(prefs.district)}</p>
+          </div>
+          <div class="ops-head-links">
+            <a href="#tugas" class="btn btn-outline btn-sm" data-go-task="laporan">Laporan Saya (${myReports.length})</a>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-sign-out">Keluar Akun</button>
+          </div>
+        </header>
+
+        <div class="ops-stat-strip">
+          <a href="#tugas" class="ops-stat" data-go-task="laporan"><span>Laporan Dipantau</span><strong class="tabular">${myReports.length}</strong></a>
+          <a href="#tugas" class="ops-stat" data-go-task="layanan"><span>Tiket Layanan</span><strong class="tabular">${state.serviceTickets.length}</strong></a>
+          <a href="#tugas" class="ops-stat" data-go-task="kegiatan"><span>Kerja Bakti Diikuti</span><strong class="tabular is-teal">${myEvents.length}</strong></a>
+          <a href="#tugas" class="ops-stat" data-go-task="draf"><span>Draf Offline</span><strong class="tabular">${loadDraft() ? 1 : 0}</strong></a>
+        </div>
+
+        <div class="ops-split">
+          <section class="ops-surface">
+            <div class="ops-surface-head"><h2>Identitas &amp; Domisili Warga</h2></div>
+            <div class="panel-pad acct-form-stack">
+              <div class="field">
+                <label class="field-label" for="acct-display-name">Nama Tampilan</label>
+                <div style="display:flex; gap:8px;">
+                  <input type="text" id="acct-display-name" class="input" value="${esc(prefs.displayName || u.name)}" maxlength="48" />
+                  <button type="button" class="btn btn-primary btn-sm" id="btn-save-name">Simpan</button>
+                </div>
+              </div>
+              <div class="field">
+                <label class="field-label" for="acct-district-select">Wilayah Domisili (Kota Semarang)</label>
+                <select id="acct-district-select" class="select">
+                  ${districts.map((d) => `<option value="${esc(d)}" ${prefs.district === d ? "selected" : ""}>Kec. ${esc(d)}</option>`).join("")}
+                </select>
+              </div>
+              <div class="acct-kv-list">
+                <div><span>Nomor Ponsel OTP</span><strong class="tabular">+62 812-****-4410</strong></div>
+                <div><span>Metadata Foto EXIF</span><strong>Dihapus otomatis saat unggah</strong></div>
+              </div>
+            </div>
+          </section>
+
+          <section class="ops-surface">
+            <div class="ops-surface-head"><h2>Notifikasi &amp; Keamanan OTP</h2></div>
+            <div class="panel-pad acct-form-stack">
+              <button type="button" role="switch" aria-checked="${prefs.statusNotif}" class="acct-switch-row ${prefs.statusNotif ? "is-on" : ""}" id="pref-notif">
+                <span>
+                  <strong>Notifikasi Perubahan Status</strong>
+                  <small>Kirim pemberitahuan saat laporan diverifikasi, ditindaklanjuti, atau tuntas.</small>
+                </span>
+                <span class="acct-switch-pill" aria-hidden="true">${prefs.statusNotif ? "Aktif" : "Nonaktif"}</span>
+              </button>
+              <div class="acct-sec-card">
+                <strong>Verifikasi Nomor Ponsel</strong>
+                <p>Perbarui nomor ponsel bila nomor OTP lama sudah tidak aktif.</p>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-otp-refresh">Perbarui Nomor HP (OTP)</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+
+    main.querySelectorAll("[data-go-task]").forEach((a) => {
+      a.addEventListener("click", () => { ui.akunTab = a.getAttribute("data-go-task"); });
+    });
+    bindSignOutButton(document.getElementById("btn-sign-out"), u);
+
+    document.getElementById("btn-save-name").addEventListener("click", () => {
+      const val = (document.getElementById("acct-display-name")?.value || "").trim();
+      if (val.length < 2) { showToast("Nama tampilan minimal 2 karakter.", "warning"); return; }
+      prefs.displayName = val;
+      saveState();
+      updateChrome();
+      showToast("Nama tampilan warga diperbarui.");
+      renderAccountView(main);
+    });
+    document.getElementById("acct-district-select").addEventListener("change", (e) => {
+      prefs.district = e.target.value;
+      saveState();
+      showToast(`Domisili disimpan: Kec. ${e.target.value}.`);
+      renderAccountView(main);
+    });
+    document.getElementById("pref-notif").addEventListener("click", () => {
+      prefs.statusNotif = !prefs.statusNotif;
+      saveState();
+      showToast(prefs.statusNotif ? "Notifikasi status aktif." : "Notifikasi status dimatikan.");
+      renderAccountView(main);
+    });
+    document.getElementById("btn-otp-refresh").addEventListener("click", () => {
+      openModal(
+        "Perbarui Verifikasi Nomor HP (OTP)",
+        "Masukkan nomor ponsel baru dan kode OTP simulasi (123456).",
+        `
+          <form id="otp-refresh-form" class="field" style="gap:12px;" novalidate>
+            <div class="field"><label class="field-label" for="sec-phone">Nomor Ponsel Baru</label><input class="input tabular" id="sec-phone" value="081234564410" /></div>
+            <div class="field"><label class="field-label" for="sec-otp">Kode OTP Simulasi (123456)</label><input class="input tabular" id="sec-otp" maxlength="6" placeholder="123456" /></div>
+            <span class="field-error" id="sec-err" hidden></span>
+            <div style="display:flex; gap:8px; justify-content:flex-end;">
+              <button type="button" class="btn btn-outline" id="sec-cancel">Batal</button>
+              <button type="submit" class="btn btn-primary">Simpan Verifikasi</button>
+            </div>
+          </form>
+        `,
+        (root) => {
+          root.querySelector("#sec-cancel").addEventListener("click", closeModal);
+          root.querySelector("#otp-refresh-form").addEventListener("submit", (e) => {
+            e.preventDefault();
+            const otpEl = root.querySelector("#sec-otp");
+            const err = root.querySelector("#sec-err");
+            if ((otpEl.value || "").trim() !== "123456") {
+              setFieldError(otpEl, err, "Masukkan kode OTP simulasi 123456.");
+              return;
+            }
+            closeModal();
+            showToast("Verifikasi nomor HP (OTP) diperbarui.");
+          });
+        }
+      );
+    });
+  }
+
+  /* ---------- 3. KOMUNITAS ACCOUNT PAGE ---------- */
+  function renderKomunitasAccount(main, u) {
+    const counts = getRoleQueueCounts();
+    const prefs = ensureAccountPrefs();
+
+    main.innerHTML = `
+      <div class="container">
+        <header class="ops-head">
+          <div>
+            <h1>Akun Komunitas Lapangan</h1>
+            <p class="ops-sub">${esc(u.name)} &middot; Wilayah binaan: ${esc(u.wilayah || "Kec. Tembalang")}</p>
+          </div>
+          <div class="ops-head-links">
+            <a href="#tugas" class="btn btn-teal btn-sm" data-go-task="verifikasi">Antrean Verifikasi (${counts.komVerify})</a>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-sign-out">Keluar Akun</button>
+          </div>
+        </header>
+
+        <div class="ops-stat-strip">
+          <a href="#tugas" class="ops-stat" data-go-task="verifikasi"><span>Perlu Verifikasi</span><strong class="tabular is-teal">${counts.komVerify}</strong></a>
+          <a href="#tugas" class="ops-stat" data-go-task="tugas"><span>Tugas Komunitas</span><strong class="tabular">${counts.komTasks}</strong></a>
+          <a href="#komunitas" class="ops-stat"><span>Agenda Kerja Bakti</span><strong class="tabular">${(state.events || []).length}</strong></a>
+          <div class="ops-stat"><span>Cakupan Wilayah</span><strong style="font-size:1rem;">${esc(u.wilayah || "Tembalang")}</strong></div>
+        </div>
+
+        <div class="ops-split">
+          <section class="ops-surface">
+            <div class="ops-surface-head"><h2>Profil Pengurus &amp; Wilayah</h2></div>
+            <div class="panel-pad acct-form-stack">
+              <div class="acct-kv-list">
+                <div><span>Nama Unit Komunitas</span><strong>${esc(u.name)}</strong></div>
+                <div><span>Email Koordinator</span><strong>komunitas@semarangkota.go.id</strong></div>
+                <div><span>Status Penugasan</span><strong>Verifikator Wilayah Aktif</strong></div>
+                <div><span>Cakupan Utama</span><strong>${esc(u.wilayah || "Kec. Tembalang")}</strong></div>
+              </div>
+              <div class="acct-policy-note">
+                <strong>Aturan Pemisahan Kewenangan (SoD)</strong>
+                <p>Komunitas dapat memverifikasi laporan awal dan menutup Tuntas tugas yang dibebankan ke Komunitas, namun dilarang menutup laporan yang diverifikasi oleh akun yang sama.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="ops-surface">
+            <div class="ops-surface-head"><h2>Preferensi &amp; Keamanan Akun</h2></div>
+            <div class="panel-pad acct-form-stack">
+              <button type="button" role="switch" aria-checked="${prefs.statusNotif}" class="acct-switch-row ${prefs.statusNotif ? "is-on" : ""}" id="pref-notif">
+                <span>
+                  <strong>Pemberitahuan Laporan Masuk Wilayah</strong>
+                  <small>Tampilkan notifikasi saat ada laporan baru di wilayah binaan Anda.</small>
+                </span>
+                <span class="acct-switch-pill" aria-hidden="true">${prefs.statusNotif ? "Aktif" : "Nonaktif"}</span>
+              </button>
+              <div class="acct-sec-card">
+                <strong>Kata Sandi Koordinator</strong>
+                <p>Ganti kata sandi secara berkala untuk menjaga integritas verifikasi lapangan.</p>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-pw-kom">Ubah Kata Sandi</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+
+    main.querySelectorAll("[data-go-task]").forEach((a) => {
+      a.addEventListener("click", () => { ui.akunTab = a.getAttribute("data-go-task"); });
+    });
+    bindSignOutButton(document.getElementById("btn-sign-out"), u);
+    document.getElementById("pref-notif").addEventListener("click", () => {
+      prefs.statusNotif = !prefs.statusNotif;
+      saveState();
+      showToast(prefs.statusNotif ? "Notifikasi wilayah aktif." : "Notifikasi wilayah dimatikan.");
+      renderAccountView(main);
+    });
+    document.getElementById("btn-pw-kom").addEventListener("click", () => {
+      openPasswordModal("Ubah Kata Sandi Komunitas", "Berlaku untuk akun koordinator lapangan.");
+    });
+  }
+
+  /* ---------- 4. PETUGAS DINAS ACCOUNT PAGE ---------- */
+  function renderPetugasAccount(main, u) {
+    const counts = getRoleQueueCounts();
+    const prefs = ensureAccountPrefs();
+    const canMerge = canRoleByRbac("petugas", "merge_duplicate");
+
+    main.innerHTML = `
+      <div class="container">
+        <header class="ops-head">
+          <div>
+            <h1>Akun Petugas Dinas</h1>
+            <p class="ops-sub">${esc(u.name)} &middot; Unit Pelaksana: ${esc(u.agency)}</p>
+          </div>
+          <div class="ops-head-links">
+            <a href="#tugas" class="btn btn-primary btn-sm" data-go-task="laporan">Buka Antrean Dinas (${counts.petQueue})</a>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-sign-out">Keluar Akun</button>
+          </div>
+        </header>
+
+        <div class="ops-stat-strip">
+          <a href="#tugas" class="ops-stat" data-go-task="laporan"><span>Tiket Laporan Dinas</span><strong class="tabular">${counts.petQueue}</strong></a>
+          <a href="#tugas" class="ops-stat" data-go-task="layanan"><span>Layanan Harian Masuk</span><strong class="tabular">${counts.petSvc}</strong></a>
+          <div class="ops-stat"><span>Batas Pengalihan</span><strong class="tabular">Maks. 2x</strong></div>
+          <div class="ops-stat"><span>Gabung Duplikat (Opsi B)</span><strong style="font-size:0.95rem;">${canMerge ? "Aktif (1 Dinas)" : "Nonaktif (RBAC)"}</strong></div>
+        </div>
+
+        <div class="ops-split">
+          <section class="ops-surface">
+            <div class="ops-surface-head"><h2>Kredensial Unit &amp; Ketentuan Tugas</h2></div>
+            <div class="panel-pad acct-form-stack">
+              <div class="acct-kv-list">
+                <div><span>Instansi / Unit</span><strong>${esc(u.agency)}</strong></div>
+                <div><span>Email Kedinasan</span><strong>petugas@semarangkota.go.id</strong></div>
+                <div><span>Standar SLA</span><strong>[SLA: ditetapkan dinas]</strong></div>
+                <div><span>Syarat Tutup Tuntas</span><strong>Wajib minimal 1 foto bukti terbuka</strong></div>
+              </div>
+              <div class="acct-policy-note">
+                <strong>Aturan Eskalasi &amp; Pengalihan</strong>
+                <p>Pengalihan ke dinas lain maksimal 2 kali. Pengalihan ke-3 atau tiket melewati [BATAS WAKTU] otomatis naik ke antrean Admin.</p>
+              </div>
+            </div>
+          </section>
+
+          <section class="ops-surface">
+            <div class="ops-surface-head"><h2>Notifikasi Tiket &amp; Keamanan Dinas</h2></div>
+            <div class="panel-pad acct-form-stack">
+              <button type="button" role="switch" aria-checked="${prefs.statusNotif}" class="acct-switch-row ${prefs.statusNotif ? "is-on" : ""}" id="pref-notif">
+                <span>
+                  <strong>Peringatan Tiket Baru &amp; Kritis</strong>
+                  <small>Notifikasi langsung saat laporan terverifikasi masuk ke antrean ${esc(u.agency)}.</small>
+                </span>
+                <span class="acct-switch-pill" aria-hidden="true">${prefs.statusNotif ? "Aktif" : "Nonaktif"}</span>
+              </button>
+              <div class="acct-sec-card">
+                <strong>Kata Sandi Akun Dinas</strong>
+                <p>Semua tindakan petugas (tindak lanjut, pengalihan, penggabungan, bukti tuntas) tercatat otomatis di Jejak Audit.</p>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-pw-pet">Ubah Kata Sandi Dinas</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+
+    main.querySelectorAll("[data-go-task]").forEach((a) => {
+      a.addEventListener("click", () => { ui.akunTab = a.getAttribute("data-go-task"); });
+    });
+    bindSignOutButton(document.getElementById("btn-sign-out"), u);
+    document.getElementById("pref-notif").addEventListener("click", () => {
+      prefs.statusNotif = !prefs.statusNotif;
+      saveState();
+      showToast(prefs.statusNotif ? "Notifikasi antrean dinas aktif." : "Notifikasi antrean dinas dimatikan.");
+      renderAccountView(main);
+    });
+    document.getElementById("btn-pw-pet").addEventListener("click", () => {
+      openPasswordModal("Ubah Kata Sandi Petugas Dinas", `Kredensial untuk ${u.agency}.`);
+    });
+  }
+
+  /* ---------- 5. ADMIN / MODERATOR ACCOUNT PAGE ---------- */
+  function renderAdminAccount(main, u) {
+    const counts = getRoleQueueCounts();
+    const auditCount = (state.auditLog || []).length;
+
+    main.innerHTML = `
+      <div class="container">
+        <header class="ops-head">
+          <div>
+            <h1>Akun Administrator</h1>
+            <p class="ops-sub">${esc(u.name)} &middot; admin@semarangkota.go.id &middot; Hak Akses Penuh Tata Kelola &amp; RBAC</p>
+          </div>
+          <div class="ops-head-links">
+            <a href="#tugas" class="btn btn-outline btn-sm" data-go-task="rbac">Kelola Matriks RBAC</a>
+            <button type="button" class="btn btn-danger-outline btn-sm" id="btn-sign-out">Keluar Akun</button>
+          </div>
+        </header>
+
+        <div class="ops-stat-strip">
+          <a href="#tugas" class="ops-stat" data-go-task="eskalasi"><span>Eskalasi Aktif</span><strong class="tabular ${counts.admEsc ? "is-danger" : ""}">${counts.admEsc}</strong></a>
+          <a href="#tugas" class="ops-stat" data-go-task="duplikat"><span>Duplikat Digabung</span><strong class="tabular">${counts.admMerged}</strong></a>
+          <a href="#tugas" class="ops-stat" data-go-task="musyawarah"><span>Moderasi Forum</span><strong class="tabular">${counts.admMod}</strong></a>
+          <a href="#tugas" class="ops-stat" data-go-task="audit"><span>Entri Jejak Audit</span><strong class="tabular">${auditCount}</strong></a>
+        </div>
+
+        <div class="ops-split">
+          <section class="ops-surface">
+            <div class="ops-surface-head"><h2>Sesi Administrator &amp; Pengamanan Aktif</h2></div>
+            <div class="panel-pad acct-form-stack">
+              <div class="acct-kv-list">
+                <div><span>Akun Aktif</span><strong>${esc(u.name)}</strong></div>
+                <div><span>Email Tata Kelola</span><strong>admin@semarangkota.go.id</strong></div>
+                <div><span>Anti-Spam Forum Warga</span><strong>Jeda 3 dtk &middot; Honeypot &middot; Blokir NIK/HP</strong></div>
+                <div><span>Anti-Spam Pelaporan Konten</span><strong>Jeda 5 dtk &middot; Alasan &amp; Pernyataan Wajib</strong></div>
+              </div>
+              <div class="acct-card-foot" style="padding-top:4px;">
+                <a href="#tugas" class="btn btn-primary btn-sm" data-go-task="rbac">Ubah Matriks RBAC</a>
+                <a href="#tugas" class="btn btn-outline btn-sm" data-go-task="audit">Buka Jejak Audit</a>
+              </div>
+            </div>
+          </section>
+
+          <section class="ops-surface">
+            <div class="ops-surface-head"><h2>Keamanan &amp; Batasan Peran Admin</h2></div>
+            <div class="panel-pad acct-form-stack">
+              <div class="acct-policy-note">
+                <strong>Batasan Pemisahan Kewenangan</strong>
+                <p>Admin tidak membuat laporan warga dan tidak menutup status Tuntas secara langsung (wewenang dinas/komunitas berwenang). Seluruh perubahan RBAC, eskalasi, dan pemisahan duplikat wajib alasan dan tercatat permanen di Jejak Audit.</p>
+              </div>
+              <div class="acct-sec-card">
+                <strong>Kredensial Administrator</strong>
+                <p>Perbarui kata sandi administrator secara rutin untuk melindungi akses konfigurasi RBAC.</p>
+                <button type="button" class="btn btn-outline btn-sm" id="btn-pw-adm">Ubah Kata Sandi Admin</button>
+              </div>
+            </div>
+          </section>
+        </div>
+      </div>
+    `;
+
+    main.querySelectorAll("[data-go-task]").forEach((a) => {
+      a.addEventListener("click", () => { ui.akunTab = a.getAttribute("data-go-task"); });
+    });
+    bindSignOutButton(document.getElementById("btn-sign-out"), u);
+    document.getElementById("btn-pw-adm").addEventListener("click", () => {
+      openPasswordModal("Ubah Kata Sandi Administrator", "Kredensial dengan kewenangan tata kelola & RBAC.");
+    });
+  }
