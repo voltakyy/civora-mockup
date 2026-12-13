@@ -26,10 +26,13 @@
           </div>
         </section>
 
-        <div class="chip-group svc-filter-group" style="margin-bottom:20px;" role="group" aria-label="Filter jenis layanan">
-          <button type="button" class="chip-btn ${ui.serviceFilters.type === "all" ? "is-active" : ""}" data-stype="all" aria-pressed="${ui.serviceFilters.type === "all"}">Semua (${DATA.SERVICES.length})</button>
-          <button type="button" class="chip-btn ${ui.serviceFilters.type === "formulir_digital" ? "is-active" : ""}" data-stype="formulir_digital" aria-pressed="${ui.serviceFilters.type === "formulir_digital"}">Formulir Digital</button>
-          <button type="button" class="chip-btn ${ui.serviceFilters.type === "katalog_loket" ? "is-active" : ""}" data-stype="katalog_loket" aria-pressed="${ui.serviceFilters.type === "katalog_loket"}">Katalog &amp; Loket</button>
+        <div class="filter-select-row">
+          <label class="filter-select-lbl" for="svc-type-select">Jenis Layanan</label>
+          <select class="select filter-select-ctrl" id="svc-type-select" aria-label="Pilih jenis layanan">
+            <option value="all" ${ui.serviceFilters.type === "all" ? "selected" : ""}>Semua Layanan (${DATA.SERVICES.length})</option>
+            <option value="formulir_digital" ${ui.serviceFilters.type === "formulir_digital" ? "selected" : ""}>Formulir Digital (${DATA.SERVICES.filter((s) => s.type === "formulir_digital").length})</option>
+            <option value="katalog_loket" ${ui.serviceFilters.type === "katalog_loket" ? "selected" : ""}>Katalog &amp; Loket (${DATA.SERVICES.filter((s) => s.type === "katalog_loket").length})</option>
+          </select>
         </div>
 
         ${
@@ -118,12 +121,13 @@
     `;
 
     document.getElementById("svc-search").addEventListener("input", (e) => { ui.serviceFilters.q = e.target.value; renderRoute(); });
-    document.querySelectorAll("[data-stype]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        ui.serviceFilters.type = btn.getAttribute("data-stype");
+    const stypeSel = document.getElementById("svc-type-select");
+    if (stypeSel) {
+      stypeSel.addEventListener("change", (e) => {
+        ui.serviceFilters.type = e.target.value;
         renderRoute();
       });
-    });
+    }
     const trk = document.getElementById("svc-track-link");
     if (trk) trk.addEventListener("click", () => { ui.akunTab = "layanan"; });
     const rst = document.getElementById("svc-reset");

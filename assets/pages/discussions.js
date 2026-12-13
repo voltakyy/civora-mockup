@@ -28,11 +28,14 @@
           </div>
         </div>
 
-        <div class="chip-group" style="margin-bottom:18px;" role="group" aria-label="Filter kecamatan">
-          <button type="button" class="chip-btn ${ui.discussionDistrict === "all" ? "is-active" : ""}" data-dist="all" aria-pressed="${ui.discussionDistrict === "all"}">Semua Wilayah</button>
-          ${DATA.DISTRICTS.map(
-            (d) => `<button type="button" class="chip-btn ${ui.discussionDistrict === d ? "is-active" : ""}" data-dist="${esc(d)}" aria-pressed="${ui.discussionDistrict === d}">${esc(d)}</button>`
-          ).join("")}
+        <div class="filter-select-row">
+          <label class="filter-select-lbl" for="msw-dist-select">Filter Wilayah</label>
+          <select class="select filter-select-ctrl" id="msw-dist-select" aria-label="Pilih kecamatan">
+            <option value="all" ${ui.discussionDistrict === "all" ? "selected" : ""}>Semua Wilayah (${state.discussions.filter((x) => !x.hiddenByModerator).length})</option>
+            ${DATA.DISTRICTS.map(
+              (d) => `<option value="${esc(d)}" ${ui.discussionDistrict === d ? "selected" : ""}>${esc(d)}</option>`
+            ).join("")}
+          </select>
         </div>
 
         ${
@@ -77,34 +80,38 @@
                         const thumb = linked ? (linked.afterPhoto || linked.beforePhoto) : null;
                         const supported = (state.supportedDiscussionIds || []).includes(d.id);
                         return `
-                          <article class="ledger-row" style="flex-direction:column; gap:var(--s-3);">
-                            <div style="display:flex; align-items:flex-start; justify-content:space-between; gap:var(--s-4); width:100%;">
-                              <div class="ledger-main">
-                                <div class="ledger-top">
-                                  <span class="dossier-code">${esc(d.id)}</span>
-                                  <span class="badge badge-diverifikasi">${esc(d.district)}</span>
-                                  ${d.linkedReportId ? `<a href="#laporan/${esc(d.linkedReportId)}" class="prose-link" style="font-size:var(--text-xs);">Terkait ${esc(d.linkedReportId)}</a>` : ""}
-                                  <span class="tag-subtle tabular">&middot; ${esc(d.createdAt)}</span>
-                                </div>
-                                <h2 class="ledger-title" style="font-size:var(--text-md);">
+                          <article class="ledger-row forum-topic-card">
+                            <div class="forum-topic-top">
+                              <div class="ledger-top">
+                                <span class="dossier-code">${esc(d.id)}</span>
+                                <span class="badge badge-diverifikasi">${esc(d.district)}</span>
+                                ${d.linkedReportId ? `<a href="#laporan/${esc(d.linkedReportId)}" class="prose-link" style="font-size:var(--text-xs);">Terkait ${esc(d.linkedReportId)}</a>` : ""}
+                              </div>
+                              <span class="tag-subtle tabular">${esc(d.createdAt)}</span>
+                            </div>
+
+                            <div class="forum-topic-body-row">
+                              <div class="forum-topic-copy">
+                                <h2 class="ledger-title">
                                   <a href="#musyawarah/${esc(d.id)}">${esc(d.title)}</a>
                                 </h2>
-                                <p style="font-size:var(--text-sm);">${esc(d.body)}</p>
+                                <p class="forum-topic-desc">${esc(d.body)}</p>
                               </div>
-                              ${thumb ? `<div class="thumb-md" style="flex-shrink:0;"><img src="${esc(thumb)}" alt="" width="72" height="72" loading="lazy" /></div>` : ""}
+                              ${thumb ? `<div class="forum-topic-thumb"><img src="${esc(thumb)}" alt="" width="72" height="72" loading="lazy" /></div>` : ""}
                             </div>
-                            <div style="display:flex; align-items:center; justify-content:space-between; gap:var(--s-3); flex-wrap:wrap; width:100%; padding-top:var(--s-3); border-top:1px solid var(--border-hairline);">
+
+                            <div class="forum-topic-foot">
                               <span class="tag-subtle">${esc(d.authorLabel)} &middot; <strong class="tabular">${d.comments.length}</strong> tanggapan</span>
-                              <div style="display:flex; align-items:center; gap:var(--s-2); flex-wrap:wrap;">
+                              <div class="forum-topic-actions">
                                 ${
                                   isStaffOnly
                                     ? `<span class="tag-subtle tabular">${d.supportCount || 0} dukungan warga</span>`
                                     : `<button type="button" class="btn ${supported ? "btn-teal" : "btn-outline"} btn-sm" data-support-topic="${esc(d.id)}" aria-pressed="${supported}">
-                                         <span class="tabular">${supported ? `Didukung (${d.supportCount || 0})` : `Dukung Usulan (${d.supportCount || 0})`}</span>
+                                         <span class="tabular">${supported ? `Didukung (${d.supportCount || 0})` : `Dukung (${d.supportCount || 0})`}</span>
                                        </button>`
                                 }
                                 <button type="button" class="btn btn-outline btn-sm" data-flag-topic="${esc(d.id)}">${d.flagged ? "Dilaporkan" : "Laporkan"}</button>
-                                <a href="#musyawarah/${esc(d.id)}" class="btn btn-primary btn-sm">Buka Diskusi</a>
+                                <a href="#musyawarah/${esc(d.id)}" class="btn btn-primary btn-sm forum-open-btn">Buka Diskusi</a>
                               </div>
                             </div>
                           </article>
@@ -122,12 +129,13 @@
         renderRoute();
       });
     });
-    document.querySelectorAll("[data-dist]").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        ui.discussionDistrict = btn.getAttribute("data-dist");
+    const distSel = document.getElementById("msw-dist-select");
+    if (distSel) {
+      distSel.addEventListener("change", (e) => {
+        ui.discussionDistrict = e.target.value;
         renderRoute();
       });
-    });
+    }
 
     document.querySelectorAll("[data-support-topic]").forEach((btn) => {
       btn.addEventListener("click", () => {
