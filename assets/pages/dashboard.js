@@ -32,6 +32,7 @@
     const byCat = {
       jalan: "assets/img/prop-mobility.jpg",
       drainase: "assets/img/impact-before.jpg",
+      lampu: "assets/img/report-pju.jpg",
       pju: "assets/img/report-pju.jpg",
       lingkungan: "assets/img/prop-green.jpg",
       fasum: "assets/img/prop-community.jpg",
@@ -66,7 +67,7 @@
       { id: "all", label: "Semua", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>` },
       { id: "jalan", label: "Jalan", icon: getCategoryIcon("jalan", 18) },
       { id: "drainase", label: "Drainase", icon: getCategoryIcon("drainase", 18) },
-      { id: "pju", label: "Lampu", icon: getCategoryIcon("pju", 18) },
+      { id: "lampu", label: "Lampu", icon: getCategoryIcon("lampu", 18) },
       { id: "lingkungan", label: "Sampah", icon: getCategoryIcon("lingkungan", 18) },
       { id: "fasilitas", label: "Fasum", icon: getCategoryIcon("fasilitas", 18) }
     ];
