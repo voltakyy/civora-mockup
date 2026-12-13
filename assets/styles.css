@@ -8495,24 +8495,20 @@ html, body, .portal-shell, .app-main, .container {
 }
 .svc-intro.is-centered .svc-intro-art {
   width: 100%;
-  background: #F7FAFD;
-  aspect-ratio: 16 / 9;
-  max-height: 280px;
-  border-top: 1px solid #E5E7EB;
+  background: #FFFFFF;
+  aspect-ratio: 2.55 / 1;
+  border-top: 0;
   border-left: 0;
   overflow: hidden;
-}
-@media (min-width: 768px) {
-  .svc-intro.is-centered .svc-intro-art {
-    aspect-ratio: 21 / 8;
-    max-height: 300px;
-  }
+  display: flex;
+  justify-content: center;
+  align-items: center;
 }
 .svc-intro.is-centered .svc-intro-art img {
   width: 100%;
   height: 100%;
   object-fit: cover;
-  object-position: center 56%;
+  object-position: center 54%;
   display: block;
 }
 .svc-foot-wrap {
