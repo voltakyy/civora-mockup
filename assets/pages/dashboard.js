@@ -215,7 +215,7 @@
                   <div class="airy-photo-wrap">
                     <img src="${esc(getDashCoverImg(r))}" alt="${esc(r.title)}" width="480" height="270" loading="lazy" />
                     <span class="airy-photo-tag">${esc(r.id)} &middot; ${esc(DATA.STATUS_META[r.status]?.label || r.status)}</span>
-                    ${r.urgency === "kritis" && r.status !== "tuntas" ? `<span class="airy-photo-crit">Kritis</span>` : ""}
+                    <span class="airy-photo-crit airy-photo-urg is-${esc(r.urgency || "normal")}">${r.urgency === "kritis" ? "Kritis" : r.urgency === "tinggi" ? "Tinggi" : "Normal"}</span>
                   </div>
                   <div class="airy-photo-body">
                     <h3>${esc(r.title)}</h3>
@@ -424,7 +424,7 @@
                       </td>
                       <td>
                         <span class="ops-status-text is-${esc(r.status)}">${esc(DATA.STATUS_META[r.status]?.label || r.status)}</span>
-                        ${r.urgency === "kritis" ? `<div class="ops-flag-text">Kritis</div>` : ""}
+                        <div style="margin-top:4px;">${renderUrgencyBadge(r.urgency)}</div>
                       </td>
                       <td class="tabular ops-cell-muted">${r.transferCount || 0}/2</td>
                       <td class="ops-cell-act"><a href="#laporan/${esc(r.id)}" class="ops-text-action">Tangani</a></td>

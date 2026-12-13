@@ -10555,6 +10555,15 @@ body:not(.is-landing) .topbar .btn-orange:hover {
 }
 
 /* Reduced motion: disable transforms, keep gentle opacity only */
+.airy-photo-urg.is-tinggi {
+  background: #C2410C !important;
+  color: #FFFFFF !important;
+}
+.airy-photo-urg.is-normal {
+  background: rgba(15, 23, 42, 0.72) !important;
+  color: #F8FAFC !important;
+}
+
 @media (prefers-reduced-motion: reduce) {
   body:not(.is-landing):not(.is-map) .app-main > .container {
     animation: none;
