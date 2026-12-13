@@ -1,17 +1,17 @@
 "use strict";
 /* ==========================================================================
-   CIVORA — Airy Modern Civic Portal Home (#dashboard)
-   Inspired by spacious consumer-grade hierarchy:
-   1) Calm Avatar Greeting + Bell
-   2) Soft Pill Search Bar + Filter/Map Square Action
-   3) Circular Category/Quick-Access Icon Row (active solid navy circle)
-   4) Editorial Rounded Action Banner (role-tailored, real Semarang photo)
-   5) Segmented Pill Filter + Airy Featured Photo Feed / Role Ops Table
+   CIVORA — Logical, Unobstructed Portal Home (#dashboard) for All 5 Roles
+   - Zero duplicate header bells/avatars
+   - Filter controls sit DIRECTLY above their live output (never blocked by
+     a giant banner between filter & results!)
+   - Distinct, role-appropriate workspace for Guest, Warga, Komunitas,
+     Petugas, and Admin
    ========================================================================== */
 
   const dashUi = {
     category: "all",
     segment: "all", // "all" | "aktif" | "tuntas"
+    adminFilter: "all", // "all" | "eskalasi" | "banding" | "digabung"
     q: ""
   };
 
@@ -40,22 +40,12 @@
     return byCat[r.category] || "assets/img/prop-community.jpg";
   }
 
-  function renderAiryTopHeader(u, greetingSub, displayName, searchPlaceholder, quickBtnHref, quickBtnLabel) {
-    const notifCount = (state.notifications || []).length;
+  function renderAiryTopHeader(greetingSub, displayName, searchPlaceholder, quickBtnHref, quickBtnLabel) {
     return `
       <div class="airy-top">
-        <div class="airy-greet-row">
-          <a href="#akun" class="airy-user-link" aria-label="Buka profil akun">
-            <span class="airy-avatar is-${esc(u.role)}" aria-hidden="true">${esc(u.avatar)}</span>
-            <span class="airy-greet-copy">
-              <small>${esc(greetingSub)}</small>
-              <strong>${esc(displayName)}</strong>
-            </span>
-          </a>
-          <a href="#notifikasi" class="airy-bell-btn" aria-label="Buka notifikasi (${notifCount})">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-            ${notifCount > 0 ? `<span class="airy-bell-dot" aria-hidden="true"></span>` : ""}
-          </a>
+        <div class="airy-greet-only">
+          <small>${esc(greetingSub)}</small>
+          <h1>${esc(displayName)}</h1>
         </div>
 
         <div class="airy-search-row">
@@ -64,7 +54,7 @@
             <input type="search" id="dash-live-search" class="airy-search-input" value="${esc(dashUi.q)}" placeholder="${esc(searchPlaceholder)}" aria-label="${esc(searchPlaceholder)}" />
           </div>
           <a href="${esc(quickBtnHref)}" class="airy-filter-sq" aria-label="${esc(quickBtnLabel)}" title="${esc(quickBtnLabel)}">
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="4" y1="21" x2="4" y2="14"/><line x1="4" y1="10" x2="4" y2="3"/><line x1="12" y1="21" x2="12" y2="12"/><line x1="12" y1="8" x2="12" y2="3"/><line x1="20" y1="21" x2="20" y2="16"/><line x1="20" y1="12" x2="20" y2="3"/><line x1="1" y1="14" x2="7" y2="14"/><line x1="9" y1="8" x2="15" y2="8"/><line x1="17" y1="16" x2="23" y2="16"/></svg>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
           </a>
         </div>
       </div>
@@ -73,15 +63,15 @@
 
   function renderCategoryCircles() {
     const items = [
-      { id: "all", label: "Semua", icon: `<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>` },
-      { id: "jalan", label: "Jalan", icon: getCategoryIcon("jalan", 20) },
-      { id: "drainase", label: "Drainase", icon: getCategoryIcon("drainase", 20) },
-      { id: "pju", label: "Lampu", icon: getCategoryIcon("pju", 20) },
-      { id: "lingkungan", label: "Sampah", icon: getCategoryIcon("lingkungan", 20) },
-      { id: "fasilitas", label: "Fasum", icon: getCategoryIcon("fasilitas", 20) }
+      { id: "all", label: "Semua", icon: `<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>` },
+      { id: "jalan", label: "Jalan", icon: getCategoryIcon("jalan", 18) },
+      { id: "drainase", label: "Drainase", icon: getCategoryIcon("drainase", 18) },
+      { id: "pju", label: "Lampu", icon: getCategoryIcon("pju", 18) },
+      { id: "lingkungan", label: "Sampah", icon: getCategoryIcon("lingkungan", 18) },
+      { id: "fasilitas", label: "Fasum", icon: getCategoryIcon("fasilitas", 18) }
     ];
     return `
-      <div class="airy-cat-row" role="tablist" aria-label="Pilih kategori laporan">
+      <div class="airy-cat-row" role="tablist" aria-label="Filter kategori laporan">
         ${items
           .map(
             (it) => `
@@ -89,25 +79,6 @@
             <span class="airy-cat-circle" aria-hidden="true">${it.icon}</span>
             <span class="airy-cat-lbl">${esc(it.label)}</span>
           </button>`
-          )
-          .join("")}
-      </div>
-    `;
-  }
-
-  function renderRoleActionCircles(actions) {
-    return `
-      <div class="airy-cat-row" role="navigation" aria-label="Pintasan utama peran">
-        ${actions
-          .map(
-            (a) => `
-          <a href="${esc(a.href)}" class="airy-cat-item ${a.active ? "is-active" : ""}" ${a.tab ? `data-jump-tab="${esc(a.tab)}"` : ""}>
-            <span class="airy-cat-circle" aria-hidden="true">
-              ${a.icon}
-              ${typeof a.badge === "number" && a.badge > 0 ? `<span class="airy-cat-badge tabular">${a.badge}</span>` : ""}
-            </span>
-            <span class="airy-cat-lbl">${esc(a.label)}</span>
-          </a>`
           )
           .join("")}
       </div>
@@ -148,14 +119,31 @@
         renderDashboardView(main);
       });
     });
+    main.querySelectorAll("[data-adm-filter]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        dashUi.adminFilter = btn.getAttribute("data-adm-filter");
+        renderDashboardView(main);
+      });
+    });
     main.querySelectorAll("[data-jump-tab]").forEach((el) => {
       el.addEventListener("click", () => {
         ui.akunTab = el.getAttribute("data-jump-tab");
       });
     });
+    const rst = document.getElementById("dash-reset-btn");
+    if (rst) {
+      rst.addEventListener("click", () => {
+        dashUi.category = "all";
+        dashUi.segment = "all";
+        dashUi.adminFilter = "all";
+        dashUi.q = "";
+        renderDashboardView(main);
+      });
+    }
   }
 
   function renderAiryPhotoFeed(reports, heading, seeAllHref, seeAllLabel) {
+    const activeCatLabel = dashUi.category === "all" ? "" : ` · ${getCategoryLabel(dashUi.category)}`;
     return `
       <div class="airy-seg-bar">
         <div class="airy-seg-group" role="tablist" aria-label="Filter status">
@@ -163,10 +151,7 @@
           <button type="button" class="airy-seg-btn ${dashUi.segment === "aktif" ? "is-active" : ""}" data-dash-seg="aktif" role="tab" aria-selected="${dashUi.segment === "aktif"}">Aktif</button>
           <button type="button" class="airy-seg-btn ${dashUi.segment === "tuntas" ? "is-active" : ""}" data-dash-seg="tuntas" role="tab" aria-selected="${dashUi.segment === "tuntas"}">Tuntas</button>
         </div>
-        <a href="#peta" class="airy-map-pill">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" y1="3" x2="9" y2="18"/><line x1="15" y1="6" x2="15" y2="21"/></svg>
-          <span>Peta</span>
-        </a>
+        <span class="tag-subtle tabular">${reports.length} hasil${esc(activeCatLabel)}</span>
       </div>
 
       <div class="airy-sec-head">
@@ -216,40 +201,29 @@
   }
 
   /* ---------- 1. GUEST DASHBOARD ---------- */
-  function renderGuestDashboard(main, u) {
+  function renderGuestDashboard(main) {
     const filtered = getDashFilteredReports(state.reports);
     const tuntasCount = state.reports.filter((r) => r.status === "tuntas").length;
 
     main.innerHTML = `
       <div class="container airy-container">
-        <h1 class="sr-only">Beranda Publik CIVORA Kota Semarang</h1>
-        ${renderAiryTopHeader(u, "Selamat datang", "Warga & Tamu Semarang", "Cari jalan, kelurahan, atau kode CVR...", "#peta", "Buka peta interaktif")}
+        ${renderAiryTopHeader("Mode Baca Publik · Kota Semarang", "Pantauan Laporan Warga", "Cari jalan, kelurahan, atau kode CVR...", "#peta", "Buka Peta & Heatmap")}
         ${renderCategoryCircles()}
+        ${renderAiryPhotoFeed(filtered, "Laporan Terbaru Kota", "#laporan", `Lihat Semua (${state.reports.length})`)}
 
-        <section class="airy-banner" aria-label="Aksi utama portal publik">
-          <div class="airy-banner-copy">
-            <h2>Laporkan isu lingkungan di sekitar Anda</h2>
-            <p>${state.reports.length} laporan tercatat &middot; ${tuntasCount} tuntas berbukti foto terbuka di Kota Semarang.</p>
-            <div class="airy-banner-actions">
-              <a href="#masuk" class="airy-banner-cta">Masuk dengan OTP</a>
-              <a href="#peta" class="airy-banner-ghost">Lihat Peta &amp; Heatmap</a>
-            </div>
+        <section class="airy-inline-cta" aria-label="Masuk untuk melapor">
+          <div>
+            <strong>Ingin mengirim laporan atau mengurus layanan harian?</strong>
+            <span>${state.reports.length} laporan tercatat · ${tuntasCount} tuntas berbukti foto.</span>
           </div>
-          <div class="airy-banner-media" aria-hidden="true">
-            <img src="assets/img/hero-semarang.jpg" alt="" width="360" height="220" loading="lazy" />
-          </div>
+          <a href="#masuk" class="btn btn-primary btn-sm">Masuk dengan OTP</a>
         </section>
-
-        ${renderAiryPhotoFeed(filtered, "Laporan Pilihan Kota", "#laporan", `Lihat Semua (${state.reports.length})`)}
       </div>
     `;
-
     bindDashCommon(main);
-    const rst = document.getElementById("dash-reset-btn");
-    if (rst) rst.addEventListener("click", () => { dashUi.category = "all"; dashUi.segment = "all"; dashUi.q = ""; renderDashboardView(main); });
   }
 
-  /* ---------- 2. WARGA DASHBOARD ---------- */
+  /* ---------- 2. WARGA DASHBOARD (Filter -> Instant Results directly below!) ---------- */
   function renderWargaDashboard(main, u) {
     const dispName = state.accountPrefs?.displayName || u.name;
     const myReports = state.reports.filter((r) => r.reporterId === "warga-1" || state.followedIds.includes(r.id));
@@ -258,76 +232,91 @@
 
     main.innerHTML = `
       <div class="container airy-container">
-        <h1 class="sr-only">Beranda Warga CIVORA</h1>
         ${renderDraftRecoveryStrip()}
-        ${renderAiryTopHeader(u, "Halo,", dispName, "Cari laporan, jalan, atau layanan harian...", "#peta", "Buka peta & filter")}
+        ${renderAiryTopHeader("Halo, selamat datang", dispName, "Cari laporan, jalan, atau kelurahan...", "#peta", "Buka Peta & Heatmap")}
         ${renderCategoryCircles()}
+        ${renderAiryPhotoFeed(filtered, "Laporan Sekitar Semarang", "#laporan", `Lihat Semua (${state.reports.length})`)}
 
-        <section class="airy-banner" aria-label="Aksi cepat warga">
-          <div class="airy-banner-copy">
-            <h2>Ada jalan rusak, lampu padam, atau drainase mampet?</h2>
-            <p>Kirim laporan dalam &lt; 60 detik dan pantau progres hingga foto bukti tuntas terbit.</p>
-            <div class="airy-banner-actions">
-              ${canReport ? `<a href="#lapor" class="airy-banner-cta">Buat Laporan</a>` : ""}
-              <a href="#tugas" class="airy-banner-ghost" data-jump-tab="laporan">Laporan Saya (${myReports.length})</a>
-            </div>
+        <section class="airy-inline-cta" aria-label="Pintasan aktivitas warga">
+          <div>
+            <strong>${myReports.length} laporan sedang Anda pantau</strong>
+            <span>Kelola tiket layanan harian atau kirim laporan baru di wilayah Anda.</span>
           </div>
-          <div class="airy-banner-media" aria-hidden="true">
-            <img src="assets/img/impact-after.jpg" alt="" width="360" height="220" loading="lazy" />
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="#tugas" class="btn btn-outline btn-sm" data-jump-tab="laporan">Laporan Saya</a>
+            ${canReport ? `<a href="#lapor" class="btn btn-action btn-sm">+ Buat Laporan</a>` : ""}
           </div>
         </section>
-
-        ${renderAiryPhotoFeed(filtered, "Laporan Sekitar Semarang", "#laporan", `Lihat Semua (${state.reports.length})`)}
       </div>
     `;
-
     bindDashCommon(main);
-    const rst = document.getElementById("dash-reset-btn");
-    if (rst) rst.addEventListener("click", () => { dashUi.category = "all"; dashUi.segment = "all"; dashUi.q = ""; renderDashboardView(main); });
   }
 
-  /* ---------- 3. KOMUNITAS DASHBOARD ---------- */
+  /* ---------- 3. KOMUNITAS DASHBOARD (Direct Verification Queue First!) ---------- */
   function renderKomunitasDashboard(main, u) {
-    const counts = getRoleQueueCounts();
     const needVerify = state.reports.filter((r) => r.status === "diterima");
     const assigned = state.reports.filter((r) => r.assignedTo === "Komunitas Lapangan" && (r.status === "diverifikasi" || r.status === "ditindaklanjuti"));
+    const q = (dashUi.q || "").trim().toLowerCase();
+    const listVerify = needVerify.filter((r) => !q || `${r.id} ${r.title} ${r.address}`.toLowerCase().includes(q));
 
     main.innerHTML = `
       <div class="container airy-container">
-        <h1 class="sr-only">Meja Komunitas Lapangan</h1>
-        ${renderAiryTopHeader(u, "Komunitas Lapangan", u.name, "Cari laporan wilayah atau agenda kerja bakti...", "#peta", "Peta wilayah")}
-        ${renderRoleActionCircles([
-          { label: "Verifikasi", href: "#tugas", tab: "verifikasi", badge: counts.komVerify, active: true, icon: NAV_ICONS.check },
-          { label: "Tugas", href: "#tugas", tab: "tugas", badge: counts.komTasks, icon: NAV_ICONS.briefcase },
-          { label: "Laporan", href: "#laporan", icon: NAV_ICONS.list },
-          { label: "Peta", href: "#peta", icon: NAV_ICONS.map },
-          { label: "Kerja Bakti", href: "#komunitas", icon: NAV_ICONS.users },
-          { label: "Forum", href: "#musyawarah", icon: NAV_ICONS.chat }
-        ])}
+        ${renderAiryTopHeader("Komunitas Lapangan", u.name, "Cari laporan wilayah atau alamat...", "#peta", "Buka Peta Wilayah")}
 
-        <section class="airy-banner is-teal" aria-label="Ringkasan verifikasi komunitas">
-          <div class="airy-banner-copy">
-            <h2>${needVerify.length} laporan menunggu verifikasi lapangan</h2>
-            <p>${assigned.length} tugas komunitas aktif. Aturan SoD: laporan yang diverifikasi sendiri tidak dapat ditutup sendiri.</p>
-            <div class="airy-banner-actions">
-              <a href="#tugas" class="airy-banner-cta" data-jump-tab="verifikasi">Periksa Antrean</a>
-              <a href="#komunitas" class="airy-banner-ghost">Jadwal Kerja Bakti</a>
-            </div>
+        <div class="ops-stat-strip" role="region" aria-label="Ringkasan komunitas">
+          <a href="#tugas" class="ops-stat" data-jump-tab="verifikasi"><span>Perlu Verifikasi</span><strong class="tabular is-teal">${needVerify.length}</strong></a>
+          <a href="#tugas" class="ops-stat" data-jump-tab="tugas"><span>Tugas Komunitas</span><strong class="tabular">${assigned.length}</strong></a>
+          <a href="#komunitas" class="ops-stat"><span>Kerja Bakti</span><strong class="tabular">${(state.events || []).length}</strong></a>
+          <a href="#laporan" class="ops-stat"><span>Semua Laporan</span><strong class="tabular">${state.reports.length}</strong></a>
+        </div>
+
+        <section class="ops-surface">
+          <div class="ops-surface-head">
+            <h2>Antrean Verifikasi Awal (${listVerify.length})</h2>
+            <a href="#tugas" class="prose-link" data-jump-tab="verifikasi">Buka ruang tugas</a>
           </div>
-          <div class="airy-banner-media" aria-hidden="true">
-            <img src="assets/img/prop-green.jpg" alt="" width="360" height="220" loading="lazy" />
+          <div class="ops-rows">
+            ${listVerify.length === 0
+              ? `<div class="ops-empty">Tidak ada laporan baru menunggu verifikasi saat ini.</div>`
+              : listVerify.map((r) => `
+                <a href="#laporan/${esc(r.id)}" class="ops-row">
+                  <div class="ops-row-main">
+                    <div class="ops-meta-line"><span class="ops-code">${esc(r.id)}</span><span>${esc(getCategoryLabel(r.category))}</span></div>
+                    <div class="ops-row-title">${esc(r.title)}</div>
+                    <div class="ops-row-sub">${esc(r.address)}</div>
+                  </div>
+                  <span class="ops-text-action">Periksa</span>
+                </a>
+              `).join("")}
           </div>
         </section>
 
-        ${renderAiryPhotoFeed(getDashFilteredReports([...needVerify, ...assigned, ...state.reports.slice(0, 4)].filter((v, i, a) => a.findIndex((x) => x.id === v.id) === i)), "Pantauan Wilayah & Antrean", "#laporan", "Semua Laporan")}
+        <section class="ops-surface">
+          <div class="ops-surface-head">
+            <h2>Tugas Lapangan Komunitas (${assigned.length})</h2>
+            <a href="#tugas" class="prose-link" data-jump-tab="tugas">Lihat semua</a>
+          </div>
+          <div class="ops-rows">
+            ${assigned.length === 0
+              ? `<div class="ops-empty">Belum ada tugas lapangan yang ditugaskan ke komunitas.</div>`
+              : assigned.map((r) => `
+                <a href="#laporan/${esc(r.id)}" class="ops-row">
+                  <div class="ops-row-main">
+                    <div class="ops-meta-line"><span class="ops-code">${esc(r.id)}</span><span>${esc(DATA.STATUS_META[r.status]?.label || r.status)}</span></div>
+                    <div class="ops-row-title">${esc(r.title)}</div>
+                    <div class="ops-row-sub">${r.verifierId === u.id ? "Diverifikasi akun ini (terkunci tutup SoD)" : "Siap ditindaklanjuti & unggah bukti"}</div>
+                  </div>
+                  <span class="ops-text-action">Buka</span>
+                </a>
+              `).join("")}
+          </div>
+        </section>
       </div>
     `;
     bindDashCommon(main);
-    const rst = document.getElementById("dash-reset-btn");
-    if (rst) rst.addEventListener("click", () => { dashUi.category = "all"; dashUi.segment = "all"; dashUi.q = ""; renderDashboardView(main); });
   }
 
-  /* ---------- 4. PETUGAS DINAS DASHBOARD ---------- */
+  /* ---------- 4. PETUGAS DINAS DASHBOARD (Direct Dispatch Queue First!) ---------- */
   function renderPetugasDashboard(main, u) {
     const counts = getRoleQueueCounts();
     const q = (dashUi.q || "").trim().toLowerCase();
@@ -339,35 +328,19 @@
 
     main.innerHTML = `
       <div class="container airy-container">
-        <h1 class="sr-only">Meja Operasional ${esc(u.agency)}</h1>
-        ${renderAiryTopHeader(u, "Petugas Dinas Teknis", u.agency, "Cari kode CVR, jalan, atau tiket dinas...", "#peta", "Peta titik dinas")}
-        ${renderRoleActionCircles([
-          { label: "Antrean", href: "#tugas", tab: "laporan", badge: counts.petQueue, active: true, icon: NAV_ICONS.briefcase },
-          { label: "Layanan", href: "#tugas", tab: "layanan", badge: counts.petSvc, icon: NAV_ICONS.doc },
-          { label: "Peta", href: "#peta", icon: NAV_ICONS.map },
-          { label: "Laporan", href: "#laporan", icon: NAV_ICONS.list },
-          { label: "Bukti", href: "#aksi", icon: NAV_ICONS.check },
-          { label: "Akun", href: "#akun", icon: NAV_ICONS.user }
-        ])}
+        ${renderAiryTopHeader("Meja Operasional Dinas", u.agency, "Cari kode CVR, jalan, atau tiket dinas...", "#peta", "Buka Peta Titik Dinas")}
 
-        <section class="airy-banner" aria-label="Ringkasan operasional dinas">
-          <div class="airy-banner-copy">
-            <h2>${counts.petQueue} tiket aktif di antrean ${esc(u.agency)}</h2>
-            <p>Kerjakan tiket terverifikasi, alihkan ke dinas berwenang (maks. 2x), dan unggah foto bukti tuntas.</p>
-            <div class="airy-banner-actions">
-              <a href="#tugas" class="airy-banner-cta" data-jump-tab="laporan">Buka Ruang Kerja</a>
-              <a href="#tugas" class="airy-banner-ghost" data-jump-tab="layanan">Layanan Masuk (${counts.petSvc})</a>
-            </div>
-          </div>
-          <div class="airy-banner-media" aria-hidden="true">
-            <img src="assets/img/prop-mobility.jpg" alt="" width="360" height="220" loading="lazy" />
-          </div>
-        </section>
+        <div class="ops-stat-strip" role="region" aria-label="Ringkasan dinas">
+          <a href="#tugas" class="ops-stat" data-jump-tab="laporan"><span>Tiket Dinas</span><strong class="tabular">${counts.petQueue}</strong></a>
+          <a href="#tugas" class="ops-stat" data-jump-tab="layanan"><span>Layanan Masuk</span><strong class="tabular">${counts.petSvc}</strong></a>
+          <a href="#laporan" class="ops-stat"><span>Laporan Kota</span><strong class="tabular">${state.reports.length}</strong></a>
+          <a href="#aksi" class="ops-stat"><span>Bukti Tuntas</span><strong class="tabular is-teal">${state.reports.filter((r) => r.status === "tuntas").length}</strong></a>
+        </div>
 
         <section class="ops-surface">
           <div class="ops-surface-head">
             <h2>Antrean Tiket ${esc(u.agency)} (${queue.length})</h2>
-            <a href="#laporan" class="prose-link">Semua laporan kota</a>
+            <a href="#tugas" class="prose-link" data-jump-tab="laporan">Buka ruang kerja</a>
           </div>
           <div class="ops-table-wrap">
             <table class="ops-table">
@@ -382,7 +355,7 @@
               </thead>
               <tbody>
                 ${queue.length === 0
-                  ? `<tr><td colspan="5" class="ops-table-empty">Tidak ada tiket yang cocok di antrean ${esc(u.agency)}.</td></tr>`
+                  ? `<tr><td colspan="5" class="ops-table-empty">Tidak ada tiket aktif yang cocok di antrean ${esc(u.agency)}.</td></tr>`
                   : queue.map((r) => `
                     <tr>
                       <td class="ops-cell-code tabular">${esc(r.id)}</td>
@@ -407,7 +380,7 @@
     bindDashCommon(main);
   }
 
-  /* ---------- 5. ADMIN / MODERATOR DASHBOARD ---------- */
+  /* ---------- 5. ADMIN DASHBOARD (Direct Triage Filter + Table Above the Fold!) ---------- */
   function renderAdminDashboard(main, u) {
     const counts = getRoleQueueCounts();
     const q = (dashUi.q || "").trim().toLowerCase();
@@ -416,49 +389,56 @@
     const appeals = state.reports.filter((r) => r.appealStatus === "pending");
 
     const seen = new Set();
-    const queue = [];
+    const allQueue = [];
     for (const r of [...escalations, ...appeals, ...merged]) {
       if (seen.has(r.id)) continue;
       seen.add(r.id);
-      if (q && !`${r.id} ${r.title} ${r.assignedTo} ${r.district}`.toLowerCase().includes(q)) continue;
+      const isEsc = Boolean(r.escalatedToAdmin || r.isOverdue);
+      const isApp = r.appealStatus === "pending";
+      const isMrg = r.status === "digabung";
       const reasons = [];
-      if (r.escalatedToAdmin || r.isOverdue) reasons.push("Eskalasi [BATAS WAKTU]");
-      if (r.appealStatus === "pending") reasons.push("Banding 1x");
-      if (r.status === "digabung") reasons.push(`Digabung ke ${r.mergedInto || "induk"}`);
-      queue.push({ r, reasonText: reasons.join(" · ") });
+      if (isEsc) reasons.push("Eskalasi [BATAS WAKTU]");
+      if (isApp) reasons.push("Banding 1x");
+      if (isMrg) reasons.push(`Digabung ke ${r.mergedInto || "induk"}`);
+      allQueue.push({ r, isEsc, isApp, isMrg, reasonText: reasons.join(" · ") });
     }
+
+    const queue = allQueue.filter((item) => {
+      if (dashUi.adminFilter === "eskalasi" && !item.isEsc) return false;
+      if (dashUi.adminFilter === "banding" && !item.isApp) return false;
+      if (dashUi.adminFilter === "digabung" && !item.isMrg) return false;
+      if (q && !`${item.r.id} ${item.r.title} ${item.r.assignedTo} ${item.r.district}`.toLowerCase().includes(q)) return false;
+      return true;
+    });
 
     main.innerHTML = `
       <div class="container airy-container">
-        <h1 class="sr-only">Pusat Kendali Administrator CIVORA</h1>
-        ${renderAiryTopHeader(u, "Administrator & Moderator", u.name, "Cari eskalasi, kode CVR, atau dinas...", "#tugas", "Kelola ruang kendali")}
-        ${renderRoleActionCircles([
-          { label: "Eskalasi", href: "#tugas", tab: "eskalasi", badge: counts.admEsc, active: true, icon: NAV_ICONS.alert },
-          { label: "Banding", href: "#tugas", tab: "banding", badge: counts.admAppeal, icon: NAV_ICONS.shield },
-          { label: "Duplikat", href: "#tugas", tab: "duplikat", badge: counts.admMerged, icon: NAV_ICONS.merge },
-          { label: "Moderasi", href: "#tugas", tab: "musyawarah", badge: counts.admMod, icon: NAV_ICONS.chat },
-          { label: "RBAC", href: "#tugas", tab: "rbac", icon: NAV_ICONS.list },
-          { label: "Audit", href: "#tugas", tab: "audit", icon: NAV_ICONS.doc }
-        ])}
+        ${renderAiryTopHeader("Pusat Kendali Administrator", u.name, "Cari kode CVR, eskalasi, atau dinas...", "#peta", "Buka Peta Kota")}
 
-        <section class="airy-banner is-slate" aria-label="Ringkasan kendali admin">
-          <div class="airy-banner-copy">
-            <h2>${counts.admEsc} eskalasi &amp; ${counts.admMerged} duplikat perlu tinjauan</h2>
-            <p>Kelola kewenangan peran (RBAC), putuskan banding 1x, moderasi Forum Warga, dan pantau Jejak Audit.</p>
-            <div class="airy-banner-actions">
-              <a href="#tugas" class="airy-banner-cta" data-jump-tab="eskalasi">Tangani Eskalasi</a>
-              <a href="#tugas" class="airy-banner-ghost" data-jump-tab="rbac">Atur Matriks RBAC</a>
-            </div>
-          </div>
-          <div class="airy-banner-media" aria-hidden="true">
-            <img src="assets/img/hero-semarang.jpg" alt="" width="360" height="220" loading="lazy" />
-          </div>
-        </section>
+        <div class="ops-stat-strip" role="region" aria-label="Ringkasan kendali admin">
+          <a href="#tugas" class="ops-stat" data-jump-tab="eskalasi"><span>Eskalasi</span><strong class="tabular ${counts.admEsc ? "is-danger" : ""}">${counts.admEsc}</strong></a>
+          <a href="#tugas" class="ops-stat" data-jump-tab="banding"><span>Banding 1x</span><strong class="tabular">${counts.admAppeal}</strong></a>
+          <a href="#tugas" class="ops-stat" data-jump-tab="duplikat"><span>Digabung</span><strong class="tabular">${counts.admMerged}</strong></a>
+          <a href="#tugas" class="ops-stat" data-jump-tab="musyawarah"><span>Moderasi Forum</span><strong class="tabular">${counts.admMod}</strong></a>
+        </div>
 
-        <section class="ops-surface" style="margin-bottom:var(--s-5);">
+        <div class="airy-seg-bar">
+          <div class="airy-seg-group" role="tablist" aria-label="Filter antrean admin">
+            <button type="button" class="airy-seg-btn ${dashUi.adminFilter === "all" ? "is-active" : ""}" data-adm-filter="all">Semua (${allQueue.length})</button>
+            <button type="button" class="airy-seg-btn ${dashUi.adminFilter === "eskalasi" ? "is-active" : ""}" data-adm-filter="eskalasi">Eskalasi (${counts.admEsc})</button>
+            <button type="button" class="airy-seg-btn ${dashUi.adminFilter === "banding" ? "is-active" : ""}" data-adm-filter="banding">Banding (${counts.admAppeal})</button>
+            <button type="button" class="airy-seg-btn ${dashUi.adminFilter === "digabung" ? "is-active" : ""}" data-adm-filter="digabung">Digabung (${counts.admMerged})</button>
+          </div>
+          <div style="display:flex; gap:8px; flex-wrap:wrap;">
+            <a href="#tugas" class="btn btn-outline btn-sm" data-jump-tab="rbac">Atur RBAC</a>
+            <a href="#laporan" class="btn btn-outline btn-sm">Semua Laporan</a>
+          </div>
+        </div>
+
+        <section class="ops-surface">
           <div class="ops-surface-head">
             <h2>Antrean Tindak Lanjut Admin (${queue.length})</h2>
-            <a href="#laporan" class="prose-link">Semua laporan warga</a>
+            <a href="#tugas" class="prose-link" data-jump-tab="eskalasi">Buka ruang kelola</a>
           </div>
           <div class="ops-table-wrap">
             <table class="ops-table">
@@ -474,7 +454,7 @@
               </thead>
               <tbody>
                 ${queue.length === 0
-                  ? `<tr><td colspan="6" class="ops-table-empty">Tidak ada antrean yang cocok.</td></tr>`
+                  ? `<tr><td colspan="6" class="ops-table-empty">Tidak ada item pada filter ini.</td></tr>`
                   : queue.map(({ r, reasonText }) => `
                     <tr>
                       <td class="ops-cell-code tabular">${esc(r.id)}</td>
@@ -496,13 +476,11 @@
         <section class="ops-surface">
           <div class="ops-surface-head">
             <h2>Jejak Audit Terbaru</h2>
-            <a href="#tugas" class="prose-link" data-jump-tab="audit">Lihat semua</a>
+            <a href="#tugas" class="prose-link" data-jump-tab="audit">Lihat semua (${(state.auditLog || []).length})</a>
           </div>
           <div class="ops-table-wrap">
             <table class="ops-table ops-table-compact">
-              <thead>
-                <tr><th>Waktu</th><th>Pelaku</th><th>Tindakan</th></tr>
-              </thead>
+              <thead><tr><th>Waktu</th><th>Pelaku</th><th>Tindakan</th></tr></thead>
               <tbody>
                 ${(state.auditLog || []).slice(0, 5).map((log) => `
                   <tr>

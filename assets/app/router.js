@@ -127,9 +127,9 @@
           { nav: "akun", href: "#akun", icon: "user", label: "Akun Komunitas" },
         ],
         mobile: [
-          { nav: "peta", href: "#peta", icon: "map", label: "Peta" },
+          { nav: "dashboard", href: "#dashboard", icon: "home", label: "Meja" },
           { nav: "tugas", href: "#tugas", icon: "check", label: "Verifikasi", tab: "verifikasi" },
-          { nav: "dashboard", href: "#dashboard", icon: "home", label: "Meja", fab: true },
+          { nav: "peta", href: "#peta", icon: "map", label: "Peta", fab: true },
           { nav: "komunitas", href: "#komunitas", icon: "users", label: "Kerja Bakti" },
           { nav: "akun", href: "#akun", icon: "user", label: "Akun" },
         ]
@@ -192,8 +192,8 @@
       mobile: [
         { nav: "dashboard", href: "#dashboard", icon: "home", label: "Kendali" },
         { nav: "tugas", href: "#tugas", icon: "alert", label: "Eskalasi", tab: "eskalasi" },
-        { nav: "tugas", href: "#tugas", icon: "merge", label: "Duplikat", tab: "duplikat", fab: true },
-        { nav: "tugas", href: "#tugas", icon: "chat", label: "Moderasi", tab: "musyawarah" },
+        { nav: "laporan-list", href: "#laporan", icon: "list", label: "Laporan", fab: true },
+        { nav: "tugas", href: "#tugas", icon: "shield", label: "RBAC", tab: "rbac" },
         { nav: "akun", href: "#akun", icon: "user", label: "Akun" },
       ]
     };

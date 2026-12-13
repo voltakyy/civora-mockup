@@ -7921,6 +7921,81 @@ html, body, .portal-shell, .app-main, .container {
 .prof-action-bar.is-primary { background: #12355B; border-color: #12355B; color: #FFFFFF; }
 .prof-action-bar.is-primary:hover { background: #0D2744; }
 
+/* Proper screen-reader-only utility (fixes visible h1 bug!) */
+.sr-only {
+  position: absolute !important;
+  width: 1px !important;
+  height: 1px !important;
+  padding: 0 !important;
+  margin: -1px !important;
+  overflow: hidden !important;
+  clip: rect(0, 0, 0, 0) !important;
+  white-space: nowrap !important;
+  border: 0 !important;
+}
+
+/* Clean non-duplicate dashboard top greeting & unobtrusive inline footer CTA */
+.airy-greet-only {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+}
+.airy-greet-only small {
+  font-size: 12px;
+  font-weight: 500;
+  color: #6B7280;
+}
+.airy-greet-only h1 {
+  margin: 0;
+  font-size: clamp(1.25rem, 2.6vw, 1.5rem);
+  font-weight: 800;
+  color: #111827;
+  letter-spacing: -0.02em;
+  line-height: 1.2;
+}
+
+/* Hide ugly scrollbar under category circles and fit smoothly on 340-390px */
+.airy-cat-row {
+  grid-template-columns: repeat(6, minmax(52px, 1fr));
+  gap: 8px;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.airy-cat-row::-webkit-scrollbar {
+  display: none;
+}
+.airy-cat-circle {
+  width: 48px;
+  height: 48px;
+}
+.airy-cat-lbl {
+  font-size: 11px;
+}
+
+.airy-inline-cta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 16px 18px;
+  background: #FFFFFF;
+  border: 1px solid #E5E7EB;
+  border-radius: 14px;
+}
+.airy-inline-cta strong {
+  display: block;
+  font-size: 14px;
+  font-weight: 700;
+  color: #111827;
+}
+.airy-inline-cta span {
+  display: block;
+  font-size: 12px;
+  color: #6B7280;
+  margin-top: 2px;
+}
+
 /* Account layout overflow fixes (works at 1280px, mobile, and A+ large text mode) */
 .acct-stack-layout {
   display: flex;
