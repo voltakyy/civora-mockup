@@ -11,8 +11,6 @@
 
   const CPIN_FRAMES = [
     "assets/img/civora-cpin-f1.jpg",
-    "assets/img/civora-cpin-f2.jpg",
-    "assets/img/civora-cpin-f3.jpg",
     "assets/img/civora-cpin-3d.jpg"
   ];
 
@@ -139,24 +137,22 @@
           });
         };
 
-        // 200ms: Open curtains + start smooth straight FLIP glide to exact landing spot
+        // 180ms: Open curtains + smooth straight FLIP glide into exact hero slot
         introTimers.push(setTimeout(() => {
           clone.classList.add("is-open");
-          flyer.style.transition = "transform 1280ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease";
+          flyer.style.transition = "transform 1150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 340ms ease";
           flyer.style.transform = "translate3d(0px, 0px, 0) scale(1)";
-        }, 200));
+        }, 180));
 
-        // Clean single-direction forward progression: F1 -> F2 -> F3 -> F4
-        introTimers.push(setTimeout(() => setFrame(1), 460));
-        introTimers.push(setTimeout(() => setFrame(2), 820));
-        introTimers.push(setTimeout(() => setFrame(3), 1160));
+        // Smooth single crossfade: straight-on matte -> glossy hero 3D C-Pin
+        introTimers.push(setTimeout(() => setFrame(1), 620));
 
-        // Seamless landing: real hero C-Pin starts floating gently from 0px after takeover
+        // Seamless takeover by floating hero 3D C-Pin
         introTimers.push(setTimeout(() => {
           const hv = document.querySelector(".drb-hero-visual");
           if (hv) hv.classList.remove("is-awaiting-intro");
           if (activeFlyer === flyer) flyer.classList.add("is-fading");
-        }, 1520));
+        }, 1360));
       } else {
         clone.classList.add("is-open");
         if (heroVis) heroVis.classList.remove("is-awaiting-intro");

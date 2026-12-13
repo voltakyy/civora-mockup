@@ -2453,21 +2453,17 @@ html.intro-lock body {
   stroke-linecap: round;
   transform-box: view-box;
   transform-origin: 50% 50%;
-  animation: intro-spin 1.35s 0.2s cubic-bezier(0.65, 0, 0.25, 1) both;
+  animation: intro-ring-enter 0.85s 0.15s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
-@keyframes intro-spin {
+@keyframes intro-ring-enter {
   from {
-    transform: rotate(0deg) scale(0.5);
+    transform: scale(0.72);
     opacity: 0;
   }
 
-  15% {
-    opacity: 1;
-  }
-
   to {
-    transform: rotate(360deg) scale(1);
+    transform: scale(1);
     opacity: 1;
   }
 }
@@ -2551,8 +2547,8 @@ html.intro-lock body {
 @keyframes intro-letter {
   from {
     opacity: 0;
-    transform: translateY(38px) rotate(5deg);
-    filter: blur(6px);
+    transform: translateY(26px);
+    filter: blur(4px);
   }
 
   to {
