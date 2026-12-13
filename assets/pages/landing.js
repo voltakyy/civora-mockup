@@ -285,15 +285,15 @@
         </div>
       </section>
 
-      <!-- 9. FOOTER NAVY GELAP + WATERMARK RAKSASA CIVORA -->
+      <!-- 9. FOOTER PUTIH + WATERMARK RAKSASA CIVORA -->
       <footer class="drb-footer" aria-label="Footer CIVORA Kota Semarang">
         <div class="land-wrap drb-footer-top">
           <div class="drb-footer-brand civ-rev civ-rev-left">
             <div class="drb-footer-logo">
-              <svg width="28" height="28" viewBox="0 0 100 100" aria-hidden="true">
-                <path d="M76.05 28.14 A34 34 0 1 0 76.05 71.86" fill="none" stroke="#FFFFFF" stroke-width="12" stroke-linecap="round" />
+              <svg width="32" height="32" viewBox="0 0 100 100" aria-hidden="true">
+                <path d="M76.05 28.14 A34 34 0 1 0 76.05 71.86" fill="none" stroke="#12355B" stroke-width="12" stroke-linecap="round" />
                 <path fill-rule="evenodd" fill="#F2994A" d="M50 70 C50 70 37 56 37 46 A13 13 0 0 1 63 46 C63 56 50 70 50 70Z M50 41 a5 5 0 1 0 0.01 0Z" />
-                <circle cx="84" cy="50" r="6" fill="#3CC7BC" />
+                <circle cx="84" cy="50" r="6" fill="#136F69" />
               </svg>
               <strong>civora</strong>
             </div>

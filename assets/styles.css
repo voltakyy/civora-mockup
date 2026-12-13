@@ -10171,10 +10171,11 @@ body.is-landing .app-main {
   display: block;
 }
 
-/* 9. Dark Navy Footer + Giant Watermark */
+/* 9. Clean White Footer + Giant Subtle Navy Watermark */
 .drb-footer {
-  background: #0B1F3A;
-  color: #CFE0EF;
+  background: #FFFFFF;
+  color: #334155;
+  border-top: 1px solid #E2E8F0;
   padding-top: 52px;
   overflow: hidden;
 }
@@ -10195,21 +10196,22 @@ body.is-landing .app-main {
   margin-bottom: 12px;
 }
 .drb-footer-logo strong {
-  font-size: 20px;
-  color: #FFFFFF;
+  font-size: 22px;
+  letter-spacing: -0.02em;
+  color: #0B1F3A;
 }
 .drb-footer-brand p {
   margin: 0;
   font-size: 13.5px;
   line-height: 1.6;
-  color: #A8BDD4;
-  max-width: 34ch;
+  color: #334155;
+  max-width: 36ch;
 }
 .drb-logo-meaning {
   margin-top: 10px !important;
   font-size: 12px !important;
   line-height: 1.55 !important;
-  color: #8EA8C4 !important;
+  color: #64748B !important;
 }
 .drb-footer-cols {
   display: grid;
@@ -10227,14 +10229,15 @@ body.is-landing .app-main {
   font-weight: 700;
   text-transform: uppercase;
   letter-spacing: 0.06em;
-  color: #3CC7BC;
+  color: #0F766E;
 }
 .drb-footer-cols a,
 .drb-footer-demo-btn {
   display: block;
   padding: 5px 0;
   font-size: 13.5px;
-  color: #DCE8F4;
+  font-weight: 500;
+  color: #1E293B;
   background: none;
   border: 0;
   text-align: left;
@@ -10242,7 +10245,7 @@ body.is-landing .app-main {
 }
 .drb-footer-cols a:hover,
 .drb-footer-demo-btn:hover {
-  color: #F2994A;
+  color: #0F766E;
 }
 .drb-footer-watermark {
   text-align: center;
@@ -10250,7 +10253,7 @@ body.is-landing .app-main {
   font-weight: 800;
   letter-spacing: 0.08em;
   line-height: 0.85;
-  color: rgba(255, 255, 255, 0.06);
+  color: rgba(11, 31, 58, 0.055);
   user-select: none;
   margin-top: 26px;
 }
@@ -10260,9 +10263,9 @@ body.is-landing .app-main {
   justify-content: space-between;
   gap: 8px 16px;
   padding: 16px 0 22px;
-  border-top: 1px solid rgba(255, 255, 255, 0.1);
+  border-top: 1px solid #E2E8F0;
   font-size: 12px;
-  color: #93ACC6;
+  color: #64748B;
 }
 
 /* ==========================================================================
