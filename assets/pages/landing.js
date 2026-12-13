@@ -79,7 +79,6 @@
         <div class="land-wrap drb-hero-inner">
           <div class="drb-hero-grid">
             <div class="drb-hero-copy civ-rev civ-rev-left is-visible">
-              <span class="drb-eyebrow">Portal Warga Kota Semarang &middot; Satu Pintu</span>
               <h1 class="drb-h1">CIVORA bersama<br/><span>warga Semarang.</span></h1>
               <p class="drb-lead">Laporkan masalah kota, akses layanan resmi Pemkot Semarang, dan pantau bukti tuntas secara terbuka dari satu tempat.</p>
 
