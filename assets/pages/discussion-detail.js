@@ -238,15 +238,15 @@ function renderDiscussionDetailView(main, topicId) {
           <span class="tag-subtle">Tanggapan Resmi disematkan di paling atas</span>
         </div>
 
-        <div class="msw-filter-bar" role="tablist" aria-label="Filter tanggapan">
-          ${filterChips
-            .map(
-              (f) => `
-              <button type="button" class="msw-filter-chip ${mswUi.filter === f.id ? "is-active" : ""}" data-msw-filter="${f.id}" role="tab" aria-selected="${mswUi.filter === f.id ? "true" : "false"}">
-                ${esc(f.label)}
-              </button>`
-            )
-            .join("")}
+        <div class="msw-filter-select-bar">
+          <label class="filter-select-lbl" for="msw-filter-select">Tampilkan Tanggapan</label>
+          <select class="select filter-select-ctrl" id="msw-filter-select" aria-label="Filter tanggapan">
+            ${filterChips
+              .map(
+                (f) => `<option value="${f.id}" ${mswUi.filter === f.id ? "selected" : ""}>${esc(f.label)}</option>`
+              )
+              .join("")}
+          </select>
         </div>
 
         <div class="msw-comment-list">
@@ -332,6 +332,13 @@ function renderDiscussionDetailView(main, topicId) {
     });
   });
 
+  const mswFilterSel = document.getElementById("msw-filter-select");
+  if (mswFilterSel) {
+    mswFilterSel.addEventListener("change", (e) => {
+      mswUi.filter = e.target.value;
+      renderRoute();
+    });
+  }
   main.querySelectorAll("[data-msw-filter]").forEach((btn) => {
     btn.addEventListener("click", () => {
       mswUi.filter = btn.getAttribute("data-msw-filter");

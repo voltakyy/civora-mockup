@@ -8233,6 +8233,53 @@ html, body, .portal-shell, .app-main, .container {
     width: 100%;
     justify-content: center;
   }
+  .forum-topic-actions .btn {
+    justify-content: center;
+    text-align: center;
+  }
+
+  /* Selective balanced centering on mobile intro headers & compact CTAs only
+     (long paragraphs, forms, and tables stay cleanly left-aligned!) */
+  .page-head {
+    text-align: center;
+    justify-content: center;
+  }
+  .page-head > div {
+    width: 100%;
+  }
+  .page-head p {
+    margin-left: auto;
+    margin-right: auto;
+  }
+  .page-head .btn {
+    width: 100%;
+    justify-content: center;
+  }
+  .svc-intro-copy {
+    text-align: center;
+  }
+  .svc-intro-copy > div {
+    justify-content: center;
+  }
+  .airy-inline-cta {
+    text-align: center;
+    justify-content: center;
+  }
+  .airy-inline-cta > div {
+    width: 100%;
+    justify-content: center;
+  }
+}
+
+.msw-filter-select-bar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
+  padding: 10px 16px;
+  background: var(--surface-panel);
+  border-bottom: 1px solid var(--border-hairline);
 }
 
 /* Account layout overflow fixes (works at 1280px, mobile, and A+ large text mode) */
