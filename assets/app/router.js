@@ -381,6 +381,7 @@
 
     document.body.classList.toggle("is-landing", route.name === "beranda");
     document.body.classList.toggle("is-auth", route.name === "masuk");
+    document.body.classList.toggle("is-map", route.name === "peta");
     updateChrome();
     const main = document.getElementById("main-content");
     const prevHeight = isSameRoute && main ? main.offsetHeight : 0;

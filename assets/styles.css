@@ -9079,3 +9079,35 @@ html, body, .portal-shell, .app-main, .container {
   flex-shrink: 0;
   letter-spacing: 0.01em;
 }
+
+/* ==========================================================================
+   Full-Viewport Map Workspace (#peta) — Hide Distracting Footer
+   ========================================================================== */
+body.is-map .portal-footer {
+  display: none !important;
+}
+body.is-map .app-main {
+  padding-bottom: 0;
+}
+body.is-map .map-workspace {
+  height: calc(100dvh - var(--topbar-h) - var(--mobnav-h));
+  overflow: hidden;
+}
+body.is-map .map-body {
+  overflow: hidden;
+  min-height: 0;
+}
+@media (max-width: 1023px) {
+  body.is-map .map-stage {
+    min-height: 220px;
+  }
+}
+@media (min-width: 1024px) {
+  body.is-map .map-workspace {
+    height: calc(100dvh - var(--topbar-h));
+  }
+}
+/* Ensure footer stays compact and never sticky on non-map pages */
+.portal-footer {
+  position: static;
+}
