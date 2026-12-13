@@ -21,6 +21,7 @@
     host.querySelectorAll("[data-tab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         ui.akunTab = btn.getAttribute("data-tab");
+        updateChrome();
         renderWargaWorkspace(host, u);
       });
     });
@@ -152,6 +153,7 @@
     host.querySelectorAll("[data-ktab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         ui.akunTab = btn.getAttribute("data-ktab");
+        updateChrome();
         renderKomunitasWorkspace(host, u);
       });
     });
@@ -246,6 +248,7 @@
     host.querySelectorAll("[data-ptab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         ui.akunTab = btn.getAttribute("data-ptab");
+        updateChrome();
         renderPetugasWorkspace(host, u);
       });
     });
@@ -407,6 +410,7 @@
     host.querySelectorAll("[data-atab]").forEach((btn) => {
       btn.addEventListener("click", () => {
         ui.akunTab = btn.getAttribute("data-atab");
+        updateChrome();
         renderAdminWorkspace(host, u);
       });
     });
