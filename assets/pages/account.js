@@ -171,8 +171,10 @@
           </details>
         </section>
 
-        <div class="grid-12">
-          <aside class="col-4" aria-label="Pengaturan akun dan privasi">
+        <div class="${u.role === "admin" || u.role === "petugas" || u.role === "komunitas" ? "acct-stack-layout" : "grid-12"}">
+          <div class="${u.role === "admin" || u.role === "petugas" || u.role === "komunitas" ? "acct-workspace-full" : "col-8 acct-workspace-order"}" id="role-workspace"></div>
+
+          <aside class="${u.role === "admin" || u.role === "petugas" || u.role === "komunitas" ? "acct-settings-wide" : "col-4 acct-aside-order"}" aria-label="Pengaturan akun dan privasi">
             ${
               u.role === "guest"
                 ? `
@@ -256,8 +258,6 @@
                 `
             }
           </aside>
-
-          <div class="col-8" id="role-workspace"></div>
         </div>
       </div>
     `;

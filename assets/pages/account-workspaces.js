@@ -531,36 +531,71 @@
         })
       );
     } else if (activeTab === "rbac") {
+      const renderRbacCell = (val) => {
+        if (val === "Ya") {
+          return `<span class="rbac-cell is-yes" title="Diizinkan"><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Ya</span></span>`;
+        }
+        if (val === "Tidak") {
+          return `<span class="rbac-cell is-no" title="Tidak diizinkan"><span aria-hidden="true">&mdash;</span><span class="sr-only">Tidak</span></span>`;
+        }
+        const label = val === "OTP" ? "Perlu OTP" : val;
+        return `<span class="rbac-cell is-cond" title="Bersyarat: ${esc(label)}"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/></svg><span>${esc(label)}</span></span>`;
+      };
+
+      const grouped = [];
+      let lastGrp = "";
+      DATA.RBAC_MATRIX.forEach((row) => {
+        if (row.group && row.group !== lastGrp) {
+          grouped.push(`<tr class="rbac-group-row"><td colspan="6">${esc(row.group)}</td></tr>`);
+          lastGrp = row.group;
+        }
+        grouped.push(`
+          <tr>
+            <td class="rbac-cap">${esc(row.capability)}</td>
+            <td class="rbac-val">${renderRbacCell(row.guest)}</td>
+            <td class="rbac-val">${renderRbacCell(row.warga)}</td>
+            <td class="rbac-val">${renderRbacCell(row.komunitas)}</td>
+            <td class="rbac-val">${renderRbacCell(row.petugas)}</td>
+            <td class="rbac-val">${renderRbacCell(row.admin)}</td>
+          </tr>
+        `);
+      });
+
       body.innerHTML = `
-        <div class="table-region" tabindex="0" role="region" aria-label="Matriks kewenangan peran CIVORA">
-          <table class="civic-table">
-            <thead>
-              <tr>
-                <th>Kewenangan Operasi</th>
-                <th>Tamu</th>
-                <th>Warga</th>
-                <th>Komunitas</th>
-                <th>Petugas Dinas</th>
-                <th>Admin</th>
-              </tr>
-            </thead>
-            <tbody>
-              ${DATA.RBAC_MATRIX.map(
-                (row) => `
+        <section class="rbac-panel">
+          <div class="rbac-head">
+            <div>
+              <h2>Matriks Kewenangan Peran (RBAC)</h2>
+              <p>Ringkasan hak akses dan pemisahan kewenangan (Separation of Duties) untuk 5 peran CIVORA.</p>
+            </div>
+            <div class="rbac-legend" aria-label="Legenda simbol">
+              <span class="rbac-cell is-yes"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="20 6 9 17 4 12"/></svg><span>Diizinkan</span></span>
+              <span class="rbac-cell is-cond"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M12 8v4l2.5 1.5"/></svg><span>Bersyarat</span></span>
+              <span class="rbac-cell is-no"><span aria-hidden="true">&mdash;</span><span>Tidak</span></span>
+            </div>
+          </div>
+
+          <div class="ops-table-wrap" tabindex="0" role="region" aria-label="Tabel matriks kewenangan peran CIVORA">
+            <table class="ops-table rbac-table">
+              <thead>
                 <tr>
-                  <td><strong>${esc(row.capability)}</strong></td>
-                  <td>${esc(row.guest)}</td>
-                  <td>${esc(row.warga)}</td>
-                  <td>${esc(row.komunitas)}</td>
-                  <td>${esc(row.petugas)}</td>
-                  <td>${esc(row.admin)}</td>
+                  <th class="rbac-col-cap">Kewenangan Operasi</th>
+                  <th class="rbac-col-role">Tamu</th>
+                  <th class="rbac-col-role">Warga</th>
+                  <th class="rbac-col-role">Komunitas</th>
+                  <th class="rbac-col-role">Petugas</th>
+                  <th class="rbac-col-role">Admin</th>
                 </tr>
-              `
-              ).join("")}
-            </tbody>
-          </table>
-        </div>
-        <p class="field-hint" style="margin-top:8px;">*Komunitas Lapangan hanya dapat menutup Tuntas laporan yang ditugaskan kepadanya, serta dilarang menutup laporan yang diverifikasi oleh akun yang sama.</p>
+              </thead>
+              <tbody>${grouped.join("")}</tbody>
+            </table>
+          </div>
+
+          <div class="rbac-notes">
+            <div><strong>* Petugas Dinas (Opsi B):</strong> Hanya boleh menggabungkan duplikat apabila kedua laporan berada pada <em>dinas dan kecamatan yang sama</em> dengan alasan tertulis wajib. Aksi <em>Pisahkan (Unmerge)</em> tetap khusus Admin.</div>
+            <div><strong>** Komunitas Lapangan (SoD):</strong> Hanya boleh menutup <em>Tuntas</em> laporan yang ditugaskan kepadanya, dan <em>dilarang</em> menutup laporan yang diverifikasi oleh akun yang sama.</div>
+          </div>
+        </section>
       `;
     } else {
       body.innerHTML = `<div class="panel panel-pad"><ol class="timeline">${state.auditLog
