@@ -1,12 +1,29 @@
 "use strict";
 /* ==========================================================================
-   CIVORA — Intro Curtain with Shared-Element FLIP C-Pin Handoff
-   Sequence:
-     1. Curtain & brand draw in (0–2800ms)
-     2. Wordmark/tagline/bar slide & fade out; navy curtains open left/right
-     3. Intro C-Pin smoothly flies & scales directly into the Hero 3D C-Pin
-        slot on #beranda, crossfading into the floating 3D emblem
+   CIVORA — Intro Curtain with 4-Frame 3D Stop-Motion C-Pin FLIP Handoff
+   All 4 frames are preloaded in GPU memory for silky-smooth zero-flicker
+   crossfading as the emblem glides & rotates straight into the Hero slot:
+     Frame 1 (civora-cpin-f1.jpg) -> Straight-on 0° satin matte
+     Frame 2 (civora-cpin-f2.jpg) -> Gentle ~7-10° tilt, depth awakening
+     Frame 3 (civora-cpin-f3.jpg) -> ~12° tilt with soft diagonal shimmer
+     Frame 4 (civora-cpin-3d.jpg) -> Full glossy hero 3D C-Pin floating
    ========================================================================== */
+
+  const CPIN_FRAMES = [
+    "assets/img/civora-cpin-f1.jpg",
+    "assets/img/civora-cpin-f2.jpg",
+    "assets/img/civora-cpin-f3.jpg",
+    "assets/img/civora-cpin-3d.jpg"
+  ];
+
+  // Warm browser image cache early for zero-stutter stop-motion
+  (function preloadCpinFrames() {
+    CPIN_FRAMES.forEach((src) => {
+      const im = new Image();
+      im.src = src;
+      if (im.decode) im.decode().catch(() => {});
+    });
+  })();
 
   let introTimers = [];
   let activeFlyer = null;
@@ -63,11 +80,11 @@
     const skip = clone.querySelector("#intro-skip-btn");
     if (skip) skip.addEventListener("click", finishIntro);
 
-    // Pre-mark hero 3D C-Pin so it waits cleanly for the flying C-Pin to land
+    // Hold real hero 3D C-Pin hidden cleanly until the flying 3D C-Pin lands
     const heroVis = document.querySelector(".drb-hero-visual");
     if (heroVis) heroVis.classList.add("is-awaiting-intro");
 
-    // Step 2 (2800ms): Fade out wordmark/tagline/bar + open curtains + launch FLIP C-Pin
+    // 2600ms: Begin graceful handoff (text slides out -> curtains open -> 4-frame 3D glide)
     introTimers.push(setTimeout(() => {
       const markEl = clone.querySelector(".intro-mark");
       const targetImg = document.querySelector(".drb-cpin-3d-img");
@@ -77,58 +94,79 @@
       clone.classList.add("is-handoff");
 
       if (markEl && fromRect && toRect && toRect.width > 0 && toRect.height > 0) {
+        // Spawn flyer at EXACT hero dimensions, scaled down to match intro mark position
+        const targetW = toRect.width;
+        const targetH = toRect.height;
         const flyer = document.createElement("div");
-        flyer.className = "cpin-flyer";
+        flyer.className = "cpin-flyer is-3d-frames";
         flyer.setAttribute("aria-hidden", "true");
-        flyer.style.left = `${fromRect.left}px`;
-        flyer.style.top = `${fromRect.top}px`;
-        flyer.style.width = `${fromRect.width}px`;
-        flyer.style.height = `${fromRect.height}px`;
-        flyer.innerHTML = `
-          <svg viewBox="0 0 100 100" width="100%" height="100%">
-            <path d="M76.05 28.14 A34 34 0 1 0 76.05 71.86" fill="none" stroke="#FFFFFF" stroke-width="11" stroke-linecap="round" />
-            <path fill-rule="evenodd" fill="#F2994A" d="M50 70 C50 70 37 56 37 46 A13 13 0 0 1 63 46 C63 56 50 70 50 70Z M50 41 a5 5 0 1 0 0.01 0Z" />
-            <circle cx="84" cy="50" r="6" fill="#3CC7BC" />
-          </svg>
-        `;
-        document.body.appendChild(flyer);
-        activeFlyer = flyer;
-        markEl.style.opacity = "0";
+        flyer.style.left = `${toRect.left}px`;
+        flyer.style.top = `${toRect.top}px`;
+        flyer.style.width = `${targetW}px`;
+        flyer.style.height = `${targetH}px`;
 
-        // Open curtains slightly after wordmark begins sliding away
-        introTimers.push(setTimeout(() => {
-          clone.classList.add("is-open");
-        }, 180));
+        flyer.innerHTML = CPIN_FRAMES.map(
+          (src, idx) => `<img src="${src}" alt="" class="cpin-frame ${idx === 0 ? "is-active" : ""}" data-frame="${idx}" decoding="sync" />`
+        ).join("");
 
-        // Calculate exact center-to-center delta & scale to land on the 3D C-Pin
+        // Initial FLIP transform: place flyer dead-center on the intro mark
         const fromCx = fromRect.left + fromRect.width / 2;
         const fromCy = fromRect.top + fromRect.height / 2;
         const toCx = toRect.left + toRect.width / 2;
         const toCy = toRect.top + toRect.height / 2;
-        const dx = toCx - fromCx;
-        const dy = toCy - fromCy;
-        const targetVisualSize = Math.min(toRect.width, toRect.height) * 0.72;
-        const scale = Math.max(0.5, targetVisualSize / Math.max(1, fromRect.width));
+        const startDx = fromCx - toCx;
+        const startDy = fromCy - toCy;
+        const startScale = Math.max(0.22, (fromRect.width * 1.38) / Math.max(1, targetW));
 
+        flyer.style.transition = "none";
+        flyer.style.transform = `translate3d(${startDx}px, ${startDy}px, 0) scale(${startScale})`;
+        flyer.style.opacity = "0";
+        document.body.appendChild(flyer);
+        activeFlyer = flyer;
+
+        // Crossfade intro SVG mark into 3D Frame 1 seamlessly
         requestAnimationFrame(() => {
-          requestAnimationFrame(() => {
-            if (activeFlyer !== flyer) return;
-            flyer.style.transform = `translate3d(${dx}px, ${dy}px, 0) scale(${scale})`;
-          });
+          flyer.style.transition = "opacity 320ms cubic-bezier(0.22, 1, 0.36, 1)";
+          flyer.style.opacity = "1";
+          markEl.style.transition = "opacity 280ms ease";
+          markEl.style.opacity = "0";
         });
 
-        // Crossfade smoothly into the real floating 3D C-Pin as it approaches
+        const setFrame = (frameIdx) => {
+          if (activeFlyer !== flyer) return;
+          flyer.querySelectorAll(".cpin-frame").forEach((img, i) => {
+            img.classList.toggle("is-active", i <= frameIdx);
+          });
+        };
+
+        // 220ms: Open curtains + start silky FLIP glide to exact landing spot (0, 0, scale 1)
+        introTimers.push(setTimeout(() => {
+          clone.classList.add("is-open");
+          flyer.style.transition = "transform 1380ms cubic-bezier(0.22, 1, 0.36, 1), opacity 380ms ease";
+          flyer.style.transform = "translate3d(0px, 0px, 0) scale(1)";
+        }, 220));
+
+        // Frame 2 (~7-10° turn awakening)
+        introTimers.push(setTimeout(() => setFrame(1), 500));
+
+        // Frame 3 (~12° tilt with soft diagonal glass shimmer)
+        introTimers.push(setTimeout(() => setFrame(2), 880));
+
+        // Frame 4 (full glossy hero render)
+        introTimers.push(setTimeout(() => setFrame(3), 1240));
+
+        // Seamless pixel-identical handoff to real floating hero 3D C-Pin
         introTimers.push(setTimeout(() => {
           const hv = document.querySelector(".drb-hero-visual");
           if (hv) hv.classList.remove("is-awaiting-intro");
           if (activeFlyer === flyer) flyer.classList.add("is-fading");
-        }, 980));
+        }, 1620));
       } else {
         clone.classList.add("is-open");
         if (heroVis) heroVis.classList.remove("is-awaiting-intro");
       }
-    }, 2800));
+    }, 2600));
 
-    // Step 3 (4700ms): Clean up completely
-    introTimers.push(setTimeout(finishIntro, 4700));
+    // Clean finish after glide & crossfade complete
+    introTimers.push(setTimeout(finishIntro, 4750));
   }
