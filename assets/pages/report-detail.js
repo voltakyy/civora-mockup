@@ -307,17 +307,51 @@
     });
 
     document.getElementById("btn-follow").addEventListener("click", () => {
-      if (state.followedIds.includes(r.id)) {
-        state.followedIds = state.followedIds.filter((id) => id !== r.id);
-        r.followers = Math.max(0, r.followers - 1);
-        showToast(`Berhenti memantau ${r.id}.`);
-      } else {
-        state.followedIds.push(r.id);
-        r.followers += 1;
-        showToast(`Memantau pembaruan ${r.id}.`);
-      }
-      saveState();
-      renderRoute();
+      const already = state.followedIds.includes(r.id);
+      openModal(
+        already ? "Berhenti memantau laporan?" : "Ikut pantau laporan ini?",
+        `${r.id} · ${r.district}`,
+        `
+          <div class="field" style="gap:12px;">
+            <p style="font-size:var(--text-sm); color:var(--ink-700); margin:0;">
+              ${
+                already
+                  ? "Anda tidak akan lagi menerima notifikasi perubahan status untuk laporan ini."
+                  : "Anda akan menerima notifikasi saat status laporan ini diperbarui atau ditandai Tuntas."
+              }
+            </p>
+            <div style="background:var(--surface-panel); border:1px solid var(--border); border-radius:6px; padding:10px 12px; font-size:var(--text-xs);">
+              <strong style="display:block; color:var(--ink-900); margin-bottom:2px;">${esc(r.id)}</strong>
+              <span style="color:var(--ink-700);">${esc(r.title)}</span>
+            </div>
+            <div style="display:flex; gap:8px; justify-content:flex-end; border-top:1px solid var(--border-hairline); padding-top:10px;">
+              <button type="button" class="btn btn-outline" id="follow-cancel">Batal</button>
+              <button type="button" class="btn ${already ? "btn-danger-solid" : "btn-primary"}" id="follow-confirm">
+                ${already ? "Ya, Berhenti Pantau" : "Ya, Ikut Pantau"}
+              </button>
+            </div>
+          </div>
+        `,
+        (root) => {
+          root.querySelector("#follow-cancel").addEventListener("click", closeModal);
+          root.querySelector("#follow-confirm").addEventListener("click", () => {
+            if (already) {
+              state.followedIds = state.followedIds.filter((id) => id !== r.id);
+              r.followers = Math.max(0, r.followers - 1);
+              showToast(`Berhenti memantau ${r.id}.`);
+            } else {
+              if (!state.followedIds.includes(r.id)) {
+                state.followedIds.push(r.id);
+                r.followers += 1;
+              }
+              showToast(`Memantau pembaruan ${r.id}.`);
+            }
+            saveState();
+            closeModal();
+            renderRoute();
+          });
+        }
+      );
     });
 
     const disputeBtn = document.getElementById("btn-dispute");
