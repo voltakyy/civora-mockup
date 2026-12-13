@@ -224,7 +224,14 @@
       topCta.setAttribute("href", cfg.cta.href);
       topCta.className = `btn ${cfg.cta.cls} topbar-lapor-btn portal-only`;
       topCta.innerHTML = `${NAV_ICONS[cfg.cta.icon] || ""}<span>${esc(cfg.cta.text)}</span>`;
-      topCta.onclick = cfg.cta.tab ? () => { ui.akunTab = cfg.cta.tab; } : null;
+      topCta.onclick = cfg.cta.tab ? (e) => {
+        ui.akunTab = cfg.cta.tab;
+        if (parseHash().name === "akun") {
+          e.preventDefault();
+          closeMobileSidebar();
+          renderRoute();
+        }
+      } : null;
     }
 
     const route = parseHash();
@@ -271,8 +278,13 @@
       sideNav.innerHTML = roleBanner + groupsHtml + moreHtml;
 
       sideNav.querySelectorAll("[data-set-akun-tab]").forEach((a) => {
-        a.addEventListener("click", () => {
+        a.addEventListener("click", (e) => {
           ui.akunTab = a.getAttribute("data-set-akun-tab");
+          if (parseHash().name === "akun") {
+            e.preventDefault();
+            closeMobileSidebar();
+            renderRoute();
+          }
         });
       });
     }
@@ -289,8 +301,13 @@
       }).join("");
 
       mobNav.querySelectorAll("[data-set-akun-tab]").forEach((a) => {
-        a.addEventListener("click", () => {
+        a.addEventListener("click", (e) => {
           ui.akunTab = a.getAttribute("data-set-akun-tab");
+          if (parseHash().name === "akun") {
+            e.preventDefault();
+            closeMobileSidebar();
+            renderRoute();
+          }
         });
       });
     }
