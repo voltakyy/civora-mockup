@@ -438,6 +438,11 @@
       default:
         renderDashboardView(main);
     }
+    if (main) {
+      main.classList.remove("civ-enter");
+      void main.offsetWidth;
+      main.classList.add("civ-enter");
+    }
     if (isSameRoute) {
       restoreScrollPosition(savedScrollY);
       requestAnimationFrame(() => {

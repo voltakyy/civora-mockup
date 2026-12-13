@@ -160,7 +160,7 @@
     if (activeTab === "verifikasi") {
       body.innerHTML =
         needVerify.length === 0
-          ? `<div class="empty-state"><h2>Antrean verifikasi kosong</h2><p>Seluruh laporan berstatus Diterima telah selesai diperiksa.</p></div>`
+          ? `<div class="empty-state"><h2>Antrean verifikasi kosong</h2><p>Seluruh laporan berstatus Diterima telah selesai diperiksa.</p><a href="#laporan" class="btn btn-outline btn-sm">Lihat Semua Laporan</a></div>`
           : `<div class="ledger">
               ${needVerify
                 .map(
@@ -415,7 +415,7 @@
     if (activeTab === "eskalasi") {
       body.innerHTML =
         escalated.length === 0
-          ? `<div class="empty-state"><h2>Tidak ada eskalasi aktif</h2><p>Seluruh laporan berjalan dalam batas waktu dan batas pengalihan dinas.</p></div>`
+          ? `<div class="empty-state"><h2>Tidak ada eskalasi aktif</h2><p>Seluruh laporan berjalan dalam batas waktu dan batas pengalihan dinas.</p><a href="#laporan" class="btn btn-outline btn-sm">Pantau Daftar Laporan</a></div>`
           : `<div class="ledger">
               ${escalated
                 .map(
@@ -476,7 +476,7 @@
     } else if (activeTab === "banding") {
       body.innerHTML =
         appeals.length === 0
-          ? `<div class="empty-state"><h2>Tidak ada antrean banding</h2><p>Banding 1x dari pelapor atas laporan berstatus Ditolak (contoh: CVR-008) akan masuk ke antrean ini.</p></div>`
+          ? `<div class="empty-state"><h2>Tidak ada antrean banding</h2><p>Banding 1x dari pelapor atas laporan berstatus Ditolak akan masuk ke antrean ini.</p><a href="#laporan" class="btn btn-outline btn-sm">Periksa Daftar Laporan</a></div>`
           : `<div class="ledger">
               ${appeals
                 .map(
@@ -502,7 +502,7 @@
     } else if (activeTab === "duplikat") {
       body.innerHTML =
         merged.length === 0
-          ? `<div class="empty-state"><h2>Tidak ada laporan berstatus Digabung</h2><p>Laporan duplikat yang digabungkan dapat dipisahkan kembali dari tab ini.</p></div>`
+          ? `<div class="empty-state"><h2>Tidak ada laporan berstatus Digabung</h2><p>Laporan duplikat yang digabungkan dapat dipisahkan kembali dari tab ini.</p><a href="#laporan" class="btn btn-outline btn-sm">Buka Daftar Laporan</a></div>`
           : `<div class="ledger">
               ${merged
                 .map(
@@ -530,7 +530,7 @@
     } else if (activeTab === "musyawarah") {
       body.innerHTML =
         flaggedTopics.length === 0
-          ? `<div class="empty-state"><h2>Tidak ada konten musyawarah yang dilaporkan</h2><p>Topik warga yang ditandai lewat tombol Laporkan akan diperiksa di sini.</p></div>`
+          ? `<div class="empty-state"><h2>Tidak ada konten Forum Warga yang dilaporkan</h2><p>Topik warga yang ditandai lewat tombol Laporkan akan diperiksa di sini.</p><a href="#musyawarah" class="btn btn-outline btn-sm">Buka Forum Warga</a></div>`
           : `<div class="ledger">
               ${flaggedTopics
                 .map(

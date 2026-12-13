@@ -252,7 +252,7 @@ function renderDiscussionDetailView(main, topicId) {
         <div class="msw-comment-list">
           ${
             sorted.length === 0
-              ? `<div class="msw-empty">Belum ada tanggapan untuk filter ini.</div>`
+              ? `<div class="msw-empty"><p style="margin-bottom:10px;">Belum ada tanggapan pada filter ini.</p><button type="button" class="btn btn-outline btn-sm" data-msw-filter="all">Tampilkan Semua Tanggapan</button></div>`
               : sorted
                   .map(({ raw: c, stance, official, upvotes }) => {
                     const sm = mswGetStanceMeta(stance);
@@ -266,7 +266,7 @@ function renderDiscussionDetailView(main, topicId) {
                           <span class="msw-stance-pill ${sm.cls}">${esc(sm.label)}</span>
                           ${official ? `<span class="msw-pin-tag">Disematkan</span>` : ""}
                         </div>
-                        <span class="tag-subtle tabular">${esc(c.at)}</span>
+                        <span class="tag-subtle">${renderRelativeTime(c.at)}</span>
                       </div>
 
                       ${
@@ -423,13 +423,7 @@ function renderDiscussionDetailView(main, topicId) {
   const errEl = document.getElementById("err-comment");
 
   function setCommentError(msg) {
-    if (!msg) {
-      errEl.hidden = true;
-      errEl.textContent = "";
-      return;
-    }
-    errEl.textContent = msg;
-    errEl.hidden = false;
+    setFieldError(ta, errEl, msg);
   }
 
   ta.addEventListener("input", () => {

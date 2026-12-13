@@ -104,6 +104,70 @@
     setTimeout(() => el.remove(), 3500);
   }
 
+  /* ---------- Accessible Field Error & Live Relative Time ---------- */
+  function setFieldError(inputEl, errEl, message) {
+    if (errEl) {
+      errEl.setAttribute("role", "alert");
+      errEl.textContent = message || "";
+      errEl.hidden = !message;
+    }
+    if (inputEl) {
+      if (message) {
+        inputEl.setAttribute("aria-invalid", "true");
+        if (errEl && errEl.id) inputEl.setAttribute("aria-describedby", errEl.id);
+      } else {
+        inputEl.removeAttribute("aria-invalid");
+      }
+    }
+  }
+
+  function formatRelativeTime(dateStr) {
+    if (!dateStr) return "";
+    const parsed = new Date(String(dateStr).replace(" ", "T"));
+    if (Number.isNaN(parsed.getTime())) return String(dateStr);
+    const diffSec = Math.floor((Date.now() - parsed.getTime()) / 1000);
+    if (diffSec < 45) return "Baru saja";
+    const diffMin = Math.floor(diffSec / 60);
+    if (diffMin < 60) return `${diffMin} menit lalu`;
+    const diffHr = Math.floor(diffMin / 60);
+    if (diffHr < 24) return `${diffHr} jam lalu`;
+    const diffDay = Math.floor(diffHr / 24);
+    if (diffDay < 30) return `${diffDay} hari lalu`;
+    return String(dateStr).split(" ")[0];
+  }
+
+  function renderRelativeTime(dateStr) {
+    const rel = formatRelativeTime(dateStr);
+    return `<time class="rel-time tabular" datetime="${esc(dateStr)}" title="${esc(dateStr)}">${esc(rel)}</time>`;
+  }
+
+  function refreshRelativeTimes() {
+    document.querySelectorAll("time.rel-time[datetime]").forEach((el) => {
+      el.textContent = formatRelativeTime(el.getAttribute("datetime"));
+    });
+  }
+
+  setInterval(refreshRelativeTimes, 30000);
+
+  // Offline / online edge-state indicator
+  function syncOfflineBar() {
+    let bar = document.getElementById("civ-offline-bar");
+    if (navigator.onLine === false) {
+      if (!bar) {
+        bar = document.createElement("div");
+        bar.id = "civ-offline-bar";
+        bar.className = "civ-offline-bar";
+        bar.setAttribute("role", "status");
+        bar.textContent = "Koneksi terputus — Anda tetap dapat membaca halaman ini, dan draf laporan otomatis tersimpan di perangkat.";
+        document.body.prepend(bar);
+      }
+    } else if (bar) {
+      bar.remove();
+    }
+  }
+  window.addEventListener("offline", syncOfflineBar);
+  window.addEventListener("online", syncOfflineBar);
+
   /* ---------- Shared Accessible Confirmation Modal ---------- */
   function openConfirmModal(opts) {
     const {
@@ -159,11 +223,11 @@
             const err = root.querySelector("#confirm-err");
             reason = (ta.value || "").trim();
             if (reason.length < 5) {
-              err.textContent = "Tuliskan alasan/catatan minimal 5 karakter sebelum melanjutkan.";
-              err.hidden = false;
+              setFieldError(ta, err, "Tuliskan alasan minimal 5 karakter sebelum melanjutkan.");
               ta.focus();
               return;
             }
+            setFieldError(ta, err, "");
           }
           closeModal();
           if (typeof onConfirm === "function") onConfirm(reason);

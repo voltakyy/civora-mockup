@@ -6366,6 +6366,13 @@ a.ops-row:hover { background: #F7F9FB; }
   --shadow-card: none;
   --shadow-overlay: 0 8px 24px rgba(17, 24, 39, 0.08);
   --shadow-fab: 0 4px 12px rgba(17, 24, 39, 0.14);
+
+  /* Motion Tokens (7. Motion Spec) */
+  --dur-1: 120ms;
+  --dur-2: 220ms;
+  --dur-3: 420ms;
+  --ease-out: cubic-bezier(0.2, 0.8, 0.2, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
 }
 
 /* Prevent slashed-zero glyphs everywhere */
@@ -6720,6 +6727,173 @@ body:not(.is-landing) .ops-stat strong.is-teal { color: #0F766E; }
 .rbac-cell.is-locked {
   opacity: 0.72;
   cursor: not-allowed;
+}
+
+/* ==========================================================================
+   Living Motion, Tactile Feedback, Stagger, A11y Focus & 200% Zoom Safety
+   ========================================================================== */
+:where(
+  .btn,
+  .side-link,
+  .tab-btn,
+  .chip-btn,
+  .msw-stance-btn,
+  .msw-filter-chip,
+  .msw-act-btn,
+  .rbac-edit-btn,
+  .icon-btn,
+  .mob-nav-item,
+  a.ops-row,
+  a.ops-stat,
+  a.dash-card,
+  .ledger-row.is-interactive,
+  .topbar-search,
+  .sidebar-more-btn
+) {
+  transition:
+    transform var(--dur-1) var(--ease-out),
+    background-color var(--dur-1) var(--ease-out),
+    border-color var(--dur-1) var(--ease-out),
+    color var(--dur-1) var(--ease-out),
+    opacity var(--dur-1) var(--ease-out);
+}
+
+:where(
+  .btn,
+  .side-link,
+  .tab-btn,
+  .chip-btn,
+  .msw-stance-btn,
+  .msw-filter-chip,
+  .msw-act-btn,
+  .rbac-edit-btn,
+  .icon-btn
+):active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+/* Accessible 2px high-contrast focus ring (WCAG 2.2 AA) */
+:where(a, button, input, select, textarea, summary, [tabindex]):focus-visible {
+  outline: 2px solid #12355B !important;
+  outline-offset: 2px !important;
+}
+body.is-landing :where(a, button):focus-visible {
+  outline-color: #F2994A !important;
+}
+
+/* Strict >= 44x44px touch targets for interactive controls */
+.btn,
+.icon-btn,
+.tab-btn,
+.chip-btn,
+.msw-stance-btn,
+.msw-filter-chip,
+.msw-act-btn,
+.side-link,
+.rbac-edit-btn {
+  min-height: 44px;
+}
+
+/* Route & tab entrance animation (200ms fade + 8px translateY) */
+@keyframes civ-enter-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.civ-enter {
+  animation: civ-enter-in var(--dur-2) var(--ease-out) both;
+}
+
+/* Subtle stagger on list/grid children (40ms step, capped at 6 items) */
+.civ-enter :is(.ops-rows, .dash-deck-grid, .ledger, .msw-comment-list, .ops-table tbody) > :nth-child(1) { animation: civ-enter-in var(--dur-2) var(--ease-out) 0ms both; }
+.civ-enter :is(.ops-rows, .dash-deck-grid, .ledger, .msw-comment-list, .ops-table tbody) > :nth-child(2) { animation: civ-enter-in var(--dur-2) var(--ease-out) 40ms both; }
+.civ-enter :is(.ops-rows, .dash-deck-grid, .ledger, .msw-comment-list, .ops-table tbody) > :nth-child(3) { animation: civ-enter-in var(--dur-2) var(--ease-out) 80ms both; }
+.civ-enter :is(.ops-rows, .dash-deck-grid, .ledger, .msw-comment-list, .ops-table tbody) > :nth-child(4) { animation: civ-enter-in var(--dur-2) var(--ease-out) 120ms both; }
+.civ-enter :is(.ops-rows, .dash-deck-grid, .ledger, .msw-comment-list, .ops-table tbody) > :nth-child(5) { animation: civ-enter-in var(--dur-2) var(--ease-out) 160ms both; }
+.civ-enter :is(.ops-rows, .dash-deck-grid, .ledger, .msw-comment-list, .ops-table tbody) > :nth-child(6) { animation: civ-enter-in var(--dur-2) var(--ease-out) 200ms both; }
+
+/* Spring confirmation entrance ONLY for overlay & toast feedback */
+@keyframes civ-toast-pop {
+  from { opacity: 0; transform: translateY(10px) scale(0.96); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+.toast {
+  animation: civ-toast-pop var(--dur-3) var(--ease-spring) both;
+}
+.modal-dialog[open] {
+  animation: civ-enter-in var(--dur-2) var(--ease-out) both;
+}
+
+/* Clickable-only photo hover zoom */
+a.dash-card .dash-card-media {
+  overflow: hidden;
+}
+a.dash-card .dash-card-media img {
+  transition: transform var(--dur-2) var(--ease-out);
+}
+a.dash-card:hover .dash-card-media img {
+  transform: scale(1.035);
+}
+
+/* Content-shaped skeleton (for slow/async states) */
+@keyframes civ-shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+.civ-skel {
+  background: linear-gradient(90deg, #F3F4F6 25%, #E5E7EB 50%, #F3F4F6 75%);
+  background-size: 200% 100%;
+  animation: civ-shimmer 1.4s ease-in-out infinite;
+  border-radius: 4px;
+}
+
+/* Offline status bar */
+.civ-offline-bar {
+  background: #FEF3C7;
+  color: #78350F;
+  border-bottom: 1px solid #F59E0B;
+  padding: 8px 16px;
+  font-size: 13px;
+  font-weight: 600;
+  text-align: center;
+}
+
+/* Invalid form input highlight */
+:where(.input, .select, .textarea)[aria-invalid="true"] {
+  border-color: #B91C1C !important;
+  box-shadow: 0 0 0 2px rgba(185, 28, 28, 0.14) !important;
+}
+
+/* Reduced motion: disable transforms, keep calm opacity transitions */
+@media (prefers-reduced-motion: reduce) {
+  .civ-enter,
+  .civ-enter :is(.ops-rows, .dash-deck-grid, .ledger, .msw-comment-list, .ops-table tbody) > *,
+  .toast,
+  .modal-dialog[open] {
+    animation-name: civ-fade-only !important;
+    animation-duration: var(--dur-1) !important;
+    transform: none !important;
+  }
+  :where(.btn, .side-link, .tab-btn, .chip-btn, .icon-btn, a.dash-card .dash-card-media img):active,
+  a.dash-card:hover .dash-card-media img {
+    transform: none !important;
+  }
+  @keyframes civ-fade-only {
+    from { opacity: 0; }
+    to { opacity: 1; }
+  }
+}
+
+/* 200% Zoom / narrow viewport overflow guard */
+html, body, .portal-shell, .app-main, .container {
+  max-width: 100%;
+  overflow-x: clip;
 }
 
 /* Account layout overflow fixes (works at 1280px, mobile, and A+ large text mode) */
