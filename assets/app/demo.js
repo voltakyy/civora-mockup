@@ -53,9 +53,8 @@
           e.preventDefault();
           const sel = root.querySelector('input[name="demoRole"]:checked');
           if (!sel) return;
-          state.currentRole = sel.value;
+          setActiveRole(sel.value);
           ui.akunTab = "default";
-          saveState();
           closeModal();
           showToast(`Mode Demo aktif sebagai ${DATA.ROLES[state.currentRole].shortRole}.`);
           renderRoute();

@@ -79,28 +79,60 @@
     function checkNearbyDuplicates() {
       const box = document.getElementById("dup-warning-box");
       if (!box) return;
-      const nearby = state.reports.filter(
-        (r) =>
-          r.status !== "tuntas" &&
-          r.status !== "ditolak" &&
-          r.status !== "digabung" &&
-          haversineMeters(draftState.lat, draftState.lng, r.lat, r.lng) <= 350
-      );
+      const activeKeys = new Set(["diterima", "diverifikasi", "ditindaklanjuti", "dialihkan"]);
+      const nearby = state.reports
+        .filter((r) => {
+          const stKey = toStatusKey(r.status);
+          if (!activeKeys.has(stKey)) return false;
+          if (r.category !== draftState.category) return false;
+          return distM({ lat: draftState.lat, lng: draftState.lng }, { lat: r.lat, lng: r.lng }) <= 350;
+        })
+        .map((r) => ({
+          report: r,
+          meters: Math.round(distM({ lat: draftState.lat, lng: draftState.lng }, { lat: r.lat, lng: r.lng }))
+        }))
+        .sort((a, b) => a.meters - b.meters)
+        .slice(0, 3);
       if (nearby.length === 0) {
         box.innerHTML = "";
         return;
       }
-      const first = nearby[0];
-      const distM = Math.round(haversineMeters(draftState.lat, draftState.lng, first.lat, first.lng));
       box.innerHTML = `
-        <div class="banner banner-warning">
-          <div>
-            <strong>Laporan aktif berjarak ~${distM} m (${esc(first.id)}):</strong>
-            "${esc(first.title)}" (${esc(DATA.STATUS_META[first.status].label)}). Ikut pantau bila merujuk titik yang sama.
-          </div>
-          <a href="#laporan/${esc(first.id)}" class="btn btn-outline btn-sm">Ikut Pantau</a>
+        <div class="banner banner-warning" style="flex-direction:column; align-items:stretch; gap:8px;">
+          <strong>Ditemukan ${nearby.length} laporan aktif serupa (≤ 350 m, kategori sama):</strong>
+          ${nearby
+            .map(
+              ({ report: nr, meters }) => `
+              <div style="display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px; padding-top:6px; border-top:1px solid rgba(180,83,9,0.2);">
+                <div style="min-width:0; flex:1; font-size:13px;">
+                  <strong>${esc(nr.id)}</strong> (~${meters} m) &middot; ${esc(nr.title)}
+                  <span class="tag-subtle">(${esc(DATA.STATUS_META[toStatusKey(nr.status)]?.label || nr.status)})</span>
+                </div>
+                <div style="display:flex; gap:6px; flex-wrap:wrap;">
+                  <button type="button" class="btn btn-outline btn-sm" data-follow-dup="${esc(nr.id)}">Ikuti Laporan Ini</button>
+                  <a href="#laporan/${esc(nr.id)}" class="btn btn-ghost btn-sm">Lihat</a>
+                </div>
+              </div>`
+            )
+            .join("")}
         </div>
       `;
+      box.querySelectorAll("[data-follow-dup]").forEach((btn) => {
+        btn.addEventListener("click", () => {
+          const id = btn.getAttribute("data-follow-dup");
+          const nr = findReport(id);
+          if (!nr) return;
+          requireLoginOrRun("mengikuti laporan yang sudah ada", () => {
+            if (!state.followedIds.includes(id)) {
+              state.followedIds.push(id);
+              nr.followers = (nr.followers || 0) + 1;
+            }
+            saveState();
+            showToast(`Anda mengikuti ${id}. Tidak perlu mengirim laporan ganda.`);
+            window.location.hash = `#laporan/${id}`;
+          });
+        });
+      });
     }
 
     function renderStepBody(step) {
@@ -244,6 +276,13 @@
       const computedTitle = draftState.title.trim() || `${catObj.label} di ${draftState.address.trim().slice(0, 48)}`;
       return `
         <div class="wiz-section">
+          ${
+            draftState.urgency === "kritis"
+              ? `<div class="wiz-emergency-note" role="alert">
+                   <strong>Urgensi Kritis:</strong> Jika ada bahaya langsung, hubungi <strong>${esc(DATA.EMERGENCY_NUMBER)}</strong>. Laporan tetap masuk alur normal dan kami tidak menjanjikan penanganan instan.
+                 </div>`
+              : ""
+          }
           <div class="wiz-review-group">
             <div class="wiz-review-head">
               <h3>1. Kategori &amp; Urgensi</h3>

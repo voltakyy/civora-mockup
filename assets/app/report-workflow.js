@@ -3,6 +3,339 @@
     return state.reports.find((r) => r.id === id);
   }
 
+  /* ========================================================================
+     CENTRAL TRANSITION ENGINE (Lampiran B — schemaVersion 9)
+     Single source of truth for report status changes, SoD invariants,
+     append-only timeline/audit, and per-userId notifications.
+     Pages must NOT mutate report.status directly.
+     ======================================================================== */
+  function transitionReport(report, event, actor, payload = {}) {
+    if (!report) return { ok: false, error: "Laporan tidak ditemukan." };
+    const u = actor || getUser();
+    const role = u.role || "guest";
+    const fromKey = toStatusKey(report.status);
+    const t = nowLabel();
+    const tIso = nowIsoUtc();
+
+    const fail = (error) => ({ ok: false, error });
+
+    const appendTimeline = (toKey, note, photoIds = []) => {
+      report.timeline = report.timeline || [];
+      report.timeline.push({
+        id: "tl-" + Date.now() + "-" + Math.floor(Math.random() * 1000),
+        at: t,
+        atIso: tIso,
+        actorId: u.id || "system",
+        actorRole: role,
+        actor: `${u.name || "Sistem"} (${u.shortRole || role})`,
+        event,
+        fromStatus: toCanonicalStatus(fromKey),
+        toStatus: toCanonicalStatus(toKey),
+        status: toKey,
+        note,
+        photoIds
+      });
+    };
+
+    const notifyTargets = (text, link, tab, extraIds = []) => {
+      const ids = new Set();
+      if (report.reporterId) ids.add(report.reporterId);
+      extraIds.forEach((id) => { if (id) ids.add(id); });
+      if (ids.size === 0) ids.add("warga-1");
+      addNotification(text, link || `#laporan/${report.id}`, tab || null, Array.from(ids));
+    };
+
+    const beforeStatus = toCanonicalStatus(fromKey);
+
+    switch (event) {
+      case "verified": {
+        if (fromKey !== "diterima") return fail(`Transisi ilegal: tidak dapat memverifikasi laporan berstatus ${beforeStatus}.`);
+        if (!canPerform(u, "verify_report", { report })) return fail("Peran tidak memiliki izin verifikasi laporan.");
+        if (!payload.assignedTo) return fail("Penanggung jawab dinas/komunitas wajib dipilih.");
+        if (!payload.note || !payload.note.trim()) return fail("Catatan pemeriksaan lapangan wajib diisi.");
+        report.status = "diverifikasi";
+        report.assignedType = payload.assignedTo === "Komunitas Lapangan" ? "komunitas" : "dinas";
+        report.assignedTo = payload.assignedTo;
+        report.assignedDinas = payload.assignedTo;
+        report.verifiedBy = u.id;
+        report.verifierId = u.id;
+        report.isOverdue = false;
+        report.updatedAt = t;
+        appendTimeline("diverifikasi", `${payload.note.trim()} Ditugaskan ke ${payload.assignedTo}.`);
+        addAudit(`Memverifikasi ${report.id} dan meneruskan ke ${payload.assignedTo}.`, {
+          entityType: "report", entityId: report.id, before: beforeStatus, after: "Diverifikasi", note: payload.note.trim()
+        });
+        notifyTargets(
+          `Laporan ${report.id} telah Diverifikasi dan diteruskan ke ${payload.assignedTo}.`,
+          `#laporan/${report.id}`,
+          null,
+          [payload.assignedTo === "Komunitas Lapangan" ? "komunitas-1" : "petugas-1"]
+        );
+        break;
+      }
+
+      case "unverified": {
+        if (fromKey !== "diverifikasi") return fail(`Transisi ilegal: batal verifikasi hanya untuk status Diverifikasi.`);
+        if (role !== "admin") return fail("Hanya Admin yang dapat membatalkan verifikasi.");
+        if (!payload.note || !payload.note.trim()) return fail("Alasan pembatalan wajib diisi.");
+        report.status = "diterima";
+        report.verifiedBy = null;
+        report.verifierId = null;
+        report.updatedAt = t;
+        appendTimeline("diterima", `Verifikasi dibatalkan Admin: ${payload.note.trim()}`);
+        addAudit(`Membatalkan verifikasi ${report.id}.`, {
+          entityType: "report", entityId: report.id, before: beforeStatus, after: "Diterima", note: payload.note.trim()
+        });
+        notifyTargets(`Verifikasi laporan ${report.id} dibatalkan Admin dan kembali ke Diterima.`, `#laporan/${report.id}`);
+        break;
+      }
+
+      case "in_progress": {
+        if (fromKey !== "diverifikasi" && fromKey !== "dialihkan") {
+          return fail(`Transisi ilegal: tindak lanjut hanya dari status Diverifikasi atau Dialihkan.`);
+        }
+        if (!canPerform(u, "transfer_report", { report }) && !(role === "komunitas" && report.assignedTo === "Komunitas Lapangan")) {
+          return fail("Peran tidak memiliki izin memulai tindak lanjut laporan ini.");
+        }
+        report.status = "ditindaklanjuti";
+        report.isOverdue = false;
+        report.updatedAt = t;
+        const note = (payload.note && payload.note.trim()) || `Tugas diterima oleh ${report.assignedTo} untuk penanganan di lapangan.`;
+        appendTimeline("ditindaklanjuti", note);
+        addAudit(`Memulai tindak lanjut ${report.id}.`, {
+          entityType: "report", entityId: report.id, before: beforeStatus, after: "Ditindaklanjuti", note
+        });
+        notifyTargets(`Laporan ${report.id} sedang Ditindaklanjuti oleh ${report.assignedTo}.`, `#laporan/${report.id}`);
+        break;
+      }
+
+      case "transferred": {
+        if (fromKey !== "diverifikasi" && fromKey !== "ditindaklanjuti" && fromKey !== "dialihkan") {
+          return fail(`Transisi ilegal: laporan berstatus ${beforeStatus} tidak dapat dialihkan.`);
+        }
+        if (!canPerform(u, "transfer_report", { report })) {
+          return fail("Peran tidak memiliki izin mengalihkan dinas.");
+        }
+        if (!payload.target || payload.target === report.assignedTo) {
+          return fail("Dinas tujuan harus berbeda dari dinas saat ini.");
+        }
+        if (!payload.reason || !payload.reason.trim()) {
+          return fail("Alasan pengalihan wajib diisi.");
+        }
+        const nextCount = (report.transferCount || 0) + 1;
+        report.transferCount = nextCount;
+        report.transferHistory = report.transferHistory || [];
+        report.transferHistory.push({ from: report.assignedTo, to: payload.target, at: tIso, reason: payload.reason.trim() });
+        report.updatedAt = t;
+        // Lampiran B: Dialihkan is a real visible status meaning "waiting to be accepted by destination agency"
+        report.status = "dialihkan";
+        report.assignedTo = payload.target;
+        report.assignedDinas = payload.target;
+        report.assignedType = payload.target === "Komunitas Lapangan" ? "komunitas" : "dinas";
+        if (nextCount >= 3) {
+          report.escalatedToAdmin = true;
+          report.escalationReason = "transfer_limit";
+          appendTimeline("dialihkan", `Pengalihan ke-${nextCount} menuju ${payload.target}. Batas pengalihan terlewati sehingga dieskalasi ke Admin. Alasan: ${payload.reason.trim()}`);
+          addAudit(`Eskalasi otomatis ${report.id} ke Admin (batas pengalihan terlewati).`, {
+            entityType: "report", entityId: report.id, before: beforeStatus, after: "Dialihkan", note: payload.reason.trim()
+          });
+          notifyTargets(
+            `Laporan ${report.id} dieskalasi otomatis ke Admin karena batas pengalihan tercapai.`,
+            `#laporan/${report.id}`,
+            null,
+            ["admin-1"]
+          );
+        } else {
+          appendTimeline("dialihkan", `Dialihkan ke ${payload.target} (ke-${nextCount}/2) — menunggu penerimaan dinas tujuan. Alasan: ${payload.reason.trim()}`);
+          addAudit(`Mengalihkan ${report.id} ke ${payload.target} (ke-${nextCount}).`, {
+            entityType: "report", entityId: report.id, before: beforeStatus, after: "Dialihkan", note: payload.reason.trim()
+          });
+          notifyTargets(
+            `Laporan ${report.id} dialihkan ke ${payload.target} (menunggu diterima dinas tujuan).`,
+            `#laporan/${report.id}`,
+            null,
+            [payload.target === "Komunitas Lapangan" ? "komunitas-1" : "petugas-1"]
+          );
+        }
+        break;
+      }
+
+      case "closed": {
+        if (fromKey !== "ditindaklanjuti" && fromKey !== "diverifikasi") {
+          return fail(`Transisi ilegal: laporan berstatus ${beforeStatus} tidak dapat langsung ditutup Tuntas.`);
+        }
+        if (role === "admin") {
+          return fail("Invarian Keamanan: Admin tidak diperbolehkan menutup laporan sebagai Tuntas.");
+        }
+        const verifier = report.verifiedBy || report.verifierId || null;
+        if (verifier && u.id && verifier === u.id) {
+          return fail("Aturan Pemisahan Peran (SoD): Anda memverifikasi laporan ini sehingga tidak boleh menutupnya Tuntas sendiri.");
+        }
+        if (!canPerform(u, "close_report", { report })) {
+          return fail("Peran aktif tidak memiliki izin menutup laporan ini sebagai Tuntas.");
+        }
+        if (!payload.afterPhoto) return fail("Wajib melampirkan minimal 1 foto bukti kondisi sesudah penanganan.");
+        if (!payload.note || !payload.note.trim()) return fail("Catatan penyelesaian wajib diisi.");
+        report.status = "tuntas";
+        report.closedBy = u.id;
+        report.closerId = u.id;
+        report.closedAt = tIso;
+        report.closeNote = payload.note.trim();
+        report.afterPhoto = payload.afterPhoto;
+        report.isOverdue = false;
+        report.escalatedToAdmin = false;
+        report.disputeWindowLabel = "[BATAS SANGGAH]";
+        report.updatedAt = t;
+        appendTimeline("tuntas", `${payload.note.trim()} (Foto bukti terbuka telah diunggah.)`);
+        addAudit(`Menutup ${report.id} sebagai Tuntas disertai foto bukti.`, {
+          entityType: "report", entityId: report.id, before: beforeStatus, after: "Tuntas", note: payload.note.trim()
+        });
+        notifyTargets(`Laporan ${report.id} ditandai Tuntas. Periksa bukti foto di detail laporan.`, `#laporan/${report.id}`);
+        break;
+      }
+
+      case "reopened": {
+        if (fromKey !== "tuntas") return fail(`Transisi ilegal: sanggahan hanya berlaku untuk laporan berstatus Tuntas.`);
+        if (!payload.disputePhoto || !payload.reason || !payload.reason.trim()) {
+          return fail("Foto kondisi terbaru dan alasan sanggahan wajib diisi.");
+        }
+        report.reopenCount = (report.reopenCount || 0) + 1;
+        report.updatedAt = t;
+        appendTimeline("dibuka_kembali", `Sanggahan warga #${report.reopenCount} dalam ${report.disputeWindowLabel || "[BATAS SANGGAH]"}: ${payload.reason.trim()}`);
+        report.status = "diverifikasi";
+        if (report.reopenCount >= 2) {
+          report.escalatedToAdmin = true;
+          report.escalationReason = "reopen_repeat";
+          appendTimeline("diverifikasi", `Kembali ke Diverifikasi pada antrean ${report.assignedTo} dan dieskalasi ke Admin (sanggahan berulang #${report.reopenCount}).`);
+        } else {
+          appendTimeline("diverifikasi", `Otomatis kembali ke status Diverifikasi pada antrean ${report.assignedTo} untuk tindak lanjut ulang.`);
+        }
+        addAudit(`Sanggahan warga membuka kembali ${report.id} ke status Diverifikasi (#${report.reopenCount}).`, {
+          entityType: "report", entityId: report.id, before: "Tuntas", after: "Diverifikasi", note: payload.reason.trim()
+        });
+        notifyTargets(
+          `Sanggahan warga diterima: ${report.id} Dibuka Kembali ke antrean ${report.assignedTo}.`,
+          `#laporan/${report.id}`,
+          null,
+          report.reopenCount >= 2 ? ["admin-1", "petugas-1"] : ["petugas-1"]
+        );
+        break;
+      }
+
+      case "rejected": {
+        if (fromKey !== "diterima") return fail(`Transisi ilegal: penolakan hanya berlaku untuk status Diterima.`);
+        if (role !== "admin") return fail("Hanya Admin yang dapat menolak laporan.");
+        if (!payload.reason || !payload.reason.trim()) return fail("Alasan penolakan wajib ditulis.");
+        report.status = "ditolak";
+        report.rejectReason = payload.reason.trim();
+        report.appealUsed = false;
+        report.appealStatus = "none";
+        report.isOverdue = false;
+        report.escalatedToAdmin = false;
+        report.updatedAt = t;
+        appendTimeline("ditolak", `Ditolak: ${payload.reason.trim()} (Pelapor dapat mengajukan banding 1x.)`);
+        addAudit(`Menolak ${report.id} dengan alasan tertulis.`, {
+          entityType: "report", entityId: report.id, before: beforeStatus, after: "Ditolak", note: payload.reason.trim()
+        });
+        notifyTargets(`Laporan ${report.id} ditandai Ditolak. Anda dapat mengajukan banding 1x melalui detail laporan.`, `#laporan/${report.id}`);
+        break;
+      }
+
+      case "appeal_filed": {
+        if (fromKey !== "ditolak" || report.appealUsed || report.appealStatus !== "none") {
+          return fail("Banding tidak dapat diajukan (status bukan Ditolak atau sudah digunakan 1x).");
+        }
+        if (!payload.reason || !payload.reason.trim()) return fail("Alasan banding wajib diisi.");
+        report.appealUsed = true;
+        report.appealStatus = "pending";
+        report.appealReason = payload.reason.trim();
+        report.updatedAt = t;
+        appendTimeline("ditolak", `Mengajukan banding 1x ke Admin: ${payload.reason.trim()}`);
+        addAudit(`Pelapor mengajukan banding 1x untuk ${report.id}.`, {
+          entityType: "report", entityId: report.id, before: "Ditolak", after: "Ditolak (banding pending)", note: payload.reason.trim()
+        });
+        notifyTargets(`Banding 1x untuk ${report.id} telah dikirim ke antrean tinjauan Admin.`, `#laporan/${report.id}`, null, ["admin-1"]);
+        break;
+      }
+
+      case "appeal_accepted":
+      case "appeal_rejected": {
+        if (role !== "admin") return fail("Hanya Admin yang dapat memutuskan banding.");
+        if (fromKey !== "ditolak" || report.appealStatus !== "pending") {
+          return fail("Laporan tidak sedang dalam antrean banding pending.");
+        }
+        if (!payload.note || !payload.note.trim()) return fail("Catatan keputusan banding wajib diisi.");
+        report.updatedAt = t;
+        if (event === "appeal_accepted") {
+          report.status = "diverifikasi";
+          report.appealStatus = "approved";
+          report.rejectReason = null;
+          appendTimeline("diverifikasi", `Banding diterima Admin: ${payload.note.trim()} Status kembali ke Diverifikasi.`);
+          addAudit(`Menerima banding ${report.id}: ${payload.note.trim()}`, {
+            entityType: "report", entityId: report.id, before: "Ditolak", after: "Diverifikasi", note: payload.note.trim()
+          });
+          notifyTargets(`Banding laporan ${report.id} diterima Admin. Status kembali ke Diverifikasi.`, `#laporan/${report.id}`);
+        } else {
+          report.appealStatus = "rejected";
+          appendTimeline("ditolak", `Banding ditolak Admin (final): ${payload.note.trim()}`);
+          addAudit(`Menolak banding ${report.id} (final): ${payload.note.trim()}`, {
+            entityType: "report", entityId: report.id, before: "Ditolak", after: "Ditolak (final)", note: payload.note.trim()
+          });
+          notifyTargets(`Banding laporan ${report.id} ditolak secara final oleh Admin.`, `#laporan/${report.id}`);
+        }
+        break;
+      }
+
+      case "merged": {
+        if (fromKey !== "diterima" && fromKey !== "diverifikasi") {
+          return fail(`Transisi ilegal: hanya laporan Diterima/Diverifikasi yang dapat digabung.`);
+        }
+        if (!canPerform(u, "merge_duplicate", { report })) return fail("Peran tidak memiliki izin menggabungkan duplikat.");
+        if (!payload.parentId) return fail("Laporan induk wajib dipilih.");
+        if (!payload.reason || !payload.reason.trim()) return fail("Alasan penggabungan wajib diisi.");
+        report.prevStatusBeforeMerge = toCanonicalStatus(fromKey);
+        report.previousStatus = fromKey;
+        report.status = "digabung";
+        report.duplicateOf = payload.parentId;
+        report.mergedInto = payload.parentId;
+        report.updatedAt = t;
+        appendTimeline("digabung", `Digabung ke laporan induk ${payload.parentId}. Alasan: ${payload.reason.trim()}`);
+        addAudit(`${u.shortRole} menggabungkan ${report.id} ke laporan induk ${payload.parentId}. Alasan: ${payload.reason.trim()}`, {
+          entityType: "report", entityId: report.id, before: beforeStatus, after: "Digabung", note: payload.reason.trim()
+        });
+        notifyTargets(`Laporan ${report.id} digabung ke laporan induk ${payload.parentId}.`, `#laporan/${payload.parentId}`);
+        break;
+      }
+
+      case "unmerged": {
+        if (role !== "admin") return fail("Hanya Admin yang dapat memisahkan laporan Digabung.");
+        if (fromKey !== "digabung") return fail("Laporan ini tidak berstatus Digabung.");
+        if (!payload.reason || !payload.reason.trim()) return fail("Alasan pemisahan wajib diisi.");
+        const restoredKey = report.previousStatus || toStatusKey(report.prevStatusBeforeMerge || "diterima");
+        const oldParent = report.mergedInto || report.duplicateOf;
+        report.status = restoredKey;
+        report.duplicateOf = null;
+        report.mergedInto = null;
+        report.previousStatus = null;
+        report.prevStatusBeforeMerge = null;
+        report.updatedAt = t;
+        appendTimeline(restoredKey, `Dipisahkan dari ${oldParent || "-"} oleh Admin (${payload.reason.trim()}). Status kembali ke ${DATA.STATUS_META[restoredKey].label}.`);
+        addAudit(`Memisahkan ${report.id} dari ${oldParent} (kembali ke ${restoredKey}). Alasan: ${payload.reason.trim()}`, {
+          entityType: "report", entityId: report.id, before: "Digabung", after: toCanonicalStatus(restoredKey), note: payload.reason.trim()
+        });
+        notifyTargets(`Laporan ${report.id} dipisahkan dari induk ${oldParent || "-"} dan kembali ke ${DATA.STATUS_META[restoredKey].label}.`, `#laporan/${report.id}`);
+        break;
+      }
+
+      default:
+        return fail(`Event transisi tidak dikenal: ${event}`);
+    }
+
+    saveState();
+    if (typeof updateChrome === "function") updateChrome();
+    return { ok: true, report };
+  }
+
   function actionVerifyReport(reportId) {
     const r = findReport(reportId);
     const u = getUser();
@@ -44,21 +377,12 @@
             err.hidden = false;
             return;
           }
-          r.status = "diverifikasi";
-          r.assignedTo = agency;
-          r.verifierId = u.id;
-          r.isOverdue = false;
-          r.updatedAt = nowLabel();
-          r.timeline.push({
-            at: r.updatedAt,
-            status: "diverifikasi",
-            actor: `${u.name} (${u.shortRole})`,
-            note: `${note} Ditugaskan ke ${agency}.`
-          });
-          addAudit(`Memverifikasi ${r.id} dan meneruskan ke ${agency}.`);
-          addNotification(`Laporan ${r.id} telah Diverifikasi dan diteruskan ke ${agency}.`, `#laporan/${r.id}`);
-          saveState();
-          updateChrome();
+          const res = transitionReport(r, "verified", u, { assignedTo: agency, note });
+          if (!res.ok) {
+            err.textContent = res.error;
+            err.hidden = false;
+            return;
+          }
           closeModal();
           showToast(`Laporan ${r.id} diverifikasi.`);
           renderRoute();
@@ -98,19 +422,13 @@
             err.hidden = false;
             return;
           }
-          r.status = "diterima";
-          r.verifierId = null;
-          r.updatedAt = nowLabel();
-          r.timeline.push({
-            at: r.updatedAt,
-            status: "diterima",
-            actor: u.name,
-            note: `Verifikasi dibatalkan Admin: ${note}`
-          });
-          addAudit(`Membatalkan verifikasi ${r.id}.`);
-          addNotification(`Verifikasi laporan ${r.id} dibatalkan Admin dan dikembalikan ke Diterima.`, `#laporan/${r.id}`);
-          saveState();
-          updateChrome();
+          const res = transitionReport(r, "unverified", u, { note });
+          if (!res.ok) {
+            const err = root.querySelector("#unv-err");
+            err.textContent = res.error;
+            err.hidden = false;
+            return;
+          }
           closeModal();
           showToast(`Verifikasi ${r.id} dibatalkan.`);
           renderRoute();
@@ -135,19 +453,8 @@
       confirmLabel: "Ya, Mulai Tindaklanjuti",
       confirmClass: "btn-primary",
       onConfirm: () => {
-        r.status = "ditindaklanjuti";
-        r.isOverdue = false;
-        r.updatedAt = nowLabel();
-        r.timeline.push({
-          at: r.updatedAt,
-          status: "ditindaklanjuti",
-          actor: u.name,
-          note: `Tugas diterima oleh ${r.assignedTo} untuk penanganan di lapangan.`
-        });
-        addAudit(`Memulai tindak lanjut ${r.id}.`);
-        addNotification(`Laporan ${r.id} sedang Ditindaklanjuti oleh ${r.assignedTo}.`, `#laporan/${r.id}`);
-        saveState();
-        updateChrome();
+        const res = transitionReport(r, "in_progress", u, {});
+        if (!res.ok) { showToast(res.error); return; }
         showToast(`Laporan ${r.id} berstatus Ditindaklanjuti.`);
         renderRoute();
       }
@@ -202,36 +509,15 @@
             err.hidden = false;
             return;
           }
-          r.updatedAt = nowLabel();
-          if (willEscalate) {
-            r.escalatedToAdmin = true;
-            r.status = "diverifikasi";
-            r.timeline.push({
-              at: r.updatedAt,
-              status: "dialihkan",
-              actor: u.name,
-              note: `Batas pengalihan (2x) terlewati saat mengusulkan ${target}. Otomatis dieskalasi ke Admin. Alasan: ${reason}`
-            });
-            addAudit(`Eskalasi otomatis ${r.id} ke Admin (batas pengalihan 2x terlewati).`);
-            addNotification(`Laporan ${r.id} dieskalasi otomatis ke Admin karena batas pengalihan 2x tercapai.`, `#laporan/${r.id}`);
-            showToast(`Batas 2x pengalihan tercapai. ${r.id} dieskalasi ke Admin.`);
-          } else {
-            r.transferCount = nextCount;
-            r.assignedTo = target;
-            r.status = "diverifikasi";
-            r.timeline.push({
-              at: r.updatedAt,
-              status: "dialihkan",
-              actor: u.name,
-              note: `Dialihkan ke ${target} (ke-${nextCount}/2). Kembali ke status Diverifikasi di antrean tujuan. Alasan: ${reason}`
-            });
-            addAudit(`Mengalihkan ${r.id} ke ${target} (ke-${nextCount}).`);
-            addNotification(`Laporan ${r.id} dialihkan ke ${target} (pengalihan ke-${nextCount}/2).`, `#laporan/${r.id}`);
-            showToast(`${r.id} dialihkan ke ${target}.`);
+          const res = transitionReport(r, "transferred", u, { target, reason });
+          if (!res.ok) {
+            const err = root.querySelector("#tr-err");
+            err.textContent = res.error;
+            err.hidden = false;
+            return;
           }
-          saveState();
-          updateChrome();
           closeModal();
+          showToast(r.escalatedToAdmin ? `Batas pengalihan tercapai. ${r.id} dieskalasi ke Admin.` : `${r.id} dialihkan ke ${target} (menunggu diterima dinas tujuan).`);
           renderRoute();
         });
       }
@@ -239,28 +525,22 @@
   }
 
   function canCloseReport(r, u) {
-    if (r.status !== "diverifikasi" && r.status !== "ditindaklanjuti") {
+    if (!r) return { ok: false, reason: "Laporan tidak ditemukan." };
+    const stKey = toStatusKey(r.status);
+    if (stKey !== "diverifikasi" && stKey !== "ditindaklanjuti") {
       return { ok: false, reason: "Status laporan saat ini tidak dapat ditutup Tuntas." };
     }
-    if (!canRoleByRbac(u.role, "close_tuntas")) {
-      return { ok: false, reason: "Peran aktif tidak memiliki izin menutup Tuntas sesuai Matriks RBAC." };
+    if (u.role === "admin") {
+      return { ok: false, reason: "Invarian Keamanan: Admin tidak diperbolehkan menutup laporan sebagai Tuntas." };
     }
-    if (u.role === "petugas") {
-      if (r.assignedTo !== u.agency) {
-        return { ok: false, reason: `Laporan ini ditugaskan ke ${r.assignedTo}, bukan ${u.agency}.` };
-      }
-      return { ok: true };
+    const verifier = r.verifiedBy || r.verifierId || null;
+    if (u.id && verifier && verifier === u.id) {
+      return { ok: false, reason: "Aturan Pemisahan Peran (SoD): Anda memverifikasi laporan ini sehingga tidak diperbolehkan menutupnya sendiri." };
     }
-    if (u.role === "komunitas") {
-      if (r.assignedTo !== "Komunitas Lapangan") {
-        return { ok: false, reason: "Komunitas hanya menutup Tuntas laporan yang ditugaskan ke Komunitas Lapangan." };
-      }
-      if (r.verifierId === u.id) {
-        return { ok: false, reason: "Aturan Pemisahan Peran: Anda memverifikasi laporan ini sehingga tidak diperbolehkan menutupnya sendiri." };
-      }
-      return { ok: true };
+    if (!canPerform(u, "close_report", { report: r })) {
+      return { ok: false, reason: u.role === "petugas" ? `Laporan ini ditugaskan ke ${r.assignedTo}, bukan ${u.agency}.` : "Peran aktif tidak memiliki izin menutup Tuntas." };
     }
-    return { ok: false, reason: "Hanya pihak berwenang yang ditugaskan yang dapat menutup Tuntas." };
+    return { ok: true };
   }
 
   function actionCloseTuntas(reportId) {
@@ -329,23 +609,12 @@
             errEl.hidden = false;
             return;
           }
-          r.status = "tuntas";
-          r.closerId = u.id;
-          r.afterPhoto = uploadedDataUrl;
-          r.isOverdue = false;
-          r.escalatedToAdmin = false;
-          r.disputeWindowLabel = "[BATAS SANGGAH]";
-          r.updatedAt = nowLabel();
-          r.timeline.push({
-            at: r.updatedAt,
-            status: "tuntas",
-            actor: u.name,
-            note: `${note} (Foto bukti terbuka telah diunggah.)`
-          });
-          addAudit(`Menutup ${r.id} sebagai Tuntas disertai foto bukti.`);
-          addNotification(`Laporan ${r.id} ditandai Tuntas. Periksa bukti foto di detail laporan.`, `#laporan/${r.id}`);
-          saveState();
-          updateChrome();
+          const res = transitionReport(r, "closed", u, { afterPhoto: uploadedDataUrl, note });
+          if (!res.ok) {
+            errEl.textContent = res.error;
+            errEl.hidden = false;
+            return;
+          }
           closeModal();
           showToast(`Laporan ${r.id} ditandai Tuntas.`);
           renderRoute();
@@ -411,25 +680,12 @@
               errEl.hidden = false;
               return;
             }
-            const t = nowLabel();
-            r.updatedAt = t;
-            r.timeline.push({
-              at: t,
-              status: "dibuka_kembali",
-              actor: "Pelapor Terverifikasi",
-              note: `Sanggahan warga dalam ${r.disputeWindowLabel || "[BATAS SANGGAH]"}: ${reason}`
-            });
-            r.timeline.push({
-              at: t,
-              status: "diverifikasi",
-              actor: "Sistem CIVORA",
-              note: `Otomatis kembali ke status Diverifikasi pada antrean ${r.assignedTo} untuk tindak lanjut ulang.`
-            });
-            r.status = "diverifikasi";
-            addAudit(`Sanggahan warga membuka kembali ${r.id} ke status Diverifikasi.`);
-            addNotification(`Sanggahan warga diterima: ${r.id} Dibuka Kembali ke antrean ${r.assignedTo}.`, `#laporan/${r.id}`);
-            saveState();
-            updateChrome();
+            const res = transitionReport(r, "reopened", getUser(), { disputePhoto, reason });
+            if (!res.ok) {
+              errEl.textContent = res.error;
+              errEl.hidden = false;
+              return;
+            }
             closeModal();
             showToast(`${r.id} Dibuka Kembali dan kembali ke antrean Diverifikasi.`);
             renderRoute();
@@ -470,22 +726,13 @@
             err.hidden = false;
             return;
           }
-          r.status = "ditolak";
-          r.rejectReason = reason;
-          r.appealStatus = "none";
-          r.isOverdue = false;
-          r.escalatedToAdmin = false;
-          r.updatedAt = nowLabel();
-          r.timeline.push({
-            at: r.updatedAt,
-            status: "ditolak",
-            actor: u.name,
-            note: `Ditolak: ${reason} (Pelapor dapat mengajukan banding 1x.)`
-          });
-          addAudit(`Menolak ${r.id} dengan alasan tertulis.`);
-          addNotification(`Laporan ${r.id} ditandai Ditolak. Anda dapat mengajukan banding 1x melalui detail laporan.`, `#laporan/${r.id}`);
-          saveState();
-          updateChrome();
+          const res = transitionReport(r, "rejected", u, { reason });
+          if (!res.ok) {
+            const err = root.querySelector("#rej-err");
+            err.textContent = res.error;
+            err.hidden = false;
+            return;
+          }
           closeModal();
           showToast(`${r.id} ditandai Ditolak.`);
           renderRoute();
@@ -525,19 +772,13 @@
               err.hidden = false;
               return;
             }
-            r.appealStatus = "pending";
-            r.appealReason = reason;
-            r.updatedAt = nowLabel();
-            r.timeline.push({
-              at: r.updatedAt,
-              status: "ditolak",
-              actor: "Pelapor Terverifikasi",
-              note: `Mengajukan banding 1x ke Admin: ${reason}`
-            });
-            addAudit(`Pelapor mengajukan banding 1x untuk ${r.id}.`);
-            addNotification(`Banding 1x untuk ${r.id} telah dikirim ke antrean tinjauan Admin.`, `#laporan/${r.id}`);
-            saveState();
-            updateChrome();
+            const res = transitionReport(r, "appeal_filed", getUser(), { reason });
+            if (!res.ok) {
+              const err = root.querySelector("#app-err");
+              err.textContent = res.error;
+              err.hidden = false;
+              return;
+            }
             closeModal();
             showToast(`Banding ${r.id} masuk antrean Admin.`);
             renderRoute();
@@ -566,34 +807,9 @@
         ? "Contoh: Setelah peninjauan ulang, lokasi termasuk fasilitas umum."
         : "Contoh: Lokasi terkonfirmasi properti pribadi sesuai bukti lapangan.",
       onConfirm: (note) => {
-        r.updatedAt = nowLabel();
-        if (approve) {
-          r.status = "diterima";
-          r.appealStatus = "approved";
-          r.rejectReason = null;
-          r.timeline.push({
-            at: r.updatedAt,
-            status: "diterima",
-            actor: u.name,
-            note: `Banding diterima Admin: ${note} Status kembali ke Diterima.`
-          });
-          addAudit(`Menerima banding ${r.id}: ${note}`);
-          addNotification(`Banding laporan ${r.id} diterima Admin. Status kembali ke Diterima.`, `#laporan/${r.id}`);
-          showToast(`Banding ${r.id} diterima.`);
-        } else {
-          r.appealStatus = "rejected";
-          r.timeline.push({
-            at: r.updatedAt,
-            status: "ditolak",
-            actor: u.name,
-            note: `Banding ditolak Admin (final): ${note}`
-          });
-          addAudit(`Menolak banding ${r.id} (final): ${note}`);
-          addNotification(`Banding laporan ${r.id} ditolak secara final oleh Admin.`, `#laporan/${r.id}`);
-          showToast(`Banding ${r.id} ditolak.`);
-        }
-        saveState();
-        updateChrome();
+        const res = transitionReport(r, approve ? "appeal_accepted" : "appeal_rejected", u, { note });
+        if (!res.ok) { showToast(res.error); return; }
+        showToast(approve ? `Banding ${r.id} diterima.` : `Banding ${r.id} ditolak.`);
         renderRoute();
       }
     });
@@ -665,20 +881,12 @@
             err.hidden = false;
             return;
           }
-          r.previousStatus = r.status;
-          r.status = "digabung";
-          r.mergedInto = parentId;
-          r.updatedAt = nowLabel();
-          r.timeline.push({
-            at: r.updatedAt,
-            status: "digabung",
-            actor: `${u.name} (${u.shortRole})`,
-            note: `Digabung ke laporan induk ${parentId}. Alasan: ${reason}`
-          });
-          addAudit(`${u.shortRole} menggabungkan ${r.id} ke laporan induk ${parentId}. Alasan: ${reason}`);
-          addNotification(`Laporan ${r.id} digabung ke laporan induk ${parentId}.`, `#laporan/${parentId}`);
-          saveState();
-          updateChrome();
+          const res = transitionReport(r, "merged", u, { parentId, reason });
+          if (!res.ok) {
+            err.textContent = res.error;
+            err.hidden = false;
+            return;
+          }
           closeModal();
           showToast(`${r.id} digabung ke ${parentId}.`, "success");
           renderRoute();
@@ -704,21 +912,9 @@
       reasonLabel: "Alasan Pemisahan (Wajib)",
       reasonPlaceholder: "Contoh: Lokasi berbeda setelah dicek ulang pada peta.",
       onConfirm: (reason) => {
-        r.status = restored;
-        r.mergedInto = null;
-        r.previousStatus = null;
-        r.updatedAt = nowLabel();
-        r.timeline.push({
-          at: r.updatedAt,
-          status: restored,
-          actor: u.name,
-          note: `Dipisahkan dari ${oldParent || "-"} oleh Admin (${reason}). Status kembali ke ${DATA.STATUS_META[restored].label}.`
-        });
-        addAudit(`Memisahkan ${r.id} dari ${oldParent} (kembali ke ${restored}). Alasan: ${reason}`);
-        addNotification(`Laporan ${r.id} dipisahkan dari induk ${oldParent || "-"} dan kembali ke status ${DATA.STATUS_META[restored].label}.`, `#laporan/${r.id}`);
-        saveState();
-        updateChrome();
-        showToast(`${r.id} dipisahkan dan kembali ke ${DATA.STATUS_META[restored].label}.`);
+        const res = transitionReport(r, "unmerged", u, { reason });
+        if (!res.ok) { showToast(res.error); return; }
+        showToast(`${r.id} dipisahkan dan kembali ke ${DATA.STATUS_META[toStatusKey(r.status)].label}.`);
         renderRoute();
       }
     });

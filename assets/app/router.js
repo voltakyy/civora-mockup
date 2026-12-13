@@ -224,7 +224,7 @@
     if (nameEl) nameEl.textContent = (u.role === "warga" && state.accountPrefs?.displayName) ? state.accountPrefs.displayName : u.name;
     if (roleEl) roleEl.textContent = u.shortRole;
     if (notifCount) {
-      const unread = (state.notifications || []).filter((n) => !n.read).length;
+      const unread = getUnreadNotificationCount();
       notifCount.textContent = String(unread);
       notifCount.hidden = unread === 0;
     }
@@ -372,6 +372,21 @@
     closeMobileSidebar();
     destroyMaps();
     const route = parseHash();
+    const activeRole = state.currentRole || "guest";
+    // Lampiran C Route Guards: guests cannot enter private/workspace routes
+    const AUTH_ONLY_ROUTES = ["dashboard", "notifikasi", "tugas", "akun"];
+    if (activeRole === "guest" && AUTH_ONLY_ROUTES.includes(route.name)) {
+      ui.returnHash = window.location.hash || `#${route.name}`;
+      if (window.location.hash !== "#masuk") {
+        window.location.hash = "#masuk";
+        return;
+      }
+    }
+    if (activeRole !== "guest" && route.name === "masuk") {
+      window.location.hash = "#dashboard";
+      return;
+    }
+
     const routeKey = `${route.name}:${route.param || ""}`;
     const isSameRoute = lastRenderedRouteKey === routeKey;
     const savedScrollY = isSameRoute

@@ -54,6 +54,10 @@
     if (!hasHash) window.location.hash = "#beranda";
     renderRoute();
     syncTopbarScroll();
+    if (typeof bootSchemaResetToast !== "undefined" && bootSchemaResetToast) {
+      bootSchemaResetToast = false;
+      setTimeout(() => showToast("Data demo direset karena struktur diperbarui."), 250);
+    }
     const params = new URLSearchParams(window.location.search);
     if (params.get("demo") === "1") {
       finishIntro();

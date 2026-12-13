@@ -530,8 +530,57 @@
     modalEl.addEventListener("pointerup", (e) => { if (pressedOutside && isOutside(e)) closeModal(); });
   }
 
-  /* ---------- EXIF Strip & Client-Side Photo Compression ---------- */
-  function stripExifAndCompress(file) {
+  /* ---------- EXIF Strip & Client-Side Photo Compression (max 1600px JPEG 0.8) ---------- */
+  async function stripExifAndCompress(file) {
+    if (!file || !/^image\//i.test(file.type || "")) {
+      throw new Error("Format file tidak didukung. Gunakan foto JPG atau PNG.");
+    }
+    const maxDim = 1600;
+    const drawToDataUrl = (source, srcW, srcH) =>
+      new Promise((resolve, reject) => {
+        let w = srcW;
+        let h = srcH;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        ctx.drawImage(source, 0, 0, w, h);
+        canvas.toBlob(
+          (blob) => {
+            if (!blob) {
+              resolve(canvas.toDataURL("image/jpeg", 0.8));
+              return;
+            }
+            const r = new FileReader();
+            r.onload = () => resolve(r.result);
+            r.onerror = () => reject(new Error("Gagal memproses hasil kompresi foto."));
+            r.readAsDataURL(blob);
+          },
+          "image/jpeg",
+          0.8
+        );
+      });
+
+    if (typeof createImageBitmap === "function") {
+      try {
+        const bitmap = await createImageBitmap(file, { imageOrientation: "from-image" });
+        const url = await drawToDataUrl(bitmap, bitmap.width, bitmap.height);
+        if (bitmap.close) bitmap.close();
+        return url;
+      } catch (_) {
+        // fallback to FileReader + Image below
+      }
+    }
+
     return new Promise((resolve, reject) => {
       const reader = new FileReader();
       reader.onerror = () => reject(new Error("Gagal membaca file gambar. Pilih file JPG atau PNG lain."));
@@ -539,24 +588,7 @@
         const img = new Image();
         img.onerror = () => reject(new Error("Format file tidak didukung. Gunakan foto JPG atau PNG."));
         img.onload = () => {
-          const maxDim = 960;
-          let w = img.width;
-          let h = img.height;
-          if (w > maxDim || h > maxDim) {
-            if (w >= h) {
-              h = Math.round((h * maxDim) / w);
-              w = maxDim;
-            } else {
-              w = Math.round((w * maxDim) / h);
-              h = maxDim;
-            }
-          }
-          const canvas = document.createElement("canvas");
-          canvas.width = w;
-          canvas.height = h;
-          const ctx = canvas.getContext("2d");
-          ctx.drawImage(img, 0, 0, w, h);
-          resolve(canvas.toDataURL("image/jpeg", 0.78));
+          drawToDataUrl(img, img.width, img.height).then(resolve, reject);
         };
         img.src = reader.result;
       };

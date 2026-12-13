@@ -222,7 +222,7 @@
     const switchBtn = document.getElementById("auth-switch");
     if (switchBtn) {
       switchBtn.addEventListener("click", () => {
-        state.currentRole = "guest";
+        setActiveRole("guest");
         saveState();
         updateChrome();
         ui.auth = null;
@@ -328,7 +328,7 @@
           rerender();
           return;
         }
-        state.currentRole = "warga";
+        setActiveRole("warga");
         saveState();
         updateChrome();
         ui.auth = null;
@@ -370,7 +370,7 @@
           rerender();
           return;
         }
-        state.currentRole = a.staffRole;
+        setActiveRole(a.staffRole);
         saveState();
         updateChrome();
         ui.auth = null;

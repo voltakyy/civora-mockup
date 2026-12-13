@@ -1,6 +1,6 @@
 "use strict";
   function renderNotificationsView(main) {
-    const list = state.notifications || [];
+    const list = getUserNotifications();
     const unreadCount = list.filter((n) => !n.read).length;
 
     main.innerHTML = `

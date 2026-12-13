@@ -143,6 +143,13 @@ function renderDiscussionDetailView(main, topicId) {
     return node.children.reduce((sum, ch) => sum + 1 + countDescendants(ch), 0);
   }
 
+  function getCommentDepth(c, mapById, seen = new Set()) {
+    if (typeof c.depth === "number") return Math.min(3, Math.max(0, c.depth));
+    if (!c.replyToId || !mapById.has(c.replyToId) || seen.has(c.id)) return 0;
+    seen.add(c.id);
+    return Math.min(3, getCommentDepth(mapById.get(c.replyToId), mapById, seen) + 1);
+  }
+
   function renderCommentNode(node, depth) {
     const { raw: c, stance, official, upvotes, children } = node;
     const sm = mswGetStanceMeta(stance);
@@ -574,12 +581,32 @@ function renderDiscussionDetailView(main, topicId) {
 
     requireLoginOrRun("mengirim tanggapan musyawarah", () => {
       const u = getUser();
-      const isOfficialRole = u.role === "petugas" || u.role === "admin";
+      const isOfficialRole = u.role === "petugas" || u.role === "admin" || u.role === "komunitas";
+      // Lampiran A: cap nesting at depth 3; replies to depth-3 become siblings at depth 3
+      const byId = new Map(allComments.map((x) => [x.id, x]));
+      let targetReplyId = mswUi.replyTo ? mswUi.replyTo.id : null;
+      let computedDepth = 0;
+      if (targetReplyId && byId.has(targetReplyId)) {
+        const parent = byId.get(targetReplyId);
+        const parentDepth = getCommentDepth(parent, byId);
+        if (parentDepth >= 3) {
+          computedDepth = 3;
+          targetReplyId = parent.replyToId || parent.id;
+        } else {
+          computedDepth = parentDepth + 1;
+        }
+      }
       d.comments.push({
         id: "c-" + Date.now(),
-        replyToId: mswUi.replyTo ? mswUi.replyTo.id : null,
+        topicId: d.id,
+        authorId: u.id || "guest",
+        authorRole: u.role,
+        replyToId: targetReplyId,
+        depth: computedDepth,
+        isOfficial: isOfficialRole,
+        moderation: "aktif",
         authorLabel: u.role === "warga" ? "Warga Terverifikasi" : u.name,
-        roleBadge: isOfficialRole ? "Tanggapan Resmi" : u.shortRole,
+        roleBadge: (u.role === "petugas" || u.role === "admin") ? "Tanggapan Resmi" : u.shortRole,
         stance: mswUi.stance,
         upvotes: 0,
         flagged: false,
@@ -589,8 +616,8 @@ function renderDiscussionDetailView(main, topicId) {
         text
       });
 
-      if (isOfficialRole) {
-        addNotification(`Tanggapan Resmi diterbitkan pada topik ${d.id}: "${d.title}".`, `#musyawarah/${d.id}`);
+      if (u.role === "petugas" || u.role === "admin") {
+        addNotification(`Tanggapan Resmi diterbitkan pada topik ${d.id}: "${d.title}".`, `#musyawarah/${d.id}`, null, ["warga-1", "komunitas-1"]);
       }
       mswUi.lastSentAt = Date.now();
       mswUi.lastText = normText;
